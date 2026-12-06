@@ -360,8 +360,8 @@
       flex-direction: column;
       gap: 0.45rem;
     }
-    .subsys-card h4 { font-size: 0.96rem; font-weight: 800; line-height: 1.3; }
-    .subsys-card p { font-size: 0.82rem; color: var(--ink-muted); line-height: 1.55; }
+    .subsys-card h4 { font-size: 0.98rem; font-weight: 800; line-height: 1.35; }
+    .subsys-card p { font-size: 0.9rem; color: var(--ink-muted); line-height: 1.62; }
 
     .problem-card {
       background: var(--bg-card);
@@ -410,8 +410,8 @@
       gap: 0.65rem;
     }
     .adr-card.wide { grid-column: 1 / -1; }
-    .adr-card h3 { font-size: 1.05rem; font-weight: 800; }
-    .adr-card p { font-size: 0.89rem; color: var(--ink-muted); }
+    .adr-card h3 { font-size: 1.08rem; font-weight: 800; }
+    .adr-card p { font-size: 0.94rem; color: var(--ink-muted); line-height: 1.65; }
     .adr-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; margin-top: 0.25rem; }
     .adr-box {
       padding: 0.75rem 0.85rem;
@@ -589,7 +589,7 @@
 
     /* Tables */
     .table-wrap { overflow-x: auto; border: 2px solid var(--border); box-shadow: var(--shadow); background: var(--bg-card); }
-    table.tbl { width: 100%; border-collapse: collapse; font-size: 0.82rem; text-align: left; }
+    table.tbl { width: 100%; border-collapse: collapse; font-size: 0.88rem; line-height: 1.55; text-align: left; }
     table.tbl th {
       background: var(--bg-subtle);
       font-family: "Martian Mono", monospace;
@@ -676,12 +676,12 @@
     <!-- HERO -->
     <section class="hero">
       <div class="hero-top-row">
-        <span class="eyebrow">TECHNICAL DESIGN DOCUMENT · HEALTHCARE AGENTIC AI · LANGGRAPH · FASTMCP · PGVECTOR · HITL</span>
+        <span class="eyebrow">Architecture Dossier · Healthcare Agentic AI · LangGraph · FastMCP · Hybrid RAG</span>
         <span class="runtime-pill" id="live-status-pill"><span class="pulse-dot"></span>Live on AWS Lambda + CloudFront</span>
       </div>
-      <h1 style="max-width:30ch;">Auditable Clinical Prior-Authorization Engine: Temporal FastMCP Hybrid RAG, Checkpointed LangGraph &amp; HITL Safety Gates</h1>
+      <h1 style="max-width:28ch;">Auditable Healthcare Prior-Authorization Agent</h1>
       <p class="hero-sub">
-        A regulated utilization-management architecture pairing <strong>SQL-first effective-date policy isolation</strong> (<span class="mono" style="font-size:0.84rem;">pgvector</span> HNSW + <span class="mono" style="font-size:0.84rem;">tsvector</span> BM25 + RRF + cross-encoder reranking behind <span class="mono" style="font-size:0.84rem;">FastMCP</span>) with a compiled 4-node <strong>LangGraph</strong> <span class="mono" style="font-size:0.84rem;">StateGraph</span> (<span class="mono" style="font-size:0.84rem;">PostgresSaver</span> + <span class="mono" style="font-size:0.84rem;">interrupt()</span>/<span class="mono" style="font-size:0.84rem;">Command(resume)</span>) and pre-inference HIPAA Safe-Harbor scrubbing. Evaluated live on <strong>AWS Bedrock</strong> across 50 synthetic charts: <strong>78.0% → 98.0%</strong> decision accuracy, <strong>8/8 (100%)</strong> mid-year policy-version fidelity, <strong>0.0%</strong> false auto-denials, and <strong>0/50</strong> PHI trace leaks.
+        Evaluates synthetic clinical notes against versioned Medicare coverage policies on AWS Bedrock without auto-denying incomplete charts or exposing patient identifiers. Isolates active policy dates in SQL before hybrid retrieval, audits every draft with an independent Critique pass, and checkpoints uncertain cases in PostgreSQL for physician sign-off.
       </p>
       <div class="hero-caps" style="display:flex;flex-wrap:wrap;gap:0.4rem;margin:-0.35rem 0 1.25rem;"><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">LangGraph StateGraph + PostgresSaver</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">interrupt() / Command(resume) HITL</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">FastMCP policy server</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">pgvector + BM25 + RRF + reranking</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">Date-versioned policy retrieval</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">HIPAA/PHI redaction</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">Langfuse + OpenTelemetry</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">50-case CI eval gate</span></div>
       <div class="hero-actions">
@@ -852,41 +852,41 @@
     <!-- §03 IMPLEMENTATION -->
     <section class="section" id="implementation">
       <div class="section-kicker">03 · Production Implementation</div>
-      <h2>Six Production Healthcare AI Subsystems Built on LangGraph, FastMCP, pgvector &amp; AWS Bedrock</h2>
+      <h2>How the Six Subsystems Work Together</h2>
       <p class="section-intro">
-        Engineered for regulated enterprise payer and provider workflows: real PostgreSQL <span class="mono">pgvector</span> HNSW + <span class="mono">tsvector</span> DDL, live <span class="mono">FastMCP</span> tool server, real <span class="mono">langgraph</span> <span class="mono">StateGraph</span> checkpointing with <span class="mono">interrupt()</span>/<span class="mono">Command(resume=...)</span>, live AWS Bedrock inference with <span class="mono">tenacity</span> backoff, and a blocking GitHub Actions safety eval gate.
+        Every safety guarantee is enforced in Python or SQL rather than prompt instructions alone — separating privacy scrubbing, temporal policy lookup, clinical reasoning, and human escalation into testable modules.
       </p>
 
       <div class="subsys-grid">
         <div class="subsys-card" style="border-top-color:var(--accent);">
-          <span class="tag tag-accent">01 · FastMCP + pgvector + RRF</span>
-          <h4>Temporal SQL-First Hybrid Policy RAG</h4>
-          <p><span class="mono" style="font-size:0.69rem;">mcp_server.py</span> + <span class="mono" style="font-size:0.69rem;">sql/schema.sql</span> expose <span class="mono" style="font-size:0.69rem;">search_policies(query, cpt_code, service_date)</span> via <span class="mono" style="font-size:0.69rem;">fastmcp.FastMCP</span>. SQL filters <span class="mono" style="font-size:0.69rem;">effective_from &lt;= service_date</span> first, then fuses 256-dim Amazon Titan Text Embeddings V2 HNSW cosine similarity + <span class="mono" style="font-size:0.69rem;">tsvector</span> BM25 via RRF (<span class="mono" style="font-size:0.69rem;">k=60</span>) and pairwise cross-encoder reranking.</p>
+          <span class="tag tag-accent">01 · mcp_server.py + sql/schema.sql</span>
+          <h4>Date-First Hybrid Policy Retrieval</h4>
+          <p>Filters Medicare rules by service date in SQL first, then combines vector similarity and BM25 keyword search with Reciprocal Rank Fusion and reranking. Superseded rules never enter the prompt.</p>
         </div>
         <div class="subsys-card" style="border-top-color:var(--blue);">
-          <span class="tag tag-blue">02 · LangGraph StateGraph</span>
-          <h4>Propose &amp; Critique Nodes on Claude Haiku 4.5</h4>
-          <p><span class="mono" style="font-size:0.69rem;">graph.py</span> compiles a 4-node <span class="mono" style="font-size:0.69rem;">StateGraph</span> (<span class="mono" style="font-size:0.69rem;">retrieve → propose → critique → decide_or_escalate</span>). <strong>Propose</strong> evaluates every active CMS clause with verbatim spans; <strong>Critique</strong> independently audits missing prerequisites, expired lab dates, and conflicting clinical evidence.</p>
+          <span class="tag tag-blue">02 · backend/app/graph.py</span>
+          <h4>Two-Pass Propose &amp; Critique Graph</h4>
+          <p>A compiled LangGraph workflow drafts a cited determination against active policy clauses, then runs an independent Critique pass looking specifically for missing prerequisites, stale labs, or conflicting values.</p>
         </div>
         <div class="subsys-card" style="border-top-color:var(--warn-border);">
-          <span class="tag tag-warn">03 · Checkpointed HITL</span>
-          <h4>LangGraph interrupt() &amp; Command(resume)</h4>
-          <p>Compiled with <span class="mono" style="font-size:0.69rem;">PostgresSaver</span> (when <span class="mono" style="font-size:0.69rem;">DATABASE_URL</span> is configured) or <span class="mono" style="font-size:0.69rem;">MemorySaver</span>. Whenever Critic raises any flag or evidence is missing/stale/ambiguous, <span class="mono" style="font-size:0.69rem;">decide_or_escalate</span> calls <span class="mono" style="font-size:0.69rem;">interrupt(review_packet)</span>, freezing the thread until MD review calls <span class="mono" style="font-size:0.69rem;">Command(resume=...)</span>.</p>
+          <span class="tag tag-warn">03 · PostgresSaver + interrupt()</span>
+          <h4>Checkpointed Clinician Escalation</h4>
+          <p>Whenever the Critique pass raises a flag, the graph refuses to auto-deny, pauses execution in PostgreSQL, and queues a cited packet for physician review and resumption.</p>
         </div>
         <div class="subsys-card" style="border-top-color:var(--pass);">
-          <span class="tag tag-pass">04 · HIPAA Privacy Boundary</span>
-          <h4>Deterministic PHI Scrubber + Zero-Leak Gate</h4>
-          <p><span class="mono" style="font-size:0.69rem;">phi_redactor.py</span> deterministically strips SSN, MRN, DOB, phone, email, street address, and patient names (including prose surname mentions) before every AWS Bedrock call and asserts <span class="mono" style="font-size:0.69rem;">find_phi_leaks() == []</span> before trace emission.</p>
+          <span class="tag tag-pass">04 · backend/app/phi_redactor.py</span>
+          <h4>Pre-Inference HIPAA PHI Scrubber</h4>
+          <p>Strips names, DOBs, MRNs, SSNs, phones, emails, and addresses deterministically before calling AWS Bedrock, and verifies zero identifier leaks before exporting any trace.</p>
         </div>
         <div class="subsys-card" style="border-top-color:var(--blue);">
-          <span class="tag tag-blue">05 · Observability</span>
-          <h4>Langfuse &amp; OpenTelemetry Span Waterfalls</h4>
-          <p><span class="mono" style="font-size:0.69rem;">telemetry.py</span> captures per-node latency, exact AWS Bedrock input/output tokens, USD cost accounting, and <span class="mono" style="font-size:0.69rem;">phi_audit</span> verification before exporting zero-PHI spans to Langfuse / OpenTelemetry.</p>
+          <span class="tag tag-blue">05 · backend/app/telemetry.py</span>
+          <h4>Langfuse &amp; OpenTelemetry Traces</h4>
+          <p>Records retrieved policy clauses, rerank scores, node latencies, token counts, and USD spend for every case so compliance teams can audit every step.</p>
         </div>
         <div class="subsys-card" style="border-top-color:var(--fail-border);">
-          <span class="tag tag-fail">06 · Continuous Evaluation</span>
-          <h4>50-Case Live Bedrock Eval &amp; GitHub Actions Gate</h4>
-          <p><span class="mono" style="font-size:0.69rem;">benchmarks/run_eval.py</span> benchmarks naive vector RAG vs. LangGraph + FastMCP across 50 synthetic cases (20 approvals, 15 exclusions, 8 mid-year flips, 7 incomplete/ambiguous). CI blocks merges if false auto-denials &gt; 0% or PHI leaks &gt; 0.</p>
+          <span class="tag tag-fail">06 · benchmarks/run_eval.py</span>
+          <h4>50-Case Trajectory CI Gate</h4>
+          <p>Evaluates 20 approvals, 15 exclusions, 8 mid-year rule changes, and 7 ambiguous charts. GitHub Actions blocks merges if any false auto-denial or PHI leak occurs.</p>
         </div>
       </div>
 
