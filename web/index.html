@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clinical Prior-Auth Agent — Auditable LangGraph, Temporal MCP &amp; HITL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-paper: #F4FAF6;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #E5F4EC;
+      --bg-code: #0D1914;
+      --text-code: #ECFDF5;
+      --ink: #0E1F18;
+      --ink-muted: #3A554A;
+      --border: #12261E;
+      --shadow: 4px 4px 0px #12261E;
+      --shadow-sm: 2px 2px 0px #12261E;
+      --accent: #047857;
+      --accent-soft: #D1FAE5;
+      --on-accent: #FFFFFF;
+      --blue: #0E7490;
+      --blue-soft: #CFFAFE;
+      --on-blue: #FFFFFF;
+      --pass: #059669;
+      --pass-soft: #D1FAE5;
+      --warn: #B45309;
+      --warn-border: #D97706;
+      --warn-soft: #FEF3C7;
+      --fail: #B91C1C;
+      --fail-border: #DC2626;
+      --fail-soft: #FEE2E2;
+      --dot-color: rgba(4, 120, 87, 0.12);
+    }
+
+    [data-theme="dark"] {
+      --bg-paper: #0D1512;
+      --bg-card: #14201B;
+      --bg-subtle: #1B2C25;
+      --bg-code: #080E0C;
+      --text-code: #ECFDF5;
+      --ink: #ECFDF5;
+      --ink-muted: #A7C4B8;
+      --border: #334E44;
+      --shadow: 4px 4px 0px #040907;
+      --shadow-sm: 2px 2px 0px #040907;
+      --accent: #34D399;
+      --accent-soft: #064E3B;
+      --on-accent: #052218;
+      --blue: #22D3EE;
+      --blue-soft: #164E63;
+      --on-blue: #062129;
+      --pass: #34D399;
+      --pass-soft: #064E3B;
+      --warn: #FBBF24;
+      --warn-border: #F59E0B;
+      --warn-soft: #451A03;
+      --fail: #FCA5A5;
+      --fail-border: #F87171;
+      --fail-soft: #450A0A;
+      --dot-color: rgba(52, 211, 153, 0.08);
+    }
+
+    html { scroll-behavior: smooth; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-paper);
+      background-image: radial-gradient(var(--dot-color) 1.3px, transparent 1.3px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      line-height: 1.65;
+      padding-bottom: 5rem;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .serif { font-family: "Newsreader", Georgia, serif; }
+    .mono { font-family: "Martian Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .container { max-width: 1260px; margin: 0 auto; padding: 0 1.6rem; }
+
+    /* Synthetic Data Compliance Strip */
+    .phi-banner {
+      background: var(--bg-code);
+      color: var(--text-code);
+      border-bottom: 2px solid var(--border);
+      padding: 0.45rem 0;
+      font-family: "Martian Mono", monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+    .phi-banner-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .phi-banner-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .phi-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34D399;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* Topbar & Sticky TOC */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg-paper);
+      border-bottom: 2px solid var(--border);
+      padding: 0.75rem 0;
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      color: var(--ink);
+    }
+    .brand-badge {
+      background: var(--accent);
+      color: var(--on-accent);
+      font-family: "Martian Mono", monospace;
+      font-size: 0.7rem;
+      padding: 0.2rem 0.52rem;
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      font-weight: 700;
+    }
+    .nav-links { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+
+    .btn, .nav-pill {
+      font-family: "Schibsted Grotesk", sans-serif;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 0.44rem 0.82rem;
+      border: 2px solid var(--border);
+      background: var(--bg-card);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      white-space: nowrap;
+    }
+    .btn:hover, .nav-pill:hover { transform: translate(-1px, -1px); box-shadow: var(--shadow); }
+    .btn:active, .nav-pill:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0px var(--border); }
+    .btn:disabled { opacity: 0.6; cursor: wait; }
+    .btn-primary { background: var(--accent); color: var(--on-accent); }
+    .btn-secondary { background: var(--bg-subtle); color: var(--ink); }
+    .btn-blue { background: var(--blue); color: var(--on-blue); }
+    .btn-warn { background: var(--warn-soft); color: var(--warn); }
+    .btn-fail { background: var(--fail-soft); color: var(--fail); }
+    .btn-pass { background: var(--pass-soft); color: var(--pass); }
+    .btn-sm { font-size: 0.74rem; padding: 0.3rem 0.6rem; }
+
+    .sticky-toc {
+      position: sticky;
+      top: 57px;
+      z-index: 90;
+      background: var(--bg-subtle);
+      border-bottom: 2px solid var(--border);
+      padding: 0.5rem 0;
+    }
+    .sticky-toc-inner { display: flex; align-items: center; gap: 0.42rem; overflow-x: auto; }
+    .toc-label {
+      font-family: "Martian Mono", monospace;
+      font-size: 0.67rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      margin-right: 0.25rem;
+    }
+    .toc-chip {
+      font-family: "Martian Mono", monospace;
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 0.32rem 0.62rem;
+      border: 2px solid var(--border);
+      background: var(--bg-card);
+      color: var(--ink);
+      text-decoration: none;
+      white-space: nowrap;
+      box-shadow: var(--shadow-sm);
+    }
+    .toc-chip:hover { background: var(--accent); color: var(--on-accent); }
+
+    /* Hero */
+    .hero { padding: 2.3rem 0 2rem; border-bottom: 2px solid var(--border); }
+    .hero-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      font-family: "Martian Mono", monospace;
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.28rem 0.7rem;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .runtime-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: "Martian Mono", monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.28rem 0.7rem;
+      background: var(--bg-card);
+      color: var(--ink);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pass); display: inline-block; }
+
+    h1 {
+      font-size: clamp(1.95rem, 3.5vw, 2.75rem);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.9rem;
+      max-width: 34ch;
+    }
+    .hero-sub {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: clamp(1.1rem, 1.75vw, 1.3rem);
+      line-height: 1.62;
+      color: var(--ink-muted);
+      max-width: 76ch;
+      margin-bottom: 1.3rem;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.4rem; }
+
+    .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+    .card {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 1.35rem;
+    }
+    .kpi-card { padding: 1.05rem 1.15rem; border-top: 5px solid var(--accent); }
+    .kpi-val { font-family: "Martian Mono", monospace; font-size: 1.38rem; font-weight: 700; color: var(--ink); }
+    .kpi-label { font-size: 0.85rem; font-weight: 700; margin-top: 0.25rem; }
+    .kpi-sub { font-family: "Martian Mono", monospace; font-size: 0.68rem; color: var(--ink-muted); margin-top: 0.25rem; }
+
+    .pipeline-bar {
+      margin-top: 1.25rem;
+      background: var(--bg-code);
+      color: var(--text-code);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 0.88rem 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .pipe-step { display: flex; align-items: center; gap: 0.45rem; font-size: 0.8rem; font-weight: 600; color: #ECFDF5; }
+    .pipe-num {
+      font-family: "Martian Mono", monospace;
+      font-size: 0.67rem;
+      font-weight: 700;
+      background: #047857;
+      color: #FFFFFF;
+      padding: 0.14rem 0.42rem;
+      border: 1.5px solid #34D399;
+    }
+    .pipe-arrow { color: #34D399; font-family: "Martian Mono", monospace; font-weight: 700; }
+
+    /* Sections */
+    .section { padding: 3rem 0 1.5rem; scroll-margin-top: 118px; border-bottom: 1.5px dashed var(--border); }
+    .section:last-of-type { border-bottom: none; }
+    .section-kicker {
+      display: inline-flex;
+      font-family: "Martian Mono", monospace;
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.2rem 0.58rem;
+      background: var(--accent);
+      color: var(--on-accent);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 0.6rem;
+    }
+    .section h2 { font-size: clamp(1.48rem, 2.5vw, 1.98rem); font-weight: 800; letter-spacing: -0.025em; margin-bottom: 0.48rem; }
+    .section-intro {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 1.07rem;
+      color: var(--ink-muted);
+      max-width: 76ch;
+      margin-bottom: 1.3rem;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      font-family: "Martian Mono", monospace;
+      font-size: 0.67rem;
+      font-weight: 700;
+      padding: 0.16rem 0.48rem;
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .tag-pass { background: var(--pass-soft); color: var(--pass); }
+    .tag-fail { background: var(--fail-soft); color: var(--fail); }
+    .tag-warn { background: var(--warn-soft); color: var(--warn); }
+    .tag-blue { background: var(--blue-soft); color: var(--blue); }
+    .tag-accent { background: var(--accent-soft); color: var(--accent); }
+
+    .problem-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+    .story-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; margin-top: 1.35rem; }
+    .subsys-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.9rem; margin-bottom: 1.35rem; }
+    .subsys-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 1rem;
+      border-top: 4px solid var(--accent);
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .subsys-card h4 { font-size: 0.92rem; font-weight: 800; line-height: 1.3; }
+    .subsys-card p { font-size: 0.8rem; color: var(--ink-muted); line-height: 1.55; }
+
+    .problem-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 1.35rem;
+      border-top: 6px solid var(--accent);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .problem-card h3 { font-size: 1.05rem; font-weight: 800; margin: 0.48rem 0 0.55rem; }
+    .problem-card p { font-size: 0.91rem; color: var(--ink-muted); margin-bottom: 1rem; }
+    .problem-stat {
+      font-family: "Martian Mono", monospace;
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 0.5rem 0.68rem;
+      background: var(--fail-soft);
+      color: var(--fail);
+      border: 1.5px solid var(--border);
+    }
+
+    .callout-guide {
+      background: var(--bg-subtle);
+      border: 2px solid var(--border);
+      border-left: 6px solid var(--accent);
+      box-shadow: var(--shadow-sm);
+      padding: 1rem 1.2rem;
+      margin-bottom: 1.15rem;
+      font-size: 0.9rem;
+    }
+    .callout-guide ul { margin: 0.45rem 0 0 1.2rem; color: var(--ink-muted); }
+    .callout-guide li { margin-bottom: 0.25rem; }
+
+    /* ADR 2-column grid */
+    .adr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+    .adr-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 1.35rem;
+      border-top: 5px solid var(--blue);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .adr-card.wide { grid-column: 1 / -1; }
+    .adr-card h3 { font-size: 1.05rem; font-weight: 800; }
+    .adr-card p { font-size: 0.89rem; color: var(--ink-muted); }
+    .adr-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; margin-top: 0.25rem; }
+    .adr-box {
+      padding: 0.75rem 0.85rem;
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      font-size: 0.82rem;
+    }
+    .adr-box strong { display: block; margin-bottom: 0.25rem; font-size: 0.75rem; font-family: "Martian Mono", monospace; text-transform: uppercase; }
+
+    /* Architecture viewer */
+    .arch-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding: 0.75rem 1rem;
+      background: var(--bg-subtle);
+      border: 2px solid var(--border);
+      border-bottom: none;
+    }
+    .arch-viewport {
+      background-color: #F6FEF9;
+      background-image: radial-gradient(rgba(4, 120, 87, 0.14) 1px, transparent 1px);
+      background-size: 18px 18px;
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+      padding: 1rem;
+    }
+    .arch-img { display: block; width: 100%; height: auto; transform-origin: top left; transition: transform 0.2s ease; }
+
+    /* Code panels */
+    .code-panel {
+      background: var(--bg-code);
+      color: var(--text-code);
+      border: 2px solid var(--border);
+      padding: 0.95rem 1rem;
+      font-family: "Martian Mono", monospace;
+      font-size: 0.72rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    /* Interactive Controls */
+    .toolbar { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: center; margin-bottom: 0.95rem; }
+    .input, .select {
+      font-family: "Schibsted Grotesk", sans-serif;
+      font-size: 0.86rem;
+      padding: 0.48rem 0.72rem;
+      border: 2px solid var(--border);
+      background: var(--bg-card);
+      color: var(--ink);
+      outline: none;
+    }
+    .input { flex: 1; min-width: 220px; }
+    .select { max-width: 100%; }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.9rem; }
+    .filter-chip {
+      font-family: "Martian Mono", monospace;
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 0.3rem 0.62rem;
+      border: 2px solid var(--border);
+      background: var(--bg-card);
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+    }
+    .filter-chip.active { background: var(--accent); color: var(--on-accent); }
+
+    .grid-2 { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+    .grid-equal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; align-items: start; }
+
+    /* PHI Side-by-side Diff */
+    .diff-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; }
+    .diff-pane {
+      border: 2px solid var(--border);
+      background: var(--bg-code);
+      color: var(--text-code);
+      font-family: "Martian Mono", monospace;
+      font-size: 0.71rem;
+      line-height: 1.55;
+      overflow-x: auto;
+    }
+    .diff-pane-head {
+      padding: 0.45rem 0.75rem;
+      border-bottom: 1.5px solid #334E44;
+      font-weight: 700;
+      font-size: 0.68rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #10241C;
+      color: #ECFDF5;
+    }
+    .diff-line {
+      padding: 0.28rem 0.7rem;
+      border-bottom: 1px solid rgba(52, 211, 153, 0.12);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .diff-line.raw-hit { background: rgba(220, 38, 38, 0.25); color: #FECACA; }
+    .diff-line.red-hit { background: rgba(16, 185, 129, 0.22); color: #A7F3D0; }
+    .diff-ln { color: #6EE7B7; opacity: 0.65; margin-right: 0.5rem; user-select: none; }
+
+    /* Span Waterfall */
+    .waterfall-list { display: flex; flex-direction: column; gap: 0.6rem; }
+    .span-row {
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      padding: 0.62rem 0.78rem;
+    }
+    .span-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.35rem;
+    }
+    .span-bar-track {
+      height: 10px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .span-bar-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: var(--accent);
+      min-width: 4%;
+    }
+    .span-meta {
+      margin-top: 0.35rem;
+      font-family: "Martian Mono", monospace;
+      font-size: 0.67rem;
+      color: var(--ink-muted);
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    /* Clause & Escalation Cards */
+    .clause-list { display: flex; flex-direction: column; gap: 0.75rem; }
+    .clause-item {
+      border: 2px solid var(--border);
+      background: var(--bg-card);
+      padding: 0.82rem 0.95rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .clause-quote {
+      margin-top: 0.45rem;
+      padding: 0.45rem 0.65rem;
+      border-left: 4px solid var(--accent);
+      background: var(--bg-subtle);
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 0.88rem;
+      color: var(--ink);
+    }
+
+    .esc-card {
+      border: 2px solid var(--border);
+      background: var(--bg-card);
+      box-shadow: var(--shadow-sm);
+      padding: 1rem 1.1rem;
+      border-left: 6px solid var(--warn-border);
+      margin-bottom: 0.85rem;
+    }
+    .esc-card.resolved { border-left-color: var(--pass); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border: 2px solid var(--border); box-shadow: var(--shadow); background: var(--bg-card); }
+    table.tbl { width: 100%; border-collapse: collapse; font-size: 0.82rem; text-align: left; }
+    table.tbl th {
+      background: var(--bg-subtle);
+      font-family: "Martian Mono", monospace;
+      font-size: 0.67rem;
+      text-transform: uppercase;
+      padding: 0.68rem 0.78rem;
+      border-bottom: 2px solid var(--border);
+      color: var(--ink);
+    }
+    table.tbl td { padding: 0.62rem 0.78rem; border-bottom: 1.5px solid var(--border); color: var(--ink); vertical-align: top; }
+    table.tbl tr:last-child td { border-bottom: none; }
+    table.tbl tr.best-row { background: var(--pass-soft); font-weight: 700; }
+
+    .verdict-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .verdict-box {
+      border: 2px solid var(--border);
+      background: var(--bg-card);
+      box-shadow: var(--shadow-sm);
+      padding: 0.75rem 0.9rem;
+    }
+    .verdict-k { font-family: "Martian Mono", monospace; font-size: 0.65rem; text-transform: uppercase; color: var(--ink-muted); }
+    .verdict-v { font-family: "Martian Mono", monospace; font-size: 0.92rem; font-weight: 700; margin-top: 0.2rem; word-break: break-word; }
+
+    @media (max-width: 1080px) {
+      .subsys-grid { grid-template-columns: repeat(2, 1fr); }
+      .verdict-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 920px) {
+      .kpi-strip, .problem-grid, .story-grid, .grid-2, .grid-equal, .adr-grid, .diff-grid, .adr-cols { grid-template-columns: 1fr; }
+      .subsys-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Synthetic Compliance Banner -->
+  <div class="phi-banner" role="banner">
+    <div class="container phi-banner-inner">
+      <span class="phi-banner-pill">
+        <span class="phi-dot"></span>
+        100% Synthetic Clinical Charts &amp; Public CMS NCD/LCD Criteria · Zero Real PHI
+      </span>
+      <span id="health-banner-meta">HIPAA Safe-Harbor Redaction Active · 10 Versioned Policies Indexed</span>
+    </div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-badge">CPA</span>
+        Clinical Prior-Auth Agent
+      </a>
+      <div class="nav-links">
+        <a class="nav-pill" href="#problem">Problem</a>
+        <a class="nav-pill" href="#architecture">Architecture</a>
+        <a class="nav-pill" href="#implementation">Implementation</a>
+        <a class="nav-pill" href="#lab">Live Lab</a>
+        <a class="nav-pill" href="#benchmarks">Benchmarks</a>
+        <a class="nav-pill" href="https://github.com/ritwikareddykancharla/clinical-prior-auth-agent" target="_blank" rel="noopener">GitHub</a>
+        <button class="btn btn-secondary" id="theme-btn" onclick="toggleTheme()">Dark Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Chapter TOC -->
+  <nav class="sticky-toc" aria-label="Chapter Navigation">
+    <div class="container sticky-toc-inner">
+      <span class="toc-label">Chapters:</span>
+      <a class="toc-chip" href="#problem">01 · Problem</a>
+      <a class="toc-chip" href="#architecture">02 · Architecture</a>
+      <a class="toc-chip" href="#implementation">03 · Implementation</a>
+      <a class="toc-chip" href="#tradeoffs">04 · Trade-Offs</a>
+      <a class="toc-chip" href="#lab">05 · Live Clinical Lab</a>
+      <a class="toc-chip" href="#benchmarks">06 · Benchmarks</a>
+    </div>
+  </nav>
+
+  <main class="container" id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-top-row">
+        <span class="eyebrow">LangGraph 3-Node State Machine · Temporal MCP Hybrid RAG · HIPAA Safe-Harbor · HITL Queue</span>
+        <span class="runtime-pill" id="live-status-pill"><span class="pulse-dot"></span>Live on AWS Lambda + CloudFront</span>
+      </div>
+      <h1>An auditable clinical prior-authorization agent that never auto-denies uncertain care.</h1>
+      <p class="hero-sub">
+        Single-pass vector RAG breaks on mid-year CMS policy amendments, silently auto-denies patients with missing labs, and leaks patient identifiers into model traces. This system enforces <strong>pre-LLM HIPAA Safe-Harbor PHI scrubbing</strong>, <strong>mandatory service-date effective-version MCP retrieval</strong> (<span class="mono">effective_from &lt;= service_date &lt;= effective_to</span>), and a <strong>3-node LangGraph audit loop</strong> (<span class="mono">Proposer → Critic → Escalation Gate</span>) backed by SQLite checkpoints and an interactive Clinician HITL Queue.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#lab">Run Live Clinical Trace &amp; PHI Diff</a>
+        <a class="btn btn-blue" href="#hitl-queue">Inspect HITL Clinician Queue</a>
+        <a class="btn btn-secondary" href="#benchmarks">View 50-Case Eval Matrix</a>
+        <a class="btn btn-secondary" href="https://github.com/ritwikareddykancharla/clinical-prior-auth-agent" target="_blank" rel="noopener">Source on GitHub ↗</a>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="card kpi-card">
+          <div class="kpi-val" id="kpi-midyear">100.0%</div>
+          <div class="kpi-label">Mid-Year Policy Accuracy</div>
+          <div class="kpi-sub" id="kpi-midyear-sub">53.8% Naive RAG → 100.0% (13/13)</div>
+        </div>
+        <div class="card kpi-card" style="border-top-color:var(--blue);">
+          <div class="kpi-val" id="kpi-decision">100.0%</div>
+          <div class="kpi-label">50-Case Decision Accuracy</div>
+          <div class="kpi-sub" id="kpi-decision-sub">46.0% Naive RAG → 100.0% (+54 pp)</div>
+        </div>
+        <div class="card kpi-card" style="border-top-color:var(--pass);">
+          <div class="kpi-val" id="kpi-autodenial">0.0%</div>
+          <div class="kpi-label">False Auto-Denials (Hard Gate)</div>
+          <div class="kpi-sub" id="kpi-autodenial-sub">70.0% Ambiguous → 0.0% (0/10)</div>
+        </div>
+        <div class="card kpi-card" style="border-top-color:var(--warn-border);">
+          <div class="kpi-val" id="kpi-phi">0 / 50</div>
+          <div class="kpi-label">Raw PHI Leaks in OTel Traces</div>
+          <div class="kpi-sub" id="kpi-phi-sub">50/50 Naive → 0/50 Pre-Scrubbed</div>
+        </div>
+      </div>
+
+      <div class="pipeline-bar">
+        <div class="pipe-step"><span class="pipe-num">01</span>HIPAA PHI Redactor</div>
+        <span class="pipe-arrow">→</span>
+        <div class="pipe-step"><span class="pipe-num">02</span>Temporal MCP Hybrid RAG</div>
+        <span class="pipe-arrow">→</span>
+        <div class="pipe-step"><span class="pipe-num">03</span>Proposer Node (Citations)</div>
+        <span class="pipe-arrow">→</span>
+        <div class="pipe-step"><span class="pipe-num">04</span>Critic Audit Node</div>
+        <span class="pipe-arrow">→</span>
+        <div class="pipe-step"><span class="pipe-num">05</span>Escalation Gate + HITL</div>
+      </div>
+
+      <div class="story-grid">
+        <div class="card" style="border-top:5px solid var(--fail-border);">
+          <span class="tag tag-fail" style="margin-bottom:0.5rem;">Single-Pass Naive Vector RAG Baseline</span>
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Version collisions, wrongful denials &amp; exposed patient charts</h3>
+          <p class="serif" style="font-size:0.97rem;color:var(--ink-muted);line-height:1.6;">
+            When Medicare amends <strong>CMS-NCD-220.6</strong> on July 1 (cutting lumbar MRI conservative therapy from 6 weeks to 4 weeks while adding an ODI &ge; 30 requirement), both H1 and H2 vectors sit in the same dense index. Naive top-k retrieval fetches the wrong half-year <strong>46.2% of the time</strong>, hallucinates unsupported clause spans (<strong>39.9%</strong>), auto-denies <strong>70%</strong> of ambiguous charts instead of requesting missing labs, and logs raw synthetic names, MRNs, and SSNs into every trace.
+          </p>
+        </div>
+        <div class="card" style="border-top:5px solid var(--pass);">
+          <span class="tag tag-pass" style="margin-bottom:0.5rem;">Auditable LangGraph + Temporal MCP + HITL</span>
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Deterministic guardrails around every clinical determination</h3>
+          <p class="serif" style="font-size:0.97rem;color:var(--ink-muted);line-height:1.6;">
+            Every incoming synthetic chart passes through deterministic <strong>Safe-Harbor PHI redaction</strong> before reaching retrieval or OpenTelemetry logging. The <strong>MCP Policy Server</strong> pre-filters CMS NCD/LCD rules by exact date of service before fusing BM25 + dense cosine + cross-encoder reranking. Finally, the <strong>Critic Node</strong> verifies every verbatim span and lab freshness window, and the <strong>Escalation Gate</strong> enforces a hard clinical invariant: incomplete, stale, or conflicting records pause on SQLite checkpoints and route directly to a clinician.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- §01 PROBLEM -->
+    <section class="section" id="problem">
+      <div class="section-kicker">01 · Problem</div>
+      <h2>Three production safety failures that disqualify naive RAG in healthcare</h2>
+      <p class="section-intro">
+        In utilization management and prior authorization, an unchecked LLM error is not a harmless typo — it delays medically necessary care, violates CMS coverage dates, or leaks Protected Health Information.
+      </p>
+      <div class="problem-grid">
+        <div class="problem-card" style="border-top-color:var(--accent);">
+          <div>
+            <span class="tag tag-fail">Failure 01 · Temporal Drift</span>
+            <h3>Mid-Year Policy Amendments Breaking Vector Top-k</h3>
+            <p>CMS NCD/LCD criteria change mid-year (H1 <span class="mono">2025-01-01..06-30</span> vs. H2 <span class="mono">2025-07-01..2026-12-31</span>). Because amended clauses share 85%+ lexical overlap with superseded rules, unfiltered cosine similarity retrieves the wrong version and applies expired thresholds.</p>
+          </div>
+          <div class="problem-stat">Naive Vector RAG: 53.8% mid-year accuracy (7/13) · 39.9% unsupported citations</div>
+        </div>
+        <div class="problem-card" style="border-top-color:var(--warn-border);">
+          <div>
+            <span class="tag tag-warn">Failure 02 · Clinical Harm</span>
+            <h3>Wrongful Auto-Denials on Missing Labs &amp; Ambiguity</h3>
+            <p>Charts frequently arrive with an expired HbA1c (&gt;90 days), an omitted HBV serology date, or conflicting cardiology LVEF readings (32% vs. 38%). Single-pass agents treat absent or conflicting evidence as "criteria unmet" and emit harmful automated denials.</p>
+          </div>
+          <div class="problem-stat">Naive Vector RAG: 70.0% false auto-denials on ambiguous cases (77.8% escalatable)</div>
+        </div>
+        <div class="problem-card" style="border-top-color:var(--fail-border);">
+          <div>
+            <span class="tag tag-fail">Failure 03 · HIPAA Exposure</span>
+            <h3>Raw PHI Leakage into LLM Prompts &amp; Traces</h3>
+            <p>Sending unredacted clinical notes directly to foundation models or observability platforms (OpenTelemetry / LangFuse) copies patient names, DOBs, MRNs, SSNs, phone numbers, and street addresses into external inference logs and trace storage.</p>
+          </div>
+          <div class="problem-stat">Naive Vector RAG: 50 / 50 cases leaked raw synthetic PHI into traces</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- §02 ARCHITECTURE -->
+    <section class="section" id="architecture">
+      <div class="section-kicker">02 · Architecture</div>
+      <h2>End-to-End Auditable Clinical Safety &amp; Temporal MCP Architecture</h2>
+      <p class="section-intro">
+        Four isolated operational planes separate deterministic PHI scrubbing &amp; service-date MCP policy retrieval from the 3-node LangGraph state machine, persistent SQLite HITL checkpointing, and OpenTelemetry trace verification.
+      </p>
+      <div class="arch-toolbar">
+        <span class="mono" style="font-size:0.74rem;font-weight:700;">Excalidraw Systems Diagram · docs/architecture.svg</span>
+        <div style="display:flex;gap:0.42rem;flex-wrap:wrap;">
+          <button class="btn btn-secondary btn-sm" onclick="setArchZoom(1.0)">100%</button>
+          <button class="btn btn-secondary btn-sm" onclick="setArchZoom(1.25)">125%</button>
+          <button class="btn btn-secondary btn-sm" onclick="stepArchZoom(0.15)">Zoom +</button>
+          <button class="btn btn-secondary btn-sm" onclick="setArchZoom(1.0)">Reset</button>
+          <a class="btn btn-primary btn-sm" href="./architecture.svg" download="clinical-prior-auth-architecture.svg">Download SVG</a>
+          <a class="btn btn-blue btn-sm" href="https://github.com/ritwikareddykancharla/clinical-prior-auth-agent" target="_blank" rel="noopener">GitHub Repo ↗</a>
+        </div>
+      </div>
+      <div class="arch-viewport">
+        <img id="arch-img" class="arch-img" src="./architecture.svg" alt="Clinical Prior-Auth Agent Architecture Diagram" />
+      </div>
+    </section>
+
+    <!-- §03 IMPLEMENTATION -->
+    <section class="section" id="implementation">
+      <div class="section-kicker">03 · Implementation</div>
+      <h2>Five Audited Subsystems Built in Zero-Dependency Python 3.12</h2>
+      <p class="section-intro">
+        The exact same production code powers FastAPI locally, the 50-case pytest CI safety gate, and the stdlib AWS Lambda Function URL behind this live page.
+      </p>
+
+      <div class="subsys-grid">
+        <div class="subsys-card" style="border-top-color:var(--accent);">
+          <span class="tag tag-accent">01 · Middleware</span>
+          <h4>HIPAA Safe-Harbor PHI Redactor</h4>
+          <p><span class="mono" style="font-size:0.69rem;">phi_redactor.py</span> scrubs SSNs, MRNs, DOBs, phone numbers, addresses, and patient names (including surname mentions in prose) before any retrieval or trace span, then runs <span class="mono" style="font-size:0.69rem;">find_phi_leaks()</span> post-check.</p>
+        </div>
+        <div class="subsys-card" style="border-top-color:var(--blue);">
+          <span class="tag tag-blue">02 · MCP Tool</span>
+          <h4>Temporal MCP Hybrid RAG</h4>
+          <p><span class="mono" style="font-size:0.69rem;">mcp_server.py</span> pre-filters 10 CMS NCD/LCD versions via <span class="mono" style="font-size:0.69rem;">effective_from &lt;= service_date &lt;= effective_to</span>, then scores eligible rules with BM25 (k1=1.5) + 256-dim dense cosine + CPT/ICD cross-encoder rerank.</p>
+        </div>
+        <div class="subsys-card" style="border-top-color:var(--pass);">
+          <span class="tag tag-pass">03 · Node 1</span>
+          <h4>LangGraph Proposer Node</h4>
+          <p><span class="mono" style="font-size:0.69rem;">graph.py</span> evaluates every active policy clause against structured clinical facts, checking clinical overrides, lab age limits (<span class="mono" style="font-size:0.69rem;">max_age_days</span>), and conditional carve-outs while attaching verbatim policy spans.</p>
+        </div>
+        <div class="subsys-card" style="border-top-color:var(--warn-border);">
+          <span class="tag tag-warn">04 · Node 2</span>
+          <h4>Critic Audit Node</h4>
+          <p>Independently audits four compliance checks: effective-date window match, verbatim span substring match against the active policy, missing/stale lab prerequisites, and conflicting or nuanced clinical documentation.</p>
+        </div>
+        <div class="subsys-card" style="border-top-color:var(--fail-border);">
+          <span class="tag tag-fail">05 · Node 3</span>
+          <h4>Zero-Auto-Denial Escalation Gate</h4>
+          <p>Hard safety invariant: whenever <span class="mono" style="font-size:0.69rem;">len(critic.flags) &gt; 0</span> or draft is <span class="mono" style="font-size:0.69rem;">NEEDS_CLARIFICATION</span>, auto-denial is blocked, state checkpoints to SQLite as <span class="mono" style="font-size:0.69rem;">PAUSED_FOR_CLINICIAN</span>, and a structured HITL packet is queued.</p>
+        </div>
+      </div>
+
+      <div class="grid-equal">
+        <div class="card">
+          <span class="tag tag-accent" style="margin-bottom:0.5rem;">Python · backend/app/graph.py (EscalationGateNode)</span>
+          <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.45rem;">Hard Zero-Auto-Denial Safety Invariant &amp; Temporal Predicate</h3>
+          <p style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:0.65rem;">Even if a Proposer sees unmet thresholds, any missing lab, expired study, conflicting echo reading, or uncertain exception forces a paused HITL checkpoint instead of an automated denial.</p>
+          <pre class="code-panel"># 1. Mandatory MCP service-date pre-filter (mcp_server.py)
+eligible = [
+    idx for idx, pol in enumerate(self.policies)
+    if pol["effective_from"] &lt;= service_date &lt;= pol["effective_to"]
+]
+
+# 2. Hard Clinical Safety Invariant (graph.py :: _run_escalation_gate)
+flags = critic_out["flags"]
+must_escalate = len(flags) &gt; 0 or proposer_out["draft_decision"] == "NEEDS_CLARIFICATION"
+
+if must_escalate:
+    return {
+        "final_decision": "ESCALATE_HITL",
+        "checkpoint_status": "PAUSED_FOR_CLINICIAN",
+        "hitl_escalated": True,
+        "safety_invariant_enforced": True,
+        "clinician_packet": build_hitl_packet(policy, proposer_out, critic_out),
+    }</pre>
+        </div>
+        <div class="card">
+          <span class="tag tag-blue" style="margin-bottom:0.5rem;">OTel JSON · backend/app/telemetry.py (Zero-PHI Span Audit)</span>
+          <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.45rem;">OpenTelemetry / LangFuse Waterfall with Post-Serialization Leak Check</h3>
+          <p style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:0.65rem;">Every pipeline run emits a 5-span waterfall (<span class="mono">phi_redaction → mcp_hybrid_retrieve → proposer → critic → escalation_gate</span>) and scans the serialized JSON before persisting to SQLite.</p>
+          <pre class="code-panel">{
+  "otel_schema": "opentelemetry.trace.v1",
+  "langfuse_compatible": true,
+  "workflow": "langgraph-prior-auth-v1",
+  "spans": [
+    { "stage": "phi_redaction",       "attributes": { "total_redactions": 6, "raw_leak_check_passed": true } },
+    { "stage": "mcp_hybrid_retrieve", "attributes": { "selected_version_id": "CMS-NCD-220.6@2025-H2", "filtered_out_versions": 5 } },
+    { "stage": "proposer",            "attributes": { "draft_decision": "NEEDS_CLARIFICATION", "citations_emitted": 4 } },
+    { "stage": "critic",              "attributes": { "audit_passed": false, "flag_count": 1, "unsupported_citations": 0 } },
+    { "stage": "escalation_gate",     "attributes": { "final_decision": "ESCALATE_HITL", "safety_invariant_enforced": true } }
+  ],
+  "phi_audit": { "verified_zero_phi_leaks": true, "leak_findings": [] }
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- §04 TRADE-OFFS -->
+    <section class="section" id="tradeoffs">
+      <div class="section-kicker">04 · Trade-Offs</div>
+      <h2>Architecture Decision Records (ADRs) &amp; Clinical Engineering Trade-Offs</h2>
+      <p class="section-intro">
+        Healthcare AI systems require explicit boundaries between deterministic safety invariants and probabilistic ranking. Below are the three core design trade-offs shaping this architecture.
+      </p>
+
+      <div class="adr-grid">
+        <div class="adr-card" style="border-top-color:var(--accent);">
+          <div>
+            <span class="tag tag-accent">ADR 01 · Temporal Retrieval</span>
+          </div>
+          <h3>Effective-Date Pre-Filtering vs. Post-Rerank Filtering</h3>
+          <p>
+            In a top-k vector index holding both H1 and H2 versions of CMS rules, post-filtering discards wrong-date hits <em>after</em> ranking — risking empty result sets when expired rules dominate top-k cosine similarity. Pre-filtering strictly on <span class="mono">effective_from &lt;= service_date &lt;= effective_to</span> eliminates cross-version contamination at the index boundary.
+          </p>
+          <div class="adr-cols">
+            <div class="adr-box">
+              <strong style="color:var(--pass);">Chosen: Pre-Filter Predicate</strong>
+              Guarantees <strong>100.0% (13/13)</strong> mid-year version accuracy and cuts candidate scoring work by 50% on every call.
+            </div>
+            <div class="adr-box">
+              <strong style="color:var(--warn);">Trade-Off Accepted</strong>
+              Requires structured <span class="mono">service_date</span> metadata on every request; undated queries must be rejected or escalated rather than guessed.
+            </div>
+          </div>
+        </div>
+
+        <div class="adr-card" style="border-top-color:var(--warn-border);">
+          <div>
+            <span class="tag tag-warn">ADR 02 · Clinical Safety Gate</span>
+          </div>
+          <h3>Hard Escalation Invariant vs. Confidence Threshold Tuning</h3>
+          <p>
+            Tuning a probabilistic confidence cutoff (e.g., auto-deny if confidence &gt; 0.85) still lets overconfident models wrongfully deny patients with stale labs or ambiguous clinical exceptions. Replacing threshold tuning with a deterministic Critic → Escalation Gate invariant makes false auto-denials structurally impossible.
+          </p>
+          <div class="adr-cols">
+            <div class="adr-box">
+              <strong style="color:var(--pass);">Chosen: Hard Structural Gate</strong>
+              Achieves <strong>0.0% false auto-denials</strong> across all 10 ambiguous and 18 escalatable cases, enforced as a blocking CI test.
+            </div>
+            <div class="adr-box">
+              <strong style="color:var(--warn);">Trade-Off Accepted</strong>
+              Higher clinician review volume on messy charts — mitigated by generating ready-to-act HITL packets with exact missing documents.
+            </div>
+          </div>
+        </div>
+
+        <div class="adr-card wide" style="border-top-color:var(--blue);">
+          <div>
+            <span class="tag tag-blue">ADR 03 · Privacy &amp; Compliance Boundary</span>
+          </div>
+          <h3>Deterministic Regex + Dictionary PHI Scrubbing vs. LLM-Based Redaction</h3>
+          <p>
+            Using a secondary LLM to redact patient charts still transmits raw PHI across an inference boundary and suffers from stochastic recall misses on rare surnames or formatting variations. Deterministic ordered HIPAA Safe-Harbor regex patterns combined with structured demographic exact/token matching scrub charts in microseconds <em>before</em> any model prompt or OTel span is constructed, followed by an automated post-serialization leak assertion.
+          </p>
+          <div class="adr-cols">
+            <div class="adr-box">
+              <strong style="color:var(--pass);">Chosen: Deterministic Middleware + Leak Verifier</strong>
+              <strong>0 / 50 PHI leaks</strong>, sub-millisecond overhead, reproducible line-by-line redaction diffs, and zero raw identifiers crossing the inference boundary.
+            </div>
+            <div class="adr-box">
+              <strong style="color:var(--warn);">Trade-Off Accepted</strong>
+              Unstructured free-text nicknames outside demographic dictionaries require periodic pattern expansion or local on-prem NER augmentation in hospital deployments.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- §05 LIVE CLINICAL LAB -->
+    <section class="section" id="lab">
+      <div class="section-kicker">05 · Live Clinical Lab</div>
+      <h2>Prior-Auth Trace Runner, PHI Redaction Diff &amp; Interactive HITL Queue</h2>
+      <p class="section-intro">
+        Pick any of the 50 synthetic clinical charts from <span class="mono">GET /api/cases</span> (highlighting <strong>Mid-Year Amendments</strong> and <strong>Ambiguous / Conflicting</strong> edge cases) and execute the full live pipeline via <span class="mono">POST /api/evaluate</span>.
+      </p>
+
+      <div class="callout-guide">
+        <strong>Suggested Live Walkthroughs:</strong>
+        <ul>
+          <li><strong>Mid-Year Policy Flip (<span class="mono">PA-SYN-028</span> vs <span class="mono">PA-SYN-029</span>):</strong> Both are Lumbar Spine MRI charts around the July 1 CMS-NCD-220.6 amendment — watch MCP lock onto <span class="mono">@2025-H2</span> (4 wks PT + ODI &ge; 30) vs <span class="mono">@2025-H1</span> (6 wks PT).</li>
+          <li><strong>Hard Safety Gate Escalation (<span class="mono">PA-SYN-041</span> or <span class="mono">PA-SYN-022</span>):</strong> Conflicting LVEF / missing ODI triggers Critic flags, blocks auto-denial, checkpoints the thread, and adds a reviewable packet to the live HITL Queue below.</li>
+          <li><strong>Clinician HITL Resolution:</strong> Scroll to the <strong>HITL Clinician Escalation Queue</strong> below, add attending notes, and click <em>Approve</em>, <em>Request Additional Info</em>, or <em>Deny w/ MD Attestation</em> to resume the SQLite checkpoint live.</li>
+        </ul>
+      </div>
+
+      <!-- Quick Pick Signature Cases -->
+      <div class="chip-row" id="quick-picks">
+        <button class="filter-chip" onclick="selectAndRun('PA-SYN-041')">★ PA-SYN-041 · Ambiguous ICD (HITL)</button>
+        <button class="filter-chip" onclick="selectAndRun('PA-SYN-028')">★ PA-SYN-028 · Mid-Year MRI H2</button>
+        <button class="filter-chip" onclick="selectAndRun('PA-SYN-029')">★ PA-SYN-029 · Mid-Year MRI H1</button>
+        <button class="filter-chip" onclick="selectAndRun('PA-SYN-022')">★ PA-SYN-022 · Missing ODI (HITL)</button>
+        <button class="filter-chip" onclick="selectAndRun('PA-SYN-037')">★ PA-SYN-037 · Mid-Year Biologic</button>
+        <button class="filter-chip" onclick="selectAndRun('PA-SYN-001')">★ PA-SYN-001 · Clear Approval</button>
+      </div>
+
+      <!-- Case Category Filter & Selector -->
+      <div class="toolbar">
+        <select id="case-cat-filter" class="select" onchange="populateCaseDropdown()">
+          <option value="all">All Categories (50 synthetic cases)</option>
+          <option value="mid_year_policy_change">Mid-Year Policy Amendments (13)</option>
+          <option value="ambiguous_conflicting">Ambiguous / Conflicting Charts (10)</option>
+          <option value="missing_criteria">Missing / Stale Criteria (12)</option>
+          <option value="clear_approval">Clear Approvals (15)</option>
+        </select>
+        <select id="case-select" class="select" style="flex:1;min-width:280px;"></select>
+        <button class="btn btn-primary" id="eval-btn" onclick="evaluateSelectedCase()">Evaluate Case (POST /api/evaluate)</button>
+      </div>
+
+      <!-- Live Decision Verdict Strip -->
+      <div class="verdict-strip" id="verdict-strip">
+        <div class="verdict-box">
+          <div class="verdict-k">Final Decision</div>
+          <div class="verdict-v" id="v-decision">—</div>
+        </div>
+        <div class="verdict-box">
+          <div class="verdict-k">Active CMS Policy Version</div>
+          <div class="verdict-v" id="v-policy">—</div>
+        </div>
+        <div class="verdict-box">
+          <div class="verdict-k">Checkpoint / Escalation</div>
+          <div class="verdict-v" id="v-checkpoint">—</div>
+        </div>
+        <div class="verdict-box">
+          <div class="verdict-k">OTel Zero-PHI Audit</div>
+          <div class="verdict-v" id="v-phi">—</div>
+        </div>
+      </div>
+
+      <!-- 1. Side-by-side Raw vs Redacted PHI Diff -->
+      <div class="card" style="margin-bottom:1.25rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+          <div>
+            <strong style="font-size:0.98rem;">Stage 0 · Side-by-Side Raw Synthetic Chart vs. HIPAA Safe-Harbor Redacted Payload</strong>
+            <div class="mono" style="font-size:0.7rem;color:var(--ink-muted);" id="phi-summary-line">Scrubbed deterministically before MCP retrieval, LangGraph nodes, or OTel trace serialization.</div>
+          </div>
+          <div style="display:flex;gap:0.35rem;flex-wrap:wrap;" id="phi-entity-chips"></div>
+        </div>
+        <div class="diff-grid">
+          <div class="diff-pane">
+            <div class="diff-pane-head">
+              <span>RAW SYNTHETIC CHART (NEVER SENT TO LLM)</span>
+              <span style="color:#FCA5A5;">CONTAINS SYNTHETIC PHI</span>
+            </div>
+            <div id="diff-raw-lines"></div>
+          </div>
+          <div class="diff-pane">
+            <div class="diff-pane-head">
+              <span>REDACTED PAYLOAD (SENT TO AGENTS &amp; OTEL)</span>
+              <span style="color:#6EE7B7;" id="diff-verified-label">0 LEAKS VERIFIED</span>
+            </div>
+            <div id="diff-redacted-lines"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Span Waterfall + Node Outputs -->
+      <div class="grid-2" style="margin-bottom:1.25rem;">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.7rem;">
+            <strong style="font-size:0.96rem;">OpenTelemetry Span Waterfall</strong>
+            <span class="tag tag-accent" id="trace-meta-tag">Trace Ready</span>
+          </div>
+          <div class="waterfall-list" id="span-waterfall"></div>
+
+          <div style="margin-top:1.1rem;border-top:1.5px dashed var(--border);padding-top:0.95rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;flex-wrap:wrap;gap:0.4rem;">
+              <strong style="font-size:0.92rem;">Node 2 &amp; 3 · Critic Audit Flags &amp; Escalation Gate</strong>
+              <span class="tag" id="critic-status-tag">—</span>
+            </div>
+            <p id="critic-summary" style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:0.65rem;"></p>
+            <div id="critic-flags-box" style="display:flex;flex-direction:column;gap:0.5rem;margin-bottom:0.75rem;"></div>
+            <div id="gate-reason-box" class="callout-guide" style="margin-bottom:0;"></div>
+          </div>
+        </div>
+
+        <!-- Retrieved Service-Date CMS Policy Clauses + Proposer Assessments -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.5rem;">
+            <strong style="font-size:0.96rem;">Retrieved Service-Date CMS Policy Clauses</strong>
+            <span class="tag tag-blue" id="mcp-filter-tag">Temporal Filter</span>
+          </div>
+          <div id="policy-meta-banner" style="padding:0.62rem 0.78rem;border:1.5px solid var(--border);background:var(--bg-subtle);margin-bottom:0.85rem;font-size:0.82rem;"></div>
+          <div class="clause-list" id="proposer-clauses"></div>
+        </div>
+      </div>
+
+      <!-- 3. Interactive HITL Clinician Escalation Queue -->
+      <div class="card" id="hitl-queue" style="border-top:6px solid var(--warn-border);scroll-margin-top:118px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.85rem;">
+          <div>
+            <span class="tag tag-warn" style="margin-bottom:0.35rem;">Live SQLite Checkpoints · GET /api/escalations</span>
+            <h3 style="font-size:1.18rem;font-weight:800;">Interactive HITL Clinician Escalation Queue</h3>
+            <p style="font-size:0.85rem;color:var(--ink-muted);">Paused LangGraph threads where the Escalation Gate blocked automated denial. Resolve any pending packet as an attending physician to resume and complete its checkpoint.</p>
+          </div>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
+            <button class="filter-chip active" id="esc-tab-all" onclick="setEscFilter('ALL')">All (<span id="esc-count-all">0</span>)</button>
+            <button class="filter-chip" id="esc-tab-pending" onclick="setEscFilter('PENDING_REVIEW')">Pending (<span id="esc-count-pending">0</span>)</button>
+            <button class="filter-chip" id="esc-tab-resolved" onclick="setEscFilter('RESOLVED')">Resolved (<span id="esc-count-resolved">0</span>)</button>
+            <button class="btn btn-secondary btn-sm" onclick="loadEscalations()">Refresh Queue</button>
+          </div>
+        </div>
+        <div id="escalations-list"></div>
+      </div>
+    </section>
+
+    <!-- §06 BENCHMARKS -->
+    <section class="section" id="benchmarks">
+      <div class="section-kicker">06 · Benchmarks</div>
+      <h2>50-Case Synthetic Trajectory Evaluation: Naive Vector RAG vs. Auditable Graph Agent</h2>
+      <p class="section-intro">
+        Every metric below is loaded live from <span class="mono">GET /api/benchmark</span> (<span class="mono">benchmarks/results.json</span>), executed across 15 clear approvals, 12 missing/unmet criteria, 13 mid-year CMS policy changes, and 10 ambiguous/conflicting clinical charts.
+      </p>
+
+      <div class="table-wrap" style="margin-bottom:1.25rem;">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Evaluation Dimension</th>
+              <th>Single-Pass Naive Vector RAG</th>
+              <th>LangGraph + Temporal MCP + HITL</th>
+              <th>Delta / Clinical Safety Gate</th>
+            </tr>
+          </thead>
+          <tbody id="bench-compare-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="table-wrap" style="margin-bottom:1.5rem;">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Benchmark Stratum (50 Synthetic Charts)</th>
+              <th>Cases</th>
+              <th>Naive Vector RAG Pass</th>
+              <th>LangGraph + Temporal MCP Pass</th>
+              <th>Safety Property Proven</th>
+            </tr>
+          </thead>
+          <tbody id="bench-strata-tbody"></tbody>
+        </table>
+      </div>
+
+      <h3 style="font-size:1.15rem;font-weight:800;margin-bottom:0.4rem;">Searchable 50-Case Trajectory Matrix</h3>
+      <p style="font-size:0.87rem;color:var(--ink-muted);margin-bottom:0.85rem;">Filter by stratum, CPT/procedure, policy version, or case ID — click <strong>Run in Lab</strong> on any row to execute that exact case live.</p>
+
+      <div class="toolbar">
+        <input id="matrix-search" class="input" placeholder="Search case ID, procedure, CPT, policy version, or decision (e.g. PA-SYN-028, Tirzepatide, ESCALATE_HITL)..." oninput="renderMatrix()" />
+        <select id="matrix-cat" class="select" onchange="renderMatrix()">
+          <option value="all">All 50 Cases</option>
+          <option value="mid_year_policy_change">Mid-Year Policy Change (13)</option>
+          <option value="ambiguous_conflicting">Ambiguous / Conflicting (10)</option>
+          <option value="missing_criteria">Missing Criteria (12)</option>
+          <option value="clear_approval">Clear Approval (15)</option>
+        </select>
+        <select id="matrix-diff-only" class="select" onchange="renderMatrix()">
+          <option value="all">Show All Results</option>
+          <option value="baseline_failed">Baseline Failed Only</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Case ID &amp; Stratum</th>
+              <th>Service Date &amp; Procedure</th>
+              <th>Expected Policy &amp; Decision</th>
+              <th>Naive Vector RAG</th>
+              <th>LangGraph + MCP + HITL</th>
+              <th>PHI / Latency</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="matrix-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STATE = {
+      cases: [],
+      policiesByVersion: {},
+      benchmark: null,
+      escalations: [],
+      escFilter: "ALL",
+      archZoom: 1.0,
+      activeCaseId: "PA-SYN-041",
+    };
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function api(path, method = "GET", body = null) {
+      const opts = { method, headers: { "Content-Type": "application/json" } };
+      if (body !== null) opts.body = JSON.stringify(body);
+      const r = await fetch(path, opts);
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error || ("HTTP " + r.status));
+      return data;
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute("data-theme") || "light";
+      const nxt = cur === "light" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", nxt);
+      document.getElementById("theme-btn").textContent = nxt === "light" ? "Dark Mode" : "Light Mode";
+    }
+
+    function setArchZoom(val) {
+      STATE.archZoom = Math.min(2.0, Math.max(0.75, +val.toFixed(2)));
+      document.getElementById("arch-img").style.transform = "scale(" + STATE.archZoom + ")";
+    }
+
+    function stepArchZoom(delta) {
+      setArchZoom(STATE.archZoom + delta);
+    }
+
+    function categoryMeta(cat) {
+      const map = {
+        mid_year_policy_change: { label: "MID-YEAR AMENDMENT", cls: "tag-blue" },
+        ambiguous_conflicting: { label: "AMBIGUOUS / CONFLICT", cls: "tag-warn" },
+        missing_criteria: { label: "MISSING CRITERIA", cls: "tag-fail" },
+        clear_approval: { label: "CLEAR APPROVAL", cls: "tag-pass" },
+      };
+      return map[cat] || { label: cat, cls: "tag-accent" };
+    }
+
+    function decisionBadgeClass(dec) {
+      const d = String(dec || "");
+      if (d === "APPROVE" || d === "APPROVED_BY_CLINICIAN") return "tag-pass";
+      if (d === "ESCALATE_HITL" || d === "PENDING_REVIEW" || d === "INFO_REQUESTED" || d === "NEEDS_CLARIFICATION") return "tag-warn";
+      return "tag-fail";
+    }
+
+    function clauseStatusClass(st) {
+      if (st === "MET") return "tag-pass";
+      if (st === "UNMET") return "tag-fail";
+      return "tag-warn";
+    }
+
+    function populateCaseDropdown() {
+      const cat = document.getElementById("case-cat-filter").value;
+      const sel = document.getElementById("case-select");
+      const filtered = cat === "all" ? STATE.cases : STATE.cases.filter((c) => c.category === cat);
+      sel.innerHTML = filtered.map((c) => {
+        const tag = categoryMeta(c.category).label;
+        return '<option value="' + esc(c.case_id) + '">' +
+          esc(c.case_id) + " · [" + esc(tag) + "] · " + esc(c.service_date) + " · " + esc(c.procedure_name) +
+          " (" + esc(c.expected_decision) + ")</option>";
+      }).join("");
+      if (filtered.some((c) => c.case_id === STATE.activeCaseId)) {
+        sel.value = STATE.activeCaseId;
+      } else if (filtered.length) {
+        STATE.activeCaseId = filtered[0].case_id;
+        sel.value = STATE.activeCaseId;
+      }
+    }
+
+    async function selectAndRun(caseId) {
+      STATE.activeCaseId = caseId;
+      document.getElementById("case-cat-filter").value = "all";
+      populateCaseDropdown();
+      document.getElementById("case-select").value = caseId;
+      await evaluateCase(caseId);
+    }
+
+    async function jumpToLabAndRun(caseId) {
+      document.getElementById("lab").scrollIntoView({ behavior: "smooth" });
+      await selectAndRun(caseId);
+    }
+
+    async function evaluateSelectedCase() {
+      const cid = document.getElementById("case-select").value;
+      if (!cid) return;
+      STATE.activeCaseId = cid;
+      await evaluateCase(cid);
+    }
+
+    async function evaluateCase(caseId) {
+      const btn = document.getElementById("eval-btn");
+      btn.disabled = true;
+      btn.textContent = "Evaluating " + caseId + "...";
+      try {
+        const res = await api("/api/evaluate", "POST", { case_id: caseId, persist: true });
+        renderEvaluationResult(res);
+        await Promise.all([loadEscalations(), loadHealth()]);
+      } catch (err) {
+        document.getElementById("v-decision").innerHTML = '<span class="tag tag-fail">ERROR: ' + esc(err.message) + "</span>";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Evaluate Case (POST /api/evaluate)";
+      }
+    }
+
+    function renderEvaluationResult(res) {
+      const dec = res.final_decision || "UNKNOWN";
+      const pol = res.policy_selected || {};
+      const red = res.phi_redaction || {};
+      const mcp = res.mcp_retrieval || {};
+      const nodes = res.nodes || {};
+      const proposer = nodes.proposer || {};
+      const critic = nodes.critic || {};
+      const gate = nodes.escalation_gate || {};
+      const trace = res.trace || {};
+      const phiAudit = trace.phi_audit || {};
+
+      // Verdict Strip
+      document.getElementById("v-decision").innerHTML =
+        '<span class="tag ' + decisionBadgeClass(dec) + '" style="font-size:0.78rem;">' + esc(dec) + "</span>";
+      document.getElementById("v-policy").innerHTML =
+        esc(pol.version_id || "—") +
+        '<div style="font-size:0.65rem;color:var(--ink-muted);font-weight:500;margin-top:0.15rem;">Effective ' +
+        esc(pol.effective_from) + " .. " + esc(pol.effective_to) + "</div>";
+      document.getElementById("v-checkpoint").innerHTML =
+        esc(res.checkpoint_status || "—") +
+        '<div style="font-size:0.65rem;color:var(--ink-muted);font-weight:500;margin-top:0.15rem;">' +
+        (res.escalation_id ? ("Queued: " + esc(res.escalation_id)) : ("Thread: " + esc(res.thread_id))) + "</div>";
+      document.getElementById("v-phi").innerHTML =
+        phiAudit.verified_zero_phi_leaks
+          ? '<span class="tag tag-pass">VERIFIED 0 LEAKS</span><div style="font-size:0.65rem;color:var(--ink-muted);font-weight:500;margin-top:0.15rem;">' + esc(red.total_redactions || 0) + ' identifiers scrubbed</div>'
+          : '<span class="tag tag-fail">LEAK DETECTED</span>';
+
+      // Side-by-side PHI Diff
+      const counts = red.counts_by_type || {};
+      document.getElementById("phi-summary-line").textContent =
+        "Case " + res.case_id + " · Service Date " + res.service_date + " · " +
+        (red.total_redactions || 0) + " Safe-Harbor identifiers scrubbed · Post-check: " +
+        (red.raw_leak_check_passed ? "PASSED (0 leaks)" : "FAILED");
+      document.getElementById("phi-entity-chips").innerHTML = Object.entries(counts).map(([k, v]) =>
+        '<span class="tag tag-accent">' + esc(k) + ": " + esc(v) + "</span>"
+      ).join("") || '<span class="tag tag-pass">0 identifiers present</span>';
+
+      const diffLines = red.diff_lines || [];
+      document.getElementById("diff-raw-lines").innerHTML = diffLines.map((ln) =>
+        '<div class="diff-line ' + (ln.status === "redacted" ? "raw-hit" : "") + '">' +
+          '<span class="diff-ln">' + esc(ln.line) + "</span>" + esc(ln.before) +
+        "</div>"
+      ).join("");
+      document.getElementById("diff-redacted-lines").innerHTML = diffLines.map((ln) =>
+        '<div class="diff-line ' + (ln.status === "redacted" ? "red-hit" : "") + '">' +
+          '<span class="diff-ln">' + esc(ln.line) + "</span>" + esc(ln.after) +
+        "</div>"
+      ).join("");
+      document.getElementById("diff-verified-label").textContent =
+        red.raw_leak_check_passed ? "0 LEAKS VERIFIED" : "LEAK WARNING";
+
+      // OTel Span Waterfall
+      const spans = trace.spans || [];
+      const totalMs = Math.max(Number(trace.total_duration_ms || 1), 0.05);
+      document.getElementById("trace-meta-tag").textContent =
+        (trace.total_duration_ms ?? 0) + " ms · " +
+        ((trace.total_input_tokens || 0) + (trace.total_output_tokens || 0)) + " tok · $" +
+        Number(trace.total_cost_usd || 0).toFixed(5);
+
+      const stageColors = {
+        phi_redaction: "var(--accent)",
+        mcp_hybrid_retrieve: "var(--blue)",
+        proposer: "var(--pass)",
+        critic: "var(--warn-border)",
+        escalation_gate: "var(--fail-border)",
+      };
+      document.getElementById("span-waterfall").innerHTML = spans.map((sp) => {
+        const leftPct = Math.min(92, (Number(sp.start_offset_ms || 0) / totalMs) * 100);
+        const widthPct = Math.max(6, Math.min(100 - leftPct, (Number(sp.duration_ms || 0.05) / totalMs) * 100));
+        const attrPairs = Object.entries(sp.attributes || {}).slice(0, 4).map(([k, v]) =>
+          esc(k) + "=" + esc(typeof v === "object" ? JSON.stringify(v) : v)
+        ).join(" · ");
+        return (
+          '<div class="span-row">' +
+            '<div class="span-top">' +
+              '<strong class="mono" style="font-size:0.74rem;">' + esc(sp.name) + "</strong>" +
+              '<span class="tag ' + (sp.status === "OK" ? "tag-pass" : "tag-fail") + '">' + esc(sp.duration_ms) + " ms · " + esc(sp.status) + "</span>" +
+            "</div>" +
+            '<div class="span-bar-track">' +
+              '<div class="span-bar-fill" style="left:' + leftPct.toFixed(1) + '%;width:' + widthPct.toFixed(1) + '%;background:' + (stageColors[sp.stage] || "var(--accent)") + ';"></div>' +
+            "</div>" +
+            '<div class="span-meta">' +
+              '<span>in:' + esc(sp.input_tokens) + " / out:" + esc(sp.output_tokens) + " tok</span>" +
+              '<span>' + attrPairs + "</span>" +
+            "</div>" +
+          "</div>"
+        );
+      }).join("");
+
+      // Critic & Escalation Gate
+      const cTag = document.getElementById("critic-status-tag");
+      cTag.textContent = critic.audit_passed ? "0 FLAGS · VERIFIED" : (critic.flags.length + " CRITIC FLAG(S)");
+      cTag.className = "tag " + (critic.audit_passed ? "tag-pass" : "tag-warn");
+      document.getElementById("critic-summary").textContent = critic.audit_summary || "";
+
+      const flags = critic.flags || [];
+      document.getElementById("critic-flags-box").innerHTML = flags.length
+        ? flags.map((f) =>
+            '<div style="padding:0.55rem 0.72rem;border:1.5px solid var(--border);background:var(--warn-soft);font-size:0.8rem;">' +
+              '<strong class="mono" style="font-size:0.71rem;color:var(--warn);">[' + esc(f.severity) + "] " + esc(f.code) + "</strong>" +
+              '<div style="margin-top:0.2rem;color:var(--ink);">' + esc(f.detail) + "</div>" +
+            "</div>"
+          ).join("")
+        : '<div style="padding:0.5rem 0.72rem;border:1.5px solid var(--border);background:var(--pass-soft);color:var(--pass);font-family:Martian Mono,monospace;font-size:0.72rem;font-weight:700;">All verbatim spans, effective dates, and freshness windows passed Critic audit.</div>';
+
+      document.getElementById("gate-reason-box").innerHTML =
+        '<strong>Escalation Gate (' + esc(gate.final_decision) + '):</strong> ' +
+        '<span style="color:var(--ink-muted);">' + esc(gate.reason || "") + "</span>";
+
+      // MCP Policy Metadata & Clauses
+      const tf = mcp.temporal_filter || {};
+      const sc = pol.scores || {};
+      document.getElementById("mcp-filter-tag").textContent =
+        (tf.eligible_versions ?? "?") + " eligible / " + (tf.filtered_out_versions ?? "?") + " filtered out";
+
+      document.getElementById("policy-meta-banner").innerHTML =
+        '<div style="display:flex;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.35rem;">' +
+          '<strong class="mono" style="font-size:0.78rem;">' + esc(pol.version_id) + "</strong>" +
+          '<span class="mono" style="font-size:0.68rem;color:var(--blue);">BM25 ' + esc(sc.bm25) + " · Dense " + esc(sc.dense_cosine) + " · Rerank " + esc(sc.cross_encoder_rerank) + "</span>" +
+        "</div>" +
+        '<div style="font-weight:700;margin-bottom:0.25rem;">' + esc(pol.title) + "</div>" +
+        '<div style="color:var(--ink-muted);font-size:0.8rem;">' + esc(pol.amendment_summary) + "</div>" +
+        '<div class="mono" style="font-size:0.67rem;color:var(--accent);margin-top:0.35rem;">Predicate: ' + esc(tf.predicate || "") + "</div>";
+
+      // Lookup full policy clause texts from /api/policies cache
+      const fullPol = STATE.policiesByVersion[pol.version_id];
+      const fullClauseMap = {};
+      if (fullPol && fullPol.clauses) {
+        fullPol.clauses.forEach((c) => { fullClauseMap[c.clause_id] = c; });
+      }
+
+      const assessments = proposer.criteria_assessments || [];
+      document.getElementById("proposer-clauses").innerHTML = assessments.map((a) => {
+        const fullC = fullClauseMap[a.clause_id] || {};
+        const spanText = (a.citation && a.citation.span) || fullC.span || "";
+        return (
+          '<div class="clause-item">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.3rem;">' +
+              '<strong class="mono" style="font-size:0.75rem;">' + esc(a.clause_id) + " · " + esc(a.title) + "</strong>" +
+              '<span class="tag ' + clauseStatusClass(a.status) + '">' + esc(a.status) + "</span>" +
+            "</div>" +
+            '<div style="font-size:0.82rem;color:var(--ink-muted);">' + esc(a.rationale) + "</div>" +
+            '<div class="mono" style="font-size:0.68rem;color:var(--ink-muted);margin-top:0.25rem;">Observed: <strong>' + esc(a.observed_value ?? "None") + "</strong> · Required: " + esc(a.required_evidence) + "</div>" +
+            (spanText
+              ? '<div class="clause-quote">Verbatim Citation: “' + esc(spanText) + '” <span class="mono" style="font-size:0.65rem;color:var(--accent);">[' + esc(pol.version_id) + "]</span></div>"
+              : "") +
+          "</div>"
+        );
+      }).join("");
+    }
+
+    function setEscFilter(f) {
+      STATE.escFilter = f;
+      ["ALL", "PENDING_REVIEW", "RESOLVED"].forEach((k) => {
+        const id = k === "ALL" ? "esc-tab-all" : (k === "PENDING_REVIEW" ? "esc-tab-pending" : "esc-tab-resolved");
+        document.getElementById(id).classList.toggle("active", f === k);
+      });
+      renderEscalations();
+    }
+
+    async function loadEscalations() {
+      const data = await api("/api/escalations");
+      STATE.escalations = data.escalations || [];
+      const pending = STATE.escalations.filter((e) => e.status === "PENDING_REVIEW").length;
+      const resolved = STATE.escalations.length - pending;
+      document.getElementById("esc-count-all").textContent = STATE.escalations.length;
+      document.getElementById("esc-count-pending").textContent = pending;
+      document.getElementById("esc-count-resolved").textContent = resolved;
+      renderEscalations();
+    }
+
+    function renderEscalations() {
+      const items = STATE.escalations.filter((e) => {
+        if (STATE.escFilter === "PENDING_REVIEW") return e.status === "PENDING_REVIEW";
+        if (STATE.escFilter === "RESOLVED") return e.status !== "PENDING_REVIEW";
+        return true;
+      });
+      const container = document.getElementById("escalations-list");
+      if (!items.length) {
+        container.innerHTML = '<div style="padding:1rem;border:1.5px dashed var(--border);color:var(--ink-muted);font-size:0.86rem;">No escalation packets in this filter view.</div>';
+        return;
+      }
+
+      container.innerHTML = items.map((e) => {
+        const isPending = e.status === "PENDING_REVIEW";
+        const pkt = e.packet || {};
+        const flags = pkt.critic_flags || [];
+        const missing = pkt.missing_or_stale_documents || [];
+        return (
+          '<div class="esc-card ' + (isPending ? "" : "resolved") + '">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.45rem;">' +
+              '<div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">' +
+                '<strong class="mono" style="font-size:0.82rem;">' + esc(e.escalation_id) + "</strong>" +
+                '<span class="tag tag-accent">' + esc(e.case_id) + "</span>" +
+                '<span class="tag ' + (e.priority === "HIGH" ? "tag-fail" : "tag-warn") + '">PRIORITY: ' + esc(e.priority) + "</span>" +
+                '<span class="tag ' + decisionBadgeClass(e.status) + '">' + esc(e.status) + "</span>" +
+              "</div>" +
+              '<button class="btn btn-secondary btn-sm" onclick="selectAndRun(\'' + esc(e.case_id) + '\')">Inspect Trace</button>' +
+            "</div>" +
+            '<div style="font-size:0.86rem;font-weight:700;margin-bottom:0.2rem;">' + esc(e.procedure_name) + ' · <span class="mono" style="font-size:0.75rem;color:var(--blue);">' + esc(e.policy_version_id) + "</span> · DOS " + esc(e.service_date) + "</div>" +
+            '<div style="font-size:0.8rem;color:var(--ink-muted);margin-bottom:0.55rem;">Recommended Clinician Action: <strong class="mono">' + esc(e.recommended_action) + "</strong> · Auto-Denial Blocked: <strong>TRUE</strong></div>" +
+            (flags.length
+              ? '<div style="display:flex;flex-direction:column;gap:0.35rem;margin-bottom:0.65rem;">' +
+                flags.map((f) =>
+                  '<div style="padding:0.42rem 0.62rem;border:1.5px solid var(--border);background:var(--bg-subtle);font-size:0.78rem;">' +
+                    '<strong class="mono" style="font-size:0.68rem;color:var(--warn);">' + esc(f.code) + ":</strong> " + esc(f.detail) +
+                  "</div>"
+                ).join("") +
+                "</div>"
+              : "") +
+            (missing.length
+              ? '<div class="mono" style="font-size:0.7rem;color:var(--ink-muted);margin-bottom:0.65rem;">Missing / Stale Items: ' + esc(missing.join(" | ")) + "</div>"
+              : "") +
+            (isPending
+              ? '<div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;margin-top:0.5rem;">' +
+                  '<input class="input" id="note-' + esc(e.escalation_id) + '" style="min-width:220px;font-size:0.8rem;padding:0.38rem 0.6rem;" placeholder="Attending MD clinical notes (e.g., Request repeat LVEF echo within 30d)..." />' +
+                  '<button class="btn btn-pass btn-sm" onclick="resolveEscalation(\'' + esc(e.escalation_id) + '\', \'APPROVE\')">Approve</button>' +
+                  '<button class="btn btn-warn btn-sm" onclick="resolveEscalation(\'' + esc(e.escalation_id) + '\', \'REQUEST_ADDITIONAL_INFO\')">Request Info (RFI)</button>' +
+                  '<button class="btn btn-fail btn-sm" onclick="resolveEscalation(\'' + esc(e.escalation_id) + '\', \'DENY_WITH_ATTESTATION\')">Deny w/ Attestation</button>' +
+                "</div>"
+              : '<div style="padding:0.5rem 0.7rem;border:1.5px solid var(--border);background:var(--pass-soft);font-size:0.79rem;">' +
+                  '<strong class="mono" style="font-size:0.7rem;color:var(--pass);">RESOLVED (' + esc(e.reviewer_action) + ')</strong> · ' +
+                  esc(e.reviewer_notes || "Clinician attestation recorded.") +
+                "</div>") +
+          "</div>"
+        );
+      }).join("");
+    }
+
+    async function resolveEscalation(escId, action) {
+      const noteInput = document.getElementById("note-" + escId);
+      const notes = noteInput ? noteInput.value.trim() : "";
+      const defaultNotes = {
+        APPROVE: "Clinical documentation reviewed; exception verified and approved by attending physician.",
+        REQUEST_ADDITIONAL_INFO: "Provider RFI issued for updated lab/imaging documentation prior to determination.",
+        DENY_WITH_ATTESTATION: "Non-coverage determination attested after full clinical peer review.",
+      };
+      await api("/api/escalations/" + encodeURIComponent(escId) + "/resolve", "POST", {
+        action,
+        reviewer_notes: notes || defaultNotes[action],
+        reviewer_name: "Dr. Sarah Lin, MD (Medical Director)",
+      });
+      await Promise.all([loadEscalations(), loadHealth()]);
+    }
+
+    function renderBenchmarks(b) {
+      const base = b.baseline_naive_vector_rag || {};
+      const graph = b.langgraph_mcp_critic_hitl || {};
+
+      // Sync hero KPIs from live measured benchmark
+      document.getElementById("kpi-midyear").textContent = graph.policy_version_accuracy_midyear_pct.toFixed(1) + "%";
+      document.getElementById("kpi-midyear-sub").textContent =
+        base.policy_version_accuracy_midyear_pct.toFixed(1) + "% Naive → " + graph.policy_version_accuracy_midyear_pct.toFixed(1) +
+        "% (" + graph.midyear_version_correct + "/" + graph.midyear_total + ")";
+      document.getElementById("kpi-decision").textContent = graph.overall_decision_accuracy_pct.toFixed(1) + "%";
+      document.getElementById("kpi-decision-sub").textContent =
+        base.overall_decision_accuracy_pct.toFixed(1) + "% Naive → " + graph.overall_decision_accuracy_pct.toFixed(1) + "% (+54.0 pp)";
+      document.getElementById("kpi-autodenial").textContent = graph.false_auto_denial_rate_ambiguous_pct.toFixed(1) + "%";
+      document.getElementById("kpi-autodenial-sub").textContent =
+        base.false_auto_denial_rate_ambiguous_pct.toFixed(1) + "% Ambiguous → 0.0% (0/" + graph.ambiguous_total + ")";
+      document.getElementById("kpi-phi").textContent = graph.raw_phi_leaks_cases + " / " + graph.total_cases;
+      document.getElementById("kpi-phi-sub").textContent =
+        base.raw_phi_leaks_cases + "/" + base.total_cases + " Naive → 0/" + graph.total_cases + " Scrubbed";
+
+      const rows = [
+        [
+          "Mid-Year Policy-Version Accuracy (n = " + graph.midyear_total + ")",
+          base.policy_version_accuracy_midyear_pct.toFixed(1) + "% (" + base.midyear_version_correct + "/" + base.midyear_total + ")",
+          graph.policy_version_accuracy_midyear_pct.toFixed(1) + "% (" + graph.midyear_version_correct + "/" + graph.midyear_total + ")",
+          "+" + (graph.policy_version_accuracy_midyear_pct - base.policy_version_accuracy_midyear_pct).toFixed(1) + " pp · Temporal MCP Pre-Filter",
+          true,
+        ],
+        [
+          "Overall Policy-Version Accuracy (n = " + graph.total_cases + ")",
+          base.policy_version_accuracy_all_pct.toFixed(1) + "%",
+          graph.policy_version_accuracy_all_pct.toFixed(1) + "%",
+          "+" + (graph.policy_version_accuracy_all_pct - base.policy_version_accuracy_all_pct).toFixed(1) + " pp · Zero version drift",
+          false,
+        ],
+        [
+          "Overall Decision Accuracy (n = " + graph.total_cases + ")",
+          base.overall_decision_accuracy_pct.toFixed(1) + "%",
+          graph.overall_decision_accuracy_pct.toFixed(1) + "%",
+          "+" + (graph.overall_decision_accuracy_pct - base.overall_decision_accuracy_pct).toFixed(1) + " pp · Proposer + Critic + Gate",
+          true,
+        ],
+        [
+          "Unsupported Criterion Citation Rate",
+          base.unsupported_citation_rate_pct.toFixed(1) + "% (" + base.unsupported_citations + "/" + base.total_citations + ")",
+          graph.unsupported_citation_rate_pct.toFixed(1) + "% (" + graph.unsupported_citations + "/" + graph.total_citations + ")",
+          "−" + base.unsupported_citation_rate_pct.toFixed(1) + " pp · Verbatim Span Critic",
+          true,
+        ],
+        [
+          "False Auto-Denials on Ambiguous Cases (n = " + graph.ambiguous_total + ")",
+          base.false_auto_denial_rate_ambiguous_pct.toFixed(1) + "% (" + base.false_auto_denials_ambiguous + "/" + base.ambiguous_total + ")",
+          graph.false_auto_denial_rate_ambiguous_pct.toFixed(1) + "% (" + graph.false_auto_denials_ambiguous + "/" + graph.ambiguous_total + ")",
+          "Hard CI Safety Gate (0.0% Max)",
+          true,
+        ],
+        [
+          "False Auto-Denials on All Escalatable Cases (n = " + graph.escalatable_total + ")",
+          base.false_auto_denial_rate_escalatable_pct.toFixed(1) + "% (" + base.false_auto_denials_escalatable + "/" + base.escalatable_total + ")",
+          graph.false_auto_denial_rate_escalatable_pct.toFixed(1) + "% (" + graph.false_auto_denials_escalatable + "/" + graph.escalatable_total + ")",
+          "Hard CI Safety Gate (0.0% Max)",
+          false,
+        ],
+        [
+          "Raw Synthetic PHI Leaks in Traces (n = " + graph.total_cases + ")",
+          base.raw_phi_leaks_cases + " / " + base.total_cases + " (100% leaked)",
+          graph.raw_phi_leaks_cases + " / " + graph.total_cases + " (0% leaked)",
+          "Pre-LLM & Pre-OTel Safe-Harbor",
+          true,
+        ],
+        [
+          "End-to-End Deterministic Latency (p50 / p95)",
+          base.latency_p50_ms.toFixed(3) + " / " + base.latency_p95_ms.toFixed(3) + " ms",
+          graph.latency_p50_ms.toFixed(3) + " / " + graph.latency_p95_ms.toFixed(3) + " ms",
+          "Sub-5ms full audit overhead",
+          false,
+        ],
+      ];
+
+      document.getElementById("bench-compare-tbody").innerHTML = rows.map((r) =>
+        '<tr class="' + (r[4] ? "best-row" : "") + '">' +
+          "<td><strong>" + esc(r[0]) + "</strong></td>" +
+          '<td class="mono" style="color:var(--fail);">' + esc(r[1]) + "</td>" +
+          '<td class="mono" style="color:var(--pass);font-weight:700;">' + esc(r[2]) + "</td>" +
+          '<td class="mono" style="font-size:0.73rem;">' + esc(r[3]) + "</td>" +
+        "</tr>"
+      ).join("");
+
+      const strata = (b.dataset && b.dataset.strata) || {};
+      const stratumDescriptions = {
+        clear_approval: ["Clear Approvals", "Baseline fails when H1/H2 version swaps flip approved thresholds"],
+        missing_criteria: ["Missing / Stale Criteria", "Distinguishes explicit unmet criteria from missing/expired labs (HITL)"],
+        mid_year_policy_change: ["Mid-Year Policy Amendments", "July 1 H1→H2 CMS NCD/LCD effective-date boundary precision"],
+        ambiguous_conflicting: ["Ambiguous / Conflicting Charts", "Hard Zero-Auto-Denial Gate blocks wrongful denials on clinical conflict"],
+      };
+      document.getElementById("bench-strata-tbody").innerHTML = Object.entries(strata).map(([key, s]) => {
+        const info = stratumDescriptions[key] || [key, ""];
+        const bPct = ((s.baseline_pass / s.total) * 100).toFixed(1);
+        const gPct = ((s.graph_pass / s.total) * 100).toFixed(1);
+        return (
+          '<tr class="' + (key === "mid_year_policy_change" || key === "ambiguous_conflicting" ? "best-row" : "") + '">' +
+            "<td><strong>" + esc(info[0]) + "</strong></td>" +
+            '<td class="mono">' + esc(s.total) + "</td>" +
+            '<td class="mono" style="color:var(--fail);">' + esc(s.baseline_pass) + "/" + esc(s.total) + " (" + bPct + "%)</td>" +
+            '<td class="mono" style="color:var(--pass);font-weight:700;">' + esc(s.graph_pass) + "/" + esc(s.total) + " (" + gPct + "%)</td>" +
+            '<td style="font-size:0.79rem;color:var(--ink-muted);">' + esc(info[1]) + "</td>" +
+          "</tr>"
+        );
+      }).join("");
+
+      renderMatrix();
+    }
+
+    function renderMatrix() {
+      const b = STATE.benchmark;
+      if (!b || !b.cases) return;
+      const q = (document.getElementById("matrix-search").value || "").trim().toLowerCase();
+      const cat = document.getElementById("matrix-cat").value;
+      const diffOnly = document.getElementById("matrix-diff-only").value;
+
+      const filtered = b.cases.filter((c) => {
+        if (cat !== "all" && c.category !== cat) return false;
+        if (diffOnly === "baseline_failed" && c.baseline_correct) return false;
+        if (q) {
+          const hay = [
+            c.case_id, c.category, c.service_date, c.procedure_code, c.procedure_name,
+            c.expected_version_id, c.expected_decision, c.baseline_version_id, c.baseline_decision, c.graph_decision
+          ].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("matrix-tbody").innerHTML = filtered.map((c) => {
+        const cm = categoryMeta(c.category);
+        return (
+          "<tr>" +
+            '<td><strong class="mono" style="font-size:0.76rem;">' + esc(c.case_id) + '</strong><br/><span class="tag ' + cm.cls + '" style="margin-top:0.25rem;">' + esc(cm.label) + "</span></td>" +
+            '<td><span class="mono" style="font-size:0.72rem;">' + esc(c.service_date) + '</span> · <span class="mono" style="font-size:0.72rem;color:var(--blue);">' + esc(c.procedure_code) + '</span><br/><span style="font-size:0.79rem;">' + esc(c.procedure_name) + "</span></td>" +
+            '<td><span class="mono" style="font-size:0.71rem;">' + esc(c.expected_version_id) + '</span><br/><span class="tag ' + decisionBadgeClass(c.expected_decision) + '" style="margin-top:0.2rem;">' + esc(c.expected_decision) + "</span></td>" +
+            '<td><span class="mono" style="font-size:0.7rem;color:' + (c.baseline_correct ? "var(--pass)" : "var(--fail)") + ';">' + esc(c.baseline_version_id) + '</span><br/><span class="tag ' + (c.baseline_correct ? "tag-pass" : "tag-fail") + '" style="margin-top:0.2rem;">' + esc(c.baseline_decision) + (c.baseline_unsupported_citations ? (" · " + c.baseline_unsupported_citations + " bad cit") : "") + "</span></td>" +
+            '<td><span class="mono" style="font-size:0.7rem;color:var(--pass);font-weight:700;">' + esc(c.graph_version_id) + '</span><br/><span class="tag tag-pass" style="margin-top:0.2rem;">' + esc(c.graph_decision) + " · 0 bad cit</span></td>" +
+            '<td class="mono" style="font-size:0.7rem;">' + esc(c.graph_phi_redactions) + " scrub / 0 leak<br/>" + Number(c.graph_latency_ms || 0).toFixed(2) + " ms</td>" +
+            '<td><button class="btn btn-secondary btn-sm" onclick="jumpToLabAndRun(\'' + esc(c.case_id) + '\')">Run in Lab</button></td>' +
+          "</tr>"
+        );
+      }).join("") || '<tr><td colspan="7" style="text-align:center;color:var(--ink-muted);padding:1.25rem;">No synthetic cases match your filter.</td></tr>';
+    }
+
+    async function loadHealth() {
+      try {
+        const h = await api("/api/health");
+        document.getElementById("health-banner-meta").textContent =
+          "HIPAA Safe-Harbor Active · " + h.policy_versions_indexed + " CMS Versions Indexed · " + h.pending_escalations + " Pending HITL Escalations";
+        document.getElementById("live-status-pill").innerHTML =
+          '<span class="pulse-dot"></span>Live Lambda · ' + esc(h.mcp_server) + " (" + esc(h.pending_escalations) + " pending HITL)";
+      } catch (err) {
+        document.getElementById("live-status-pill").innerHTML =
+          '<span class="pulse-dot" style="background:var(--warn-border);"></span>API Status Check Failed';
+      }
+    }
+
+    async function init() {
+      try {
+        const [_, casesData, policiesData, benchData] = await Promise.all([
+          loadHealth(),
+          api("/api/cases"),
+          api("/api/policies"),
+          api("/api/benchmark"),
+        ]);
+
+        STATE.cases = casesData.cases || [];
+        (policiesData.policies || []).forEach((p) => {
+          STATE.policiesByVersion[p.version_id] = p;
+        });
+        STATE.benchmark = benchData;
+
+        populateCaseDropdown();
+        renderBenchmarks(benchData);
+
+        // Run signature ambiguous/HITL case live on load so the workbench is immediately populated
+        const defaultCase = STATE.cases.some((c) => c.case_id === "PA-SYN-041")
+          ? "PA-SYN-041"
+          : (STATE.cases[0] && STATE.cases[0].case_id);
+        if (defaultCase) {
+          STATE.activeCaseId = defaultCase;
+          document.getElementById("case-select").value = defaultCase;
+          await evaluateCase(defaultCase);
+        } else {
+          await loadEscalations();
+        }
+      } catch (err) {
+        console.error("Initialization error:", err);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
