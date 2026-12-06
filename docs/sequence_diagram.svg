@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1296 476" width="1296" height="476">
+  <defs>
+    <marker id="ex-arr-0369A1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#0369A1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ex-arr-059669" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ex-arr-0D9488" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#0D9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ex-arr-0f172a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ex-arr-4F46E5" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#4F46E5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ex-arr-7C3AED" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ex-arr-B45309" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ex-arr-DC2626" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <pattern id="ex-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e2e8f0" stroke-width="0.7" opacity="0.65"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="1296" height="476" rx="8" fill="#FFFDF7"/>
+  <rect x="0" y="0" width="1296" height="476" rx="8" fill="url(#ex-grid)"/>
+  <text x="32" y="38" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="22" font-weight="700" fill="#0f172a">Execution Sequence — PHI Scrubbing, Temporal FastMCP, Critique &amp; HITL interrupt()</text>
+  <text x="32" y="61" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13.5" fill="#475569">Excalidraw Sequence Diagram · End-to-End Prior-Auth Trajectory with Checkpointed Physician Resume &amp; Zero-PHI Audit</text>
+  <rect x="32.0" y="84.0" width="152" height="44.0" rx="7" fill="#E0F2FE" stroke="none"/>
+  <path d="M 38.2 84.3 Q 107.2 84.5 177.3 83.7 Q 184.3 84.2 182.9 91.1 Q 184.3 106.0 184.9 121.6 Q 183.7 127.3 176.1 128.7 Q 108.5 128.3 38.9 128.0 Q 31.3 128.1 31.1 121.3 Q 32.3 106.4 31.4 90.0 Q 31.6 84.5 39.0 84.6" fill="none" stroke="#0369A1" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 38.8 83.7 Q 109.3 82.9 176.1 84.3 Q 184.4 83.8 184.2 90.8 Q 184.5 107.2 185.0 121.4 Q 183.9 129.4 176.8 128.4 Q 109.2 128.6 38.7 128.8 Q 32.3 129.3 32.4 121.1 Q 33.5 106.1 31.7 92.4 Q 33.4 83.0 37.6 85.1" fill="none" stroke="#0369A1" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="108" y="111.0" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13" font-weight="700" fill="#0f172a">Intake + PHI Scrub</text>
+  <line x1="108" y1="128.0" x2="108" y2="458" stroke="#64748b" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <rect x="249.0" y="84.0" width="158" height="44.0" rx="7" fill="#FEF3C7" stroke="none"/>
+  <path d="M 256.9 83.7 Q 327.4 84.4 401.1 83.3 Q 406.9 84.4 406.3 90.8 Q 406.1 106.0 406.4 120.0 Q 406.7 127.2 399.1 127.2 Q 327.8 127.6 256.5 127.8 Q 248.4 127.3 248.5 121.6 Q 248.3 105.9 249.7 91.8 Q 248.9 84.8 256.3 83.3" fill="none" stroke="#B45309" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 254.7 82.9 Q 328.9 83.6 401.1 85.5 Q 408.3 83.9 405.4 90.3 Q 406.1 106.5 407.6 122.3 Q 407.7 129.5 400.4 127.9 Q 329.1 127.3 256.9 128.7 Q 250.2 126.6 248.0 122.4 Q 247.9 105.8 249.3 90.9 Q 250.2 85.5 255.5 82.8" fill="none" stroke="#B45309" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="328" y="111.0" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13" font-weight="700" fill="#0f172a">FastMCP (pgvector)</text>
+  <line x1="328" y1="128.0" x2="328" y2="458" stroke="#64748b" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <rect x="473.0" y="84.0" width="158" height="44.0" rx="7" fill="#EEF2FF" stroke="none"/>
+  <path d="M 481.0 83.9 Q 551.4 83.1 622.8 84.2 Q 630.5 84.1 632.0 91.0 Q 632.1 105.0 631.6 121.6 Q 632.1 126.9 624.0 128.1 Q 552.2 127.9 479.5 129.0 Q 473.9 128.5 474.1 121.1 Q 472.0 106.5 472.1 91.6 Q 473.4 83.3 479.2 83.0" fill="none" stroke="#4F46E5" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 479.0 85.5 Q 551.1 85.2 622.8 83.5 Q 630.9 83.5 632.5 90.2 Q 630.9 105.1 629.7 121.6 Q 630.5 128.0 624.6 126.7 Q 550.6 128.6 481.6 126.5 Q 472.8 129.6 474.1 122.6 Q 473.1 107.5 471.6 90.9 Q 474.1 83.7 479.8 83.8" fill="none" stroke="#4F46E5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="552" y="111.0" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13" font-weight="700" fill="#0f172a">LangGraph Propose</text>
+  <line x1="552" y1="128.0" x2="552" y2="458" stroke="#64748b" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <rect x="697.0" y="84.0" width="158" height="44.0" rx="7" fill="#D1FAE5" stroke="none"/>
+  <path d="M 703.7 84.8 Q 777.1 83.4 847.6 84.7 Q 855.6 84.8 855.4 92.0 Q 855.8 106.3 854.5 120.0 Q 855.9 128.9 848.9 127.4 Q 776.6 129.0 703.3 126.9 Q 696.2 127.3 697.4 121.8 Q 697.8 106.5 698.1 92.1 Q 696.9 85.0 704.5 83.4" fill="none" stroke="#059669" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 704.3 82.9 Q 775.7 85.0 846.4 84.1 Q 854.8 83.3 853.6 91.1 Q 854.5 104.7 854.7 121.6 Q 853.7 128.9 846.7 127.9 Q 775.6 129.1 705.3 128.8 Q 696.3 127.4 698.0 121.0 Q 697.4 106.7 696.0 90.6 Q 698.5 83.5 705.1 82.9" fill="none" stroke="#059669" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="776" y="111.0" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13" font-weight="700" fill="#0f172a">LangGraph Critique</text>
+  <line x1="776" y1="128.0" x2="776" y2="458" stroke="#64748b" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <rect x="921.0" y="84.0" width="162" height="44.0" rx="7" fill="#FEE2E2" stroke="none"/>
+  <path d="M 926.8 84.0 Q 1001.5 84.2 1076.6 82.9 Q 1083.0 83.7 1084.0 91.8 Q 1083.9 106.6 1082.6 121.3 Q 1083.1 127.7 1075.5 128.4 Q 1003.0 127.4 927.7 127.2 Q 920.7 127.7 920.0 121.3 Q 920.6 106.7 920.4 91.6 Q 922.2 83.2 927.7 85.1" fill="none" stroke="#DC2626" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 927.7 83.5 Q 1000.9 85.1 1075.4 85.2 Q 1083.2 83.0 1084.6 92.3 Q 1083.8 106.3 1083.8 122.4 Q 1082.0 127.2 1076.8 127.7 Q 1003.6 129.1 928.1 126.9 Q 921.4 128.3 921.3 121.9 Q 920.9 107.3 921.3 89.9 Q 922.0 82.9 929.3 85.4" fill="none" stroke="#DC2626" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="1002" y="111.0" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13" font-weight="700" fill="#0f172a">PostgresSaver HITL</text>
+  <line x1="1002" y1="128.0" x2="1002" y2="458" stroke="#64748b" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <rect x="1133.0" y="84.0" width="134" height="44.0" rx="7" fill="#F3E8FF" stroke="none"/>
+  <path d="M 1139.3 83.3 Q 1200.5 83.9 1259.7 84.6 Q 1266.6 83.1 1267.1 91.9 Q 1268.1 105.1 1267.6 120.6 Q 1268.1 127.7 1259.0 127.6 Q 1200.0 127.2 1140.6 127.6 Q 1133.6 127.4 1133.0 121.4 Q 1132.3 105.5 1133.8 90.7 Q 1132.6 84.3 1140.5 84.9" fill="none" stroke="#7C3AED" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 1140.2 85.1 Q 1201.3 85.4 1261.3 84.6 Q 1267.6 83.6 1265.7 92.4 Q 1266.7 105.5 1267.2 121.8 Q 1268.1 126.8 1260.9 129.4 Q 1201.5 129.4 1140.2 129.2 Q 1133.3 129.1 1134.6 120.6 Q 1131.8 106.8 1134.4 92.3 Q 1132.9 83.8 1138.8 85.1" fill="none" stroke="#7C3AED" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="1200" y="111.0" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13" font-weight="700" fill="#0f172a">Langfuse / OTel</text>
+  <line x1="1200" y1="128.0" x2="1200" y2="458" stroke="#64748b" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <path d="M 108.0 162.0 Q 217.3 160.9 328.0 162.0" fill="none" stroke="#0D9488" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr-0D9488)"/>
+  <rect x="14.0" y="139.4" width="445.8" height="20" rx="4" fill="#FFFDF7" stroke="#0D9488" stroke-width="1.15"/><text x="236.9" y="153.4" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#0D9488">1. Scrub 7 PHI classes (0 leaks) -&gt; search_policies(cpt, date)</text>
+  <path d="M 328.0 202.0 Q 438.8 203.3 552.0 202.0" fill="none" stroke="#B45309" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr-B45309)"/>
+  <rect x="223.4" y="180.6" width="432.0" height="20" rx="4" fill="#FFFDF7" stroke="#B45309" stroke-width="1.15"/><text x="439.4" y="194.6" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#B45309">2. SQL effective_from&lt;=date + HNSW/BM25 RRF -&gt; H1/H2 clauses</text>
+  <path d="M 552.0 242.0 Q 663.7 242.9 776.0 242.0" fill="none" stroke="#4F46E5" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr-4F46E5)"/>
+  <rect x="461.7" y="220.4" width="404.4" height="20" rx="4" fill="#FFFDF7" stroke="#4F46E5" stroke-width="1.15"/><text x="663.9" y="234.4" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#4F46E5">3. Bedrock Haiku 4.5 drafts disposition + verbatim spans</text>
+  <path d="M 776.0 282.0 Q 887.7 281.9 1002.0 282.0" fill="none" stroke="#059669" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr-059669)"/>
+  <rect x="668.9" y="260.0" width="438.9" height="20" rx="4" fill="#FFFDF7" stroke="#059669" stroke-width="1.15"/><text x="888.4" y="274.0" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#059669">4. Critique audits missing labs, stale dates &amp; LVEF conflicts</text>
+  <path d="M 1002.0 322.0 Q 1101.7 322.8 1200.0 322.0" fill="none" stroke="#0369A1" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="7 5" marker-end="url(#ex-arr-0369A1)"/>
+  <rect x="985.4" y="300.4" width="231.9" height="20" rx="4" fill="#FFFDF7" stroke="#0369A1" stroke-width="1.15"/><text x="1101.4" y="314.4" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#0369A1">5a. Clean chart -&gt; APPROVE/DENY</text>
+  <path d="M 1002.0 362.0 Q 554.1 361.9 108.0 362.0" fill="none" stroke="#DC2626" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="7 5" marker-end="url(#ex-arr-DC2626)"/>
+  <rect x="286.8" y="340.0" width="535.5" height="20" rx="4" fill="#FFFDF7" stroke="#DC2626" stroke-width="1.15"/><text x="554.5" y="354.0" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#DC2626">5b. Any flag/incomplete -&gt; interrupt(review_packet) freezes thread_id (7/7)</text>
+  <path d="M 108.0 402.0 Q 555.9 403.2 1002.0 402.0" fill="none" stroke="#059669" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr-059669)"/>
+  <rect x="298.1" y="380.6" width="514.8" height="20" rx="4" fill="#FFFDF7" stroke="#059669" stroke-width="1.15"/><text x="555.5" y="394.6" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#059669">6. Attending clinician resumes via Command(resume={decision, rationale})</text>
+  <path d="M 1002.0 442.0 Q 1099.8 442.3 1200.0 442.0" fill="none" stroke="#7C3AED" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="7 5" marker-end="url(#ex-arr-7C3AED)"/>
+  <rect x="998.2" y="420.1" width="204.3" height="20" rx="4" fill="#FFFDF7" stroke="#7C3AED" stroke-width="1.15"/><text x="1100.4" y="434.1" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#7C3AED">7. 5-span 0-PHI audit trace</text>
+</svg>

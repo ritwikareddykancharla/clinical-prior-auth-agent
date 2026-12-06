@@ -1,92 +1,108 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 456" width="1300" height="456">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1296 464" width="1296" height="464">
   <defs>
-    <pattern id="dotgrid" width="18" height="18" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1" fill="#047857" fill-opacity="0.14"/>
-    </pattern>
-    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#12261E" stroke-width="2" stroke-linecap="round"/>
+    <marker id="ex-arr-1e293b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
+    <marker id="ex-arr-7C3AED" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ex-arr-DC2626" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <pattern id="ex-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e2e8f0" stroke-width="0.7" opacity="0.65"/>
+    </pattern>
   </defs>
-  <rect x="0" y="0" width="1300" height="456" rx="10" fill="#F6FEF9"/>
-  <rect x="0" y="0" width="1300" height="456" rx="10" fill="url(#dotgrid)"/>
-  <text x="32" y="40" font-family="system-ui, -apple-system, sans-serif" font-size="21" font-weight="800" fill="#0E1F18">Clinical Prior-Auth Agent — LangGraph StateGraph, FastMCP Temporal Hybrid RAG &amp; AWS Bedrock</text>
-  <text x="32" y="63" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#3A554A">100% Synthetic Clinical Charts &amp; Versioned CMS NCD/LCD Policies | Non-Bypassable HITL interrupt() Safety Gate</text>
-  <text x="32" y="96" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" fill="#3A554A">1. INTAKE &amp; HIPAA PHI BOUNDARY</text>
-  <text x="340" y="96" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" fill="#3A554A">2. FASTMCP TEMPORAL HYBRID RAG</text>
-  <text x="668" y="96" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" fill="#3A554A">3. LANGGRAPH STATEGRAPH + HITL</text>
-  <text x="1008" y="96" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" fill="#3A554A">4. TELEMETRY, CI GATE &amp; AWS</text>
-  <path d="M 158 226 L 158 254" fill="none" stroke="#12261E" stroke-width="2" marker-end="url(#arr)"/>
-  <path d="M 284 314 C 312 314, 312 170, 336 170" fill="none" stroke="#12261E" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arr)"/>
-  <rect x="277.0" y="221.0" width="70" height="17" rx="4" fill="#FFFFFF" stroke="#12261E" stroke-width="1.2"/>
-  <text x="312" y="233" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" fill="#0E1F18">redacted</text>
-  <path d="M 476 226 L 476 254" fill="none" stroke="#12261E" stroke-width="2" marker-end="url(#arr)"/>
-  <path d="M 612 170 L 664 170" fill="none" stroke="#12261E" stroke-width="2" marker-end="url(#arr)"/>
-  <rect x="606.5" y="141.0" width="63" height="17" rx="4" fill="#FFFFFF" stroke="#12261E" stroke-width="1.2"/>
-  <text x="638" y="153" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" fill="#0E1F18">clauses</text>
-  <path d="M 810 226 L 810 254" fill="none" stroke="#12261E" stroke-width="2" marker-end="url(#arr)"/>
-  <path d="M 952 170 L 1004 170" fill="none" stroke="#12261E" stroke-width="2" marker-end="url(#arr)"/>
-  <rect x="950.0" y="141.0" width="56" height="17" rx="4" fill="#FFFFFF" stroke="#12261E" stroke-width="1.2"/>
-  <text x="978" y="153" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" fill="#0E1F18">spans</text>
-  <path d="M 952 314 L 1004 314" fill="none" stroke="#12261E" stroke-width="2" marker-end="url(#arr)"/>
-  <rect x="950.0" y="285.0" width="56" height="17" rx="4" fill="#FFFFFF" stroke="#12261E" stroke-width="1.2"/>
-  <text x="978" y="297" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" fill="#0E1F18">resume</text>
-  <path d="M 1138 226 L 1138 254" fill="none" stroke="#12261E" stroke-width="2" marker-end="url(#arr)"/>
-  <rect x="36" y="118" width="252" height="112" rx="8" fill="#12261E"/>
-  <rect x="32" y="114" width="252" height="112" rx="8" fill="#ECFDF5" stroke="#047857" stroke-width="2.2"/>
-  <text x="46" y="140" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="800" fill="#0E1F18">1. Synthetic Clinical Intake</text>
-  <text x="46" y="160" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">50 synthetic doctor notes + CPT/ICD</text>
-  <text x="46" y="176" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">20 approve · 15 exclude · 8 mid-year</text>
-  <text x="46" y="192" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">7 incomplete / ambiguous charts</text>
-  <text x="46" y="208" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Requested Date of Service (DOS)</text>
-  <rect x="36" y="262" width="252" height="112" rx="8" fill="#12261E"/>
-  <rect x="32" y="258" width="252" height="112" rx="8" fill="#D1FAE5" stroke="#047857" stroke-width="2.2"/>
-  <text x="46" y="284" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="800" fill="#0E1F18">HIPAA Safe-Harbor Redactor</text>
-  <text x="46" y="304" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Deterministic pre-LLM middleware</text>
-  <text x="46" y="320" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Strips Name, DOB, MRN, SSN, Phone,</text>
-  <text x="46" y="336" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Email &amp; Address before Bedrock/OTel</text>
-  <text x="46" y="352" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Zero-leak gate: 0 / 50 PHI leaks</text>
-  <rect x="344" y="118" width="272" height="112" rx="8" fill="#12261E"/>
-  <rect x="340" y="114" width="272" height="112" rx="8" fill="#CFFAFE" stroke="#0E7490" stroke-width="2.2"/>
-  <text x="354" y="140" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="800" fill="#0E1F18">FastMCP Policy Server</text>
-  <text x="354" y="160" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">fastmcp.FastMCP tool:</text>
-  <text x="354" y="176" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">search_policies(query, cpt, dos)</text>
-  <text x="354" y="192" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">SQL-first temporal filter:</text>
-  <text x="354" y="208" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">effective_from &lt;= dos &lt;= effective_to</text>
-  <rect x="344" y="262" width="272" height="112" rx="8" fill="#12261E"/>
-  <rect x="340" y="258" width="272" height="112" rx="8" fill="#E0F2FE" stroke="#0369A1" stroke-width="2.2"/>
-  <text x="354" y="284" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="800" fill="#0E1F18">pgvector HNSW + BM25 + RRF</text>
-  <text x="354" y="304" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">PostgreSQL schema (sql/schema.sql)</text>
-  <text x="354" y="320" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Titan Embed V2 256-dim cosine HNSW</text>
-  <text x="354" y="336" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">+ tsvector GIN BM25 + RRF (k = 60)</text>
-  <text x="354" y="352" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">+ Cross-encoder CPT/clause rerank</text>
-  <rect x="672" y="118" width="284" height="112" rx="8" fill="#12261E"/>
-  <rect x="668" y="114" width="284" height="112" rx="8" fill="#E0E7FF" stroke="#4338CA" stroke-width="2.2"/>
-  <text x="682" y="140" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="800" fill="#0E1F18">LangGraph: Propose &amp; Critique</text>
-  <text x="682" y="160" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Retrieve -&gt; Propose -&gt; Critique</text>
-  <text x="682" y="176" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Claude Haiku 4.5 on AWS Bedrock</text>
-  <text x="682" y="192" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Verbatim policy clause citations</text>
-  <text x="682" y="208" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Audits missing/stale labs &amp; conflicts</text>
-  <rect x="672" y="262" width="284" height="112" rx="8" fill="#12261E"/>
-  <rect x="668" y="258" width="284" height="112" rx="8" fill="#FEF3C7" stroke="#B45309" stroke-width="2.2"/>
-  <text x="682" y="284" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="800" fill="#0E1F18">Decide / Escalate + interrupt()</text>
-  <text x="682" y="304" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">HARD SAFETY INVARIANT: 0% auto-deny</text>
-  <text x="682" y="320" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">on incomplete or ambiguous charts</text>
-  <text x="682" y="336" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">PostgresSaver / MemorySaver thread</text>
-  <text x="682" y="352" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">interrupt() -&gt; Command(resume=...)</text>
-  <rect x="1012" y="118" width="260" height="112" rx="8" fill="#12261E"/>
-  <rect x="1008" y="114" width="260" height="112" rx="8" fill="#FEE2E2" stroke="#B91C1C" stroke-width="2.2"/>
-  <text x="1022" y="140" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="800" fill="#0E1F18">Langfuse &amp; OTel Audit Traces</text>
-  <text x="1022" y="160" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">5-span waterfall per prior-auth run</text>
-  <text x="1022" y="176" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Live Bedrock tokens, latency &amp; USD</text>
-  <text x="1022" y="192" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Post-serialization zero-PHI check</text>
-  <text x="1022" y="208" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Clinician HITL review queue ledger</text>
-  <rect x="1012" y="262" width="260" height="112" rx="8" fill="#12261E"/>
-  <rect x="1008" y="258" width="260" height="112" rx="8" fill="#F4F4F5" stroke="#18181B" stroke-width="2.2"/>
-  <text x="1022" y="284" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="800" fill="#0E1F18">50-Case CI Gate &amp; AWS Live UI</text>
-  <text x="1022" y="304" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">GitHub Actions safety regression gate</text>
-  <text x="1022" y="320" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Live Bedrock 50-case trajectory eval</text>
-  <text x="1022" y="336" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">AWS Lambda (LangGraph + rate guard)</text>
-  <text x="1022" y="352" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">CloudFront + Private S3 OAC UI</text>
-  <rect x="32" y="400" width="1236" height="36" rx="6" fill="#047857" stroke="#12261E" stroke-width="1.8"/>
-  <text x="50" y="422" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="700" fill="#ECFDF5">Live AWS Bedrock 50-Case Eval (Claude Haiku 4.5 + Titan V2): Decision Acc 78.0% -&gt; 98.0% | Mid-Year Acc 62.5% -&gt; 100.0% | False Auto-Denials 100.0% -&gt; 0.0% | PHI Leaks 0/50</text>
+  <rect x="0" y="0" width="1296" height="464" rx="8" fill="#FFFDF7"/>
+  <rect x="0" y="0" width="1296" height="464" rx="8" fill="url(#ex-grid)"/>
+  <text x="32" y="38" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="22" font-weight="700" fill="#0f172a">Clinical Prior-Authorization Agent — System &amp; Data-Flow Architecture</text>
+  <text x="32" y="61" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13.5" fill="#475569">Excalidraw Blueprint · Pre-LLM HIPAA PHI Scrubber, FastMCP SQL-First Temporal Hybrid RAG, LangGraph StateGraph &amp; HITL interrupt()</text>
+  <rect x="32" y="104" width="255" height="140" rx="10" fill="#E0F2FE" stroke="none"/>
+  <path d="M 42.2 103.1 Q 160.8 105.2 276.9 104.5 Q 286.2 103.2 286.4 114.5 Q 286.2 175.3 285.8 233.1 Q 285.8 244.8 276.6 243.9 Q 159.0 244.4 41.7 243.2 Q 31.8 243.5 30.9 234.9 Q 32.5 174.5 33.1 113.7 Q 31.7 103.8 41.7 104.5" fill="none" stroke="#0369A1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 40.1 103.9 Q 159.6 103.4 275.2 104.8 Q 285.1 104.2 285.7 112.2 Q 285.8 172.3 285.7 234.7 Q 287.9 243.5 277.6 243.9 Q 159.5 245.4 41.3 245.4 Q 32.7 244.7 30.1 232.4 Q 30.2 173.4 33.7 115.4 Q 33.3 102.6 42.8 105.0" fill="none" stroke="#0369A1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="46" y="130" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="15" font-weight="700" fill="#0f172a">1. Synthetic Intake &amp; FastAPI</text>
+  <path d="M 44 138 Q 159.5 137 275 138.5" fill="none" stroke="#0369A1" stroke-width="1.2" opacity="0.45"/>
+  <text x="46" y="159" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Physician note + CPT + ICD-10</text>
+  <text x="46" y="178" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• service_date (CMS-0057-F)</text>
+  <text x="46" y="197" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• POST /api/evaluate &amp; /api/cases</text>
+  <text x="46" y="216" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• 100% synthetic (zero real PHI)</text>
+  <rect x="32" y="292" width="255" height="140" rx="10" fill="#CCFBF1" stroke="none"/>
+  <path d="M 42.9 292.8 Q 158.5 291.1 277.8 292.7 Q 288.1 291.9 288.1 301.0 Q 288.3 363.1 286.5 420.8 Q 287.1 432.5 276.6 430.8 Q 158.9 432.9 40.9 433.2 Q 31.3 431.2 30.9 423.3 Q 33.1 361.5 30.9 302.4 Q 33.1 290.6 42.4 293.0" fill="none" stroke="#0D9488" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 41.8 292.3 Q 160.7 291.0 276.1 292.6 Q 287.2 292.1 286.4 303.7 Q 286.2 362.7 288.5 421.6 Q 285.3 430.9 275.4 430.7 Q 158.1 431.4 41.5 431.8 Q 32.6 432.7 32.7 421.5 Q 32.6 362.2 30.6 302.2 Q 31.3 292.7 42.9 291.0" fill="none" stroke="#0D9488" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="46" y="318" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="15" font-weight="700" fill="#0f172a">2. Safe-Harbor PHI Scrubber</text>
+  <path d="M 44 326 Q 159.5 325 275 326.5" fill="none" stroke="#0D9488" stroke-width="1.2" opacity="0.45"/>
+  <text x="46" y="347" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• backend/app/phi_redactor.py</text>
+  <text x="46" y="366" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Strips Name, DOB, MRN, SSN</text>
+  <text x="46" y="385" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Strips Phone, Email &amp; Address</text>
+  <text x="46" y="404" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• find_phi_leaks() == [] (0/50)</text>
+  <rect x="344" y="104" width="270" height="140" rx="10" fill="#FEF3C7" stroke="none"/>
+  <path d="M 353.8 103.9 Q 478.4 102.7 602.7 105.4 Q 614.7 103.8 614.5 113.4 Q 614.6 175.3 614.8 233.9 Q 615.4 245.2 602.8 243.8 Q 478.9 243.4 354.3 243.0 Q 344.7 245.0 342.8 234.5 Q 343.3 174.4 344.5 115.3 Q 344.8 103.5 354.6 103.0" fill="none" stroke="#B45309" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 354.8 103.7 Q 478.1 103.0 602.9 105.1 Q 612.5 103.0 612.8 112.7 Q 614.9 174.3 614.6 235.5 Q 613.8 242.2 602.8 244.1 Q 479.8 245.6 354.0 243.0 Q 344.4 245.7 343.4 235.6 Q 345.5 174.3 343.9 112.6 Q 342.5 102.3 354.4 104.8" fill="none" stroke="#B45309" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="358" y="130" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="15" font-weight="700" fill="#0f172a">3. FastMCP SQL-First Filter</text>
+  <path d="M 356 138 Q 479.0 137 602 138.5" fill="none" stroke="#B45309" stroke-width="1.2" opacity="0.45"/>
+  <text x="358" y="159" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• FastMCP search_policies(date, cpt)</text>
+  <text x="358" y="178" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• SQL: effective_from &lt;= date</text>
+  <text x="358" y="197" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Table: policy_clauses (H1 vs H2)</text>
+  <text x="358" y="216" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• 100% mid-year accuracy (8/8)</text>
+  <rect x="344" y="292" width="270" height="140" rx="10" fill="#FEE2E2" stroke="none"/>
+  <path d="M 355.4 292.3 Q 480.4 291.7 603.0 290.8 Q 613.4 292.1 615.4 301.4 Q 613.3 362.6 613.7 422.2 Q 613.0 433.0 605.2 432.7 Q 480.2 431.5 352.7 431.5 Q 345.1 431.9 343.2 421.0 Q 343.1 361.8 345.2 303.1 Q 344.7 292.7 353.1 292.8" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 353.0 292.1 Q 477.2 293.5 602.6 292.4 Q 614.6 292.5 614.7 301.5 Q 615.1 363.7 614.4 423.8 Q 615.3 430.3 604.7 430.4 Q 479.6 431.5 355.3 430.3 Q 345.7 430.3 342.3 420.1 Q 342.6 363.8 345.3 303.6 Q 342.8 292.7 355.1 292.9" fill="none" stroke="#DC2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="358" y="318" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="15" font-weight="700" fill="#0f172a">4. Hybrid RAG + RRF Rerank</text>
+  <path d="M 356 326 Q 479.0 325 602 326.5" fill="none" stroke="#DC2626" stroke-width="1.2" opacity="0.45"/>
+  <text x="358" y="347" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• pgvector HNSW (Titan V2, 256d)</text>
+  <text x="358" y="366" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• tsvector GIN BM25 lexical rank</text>
+  <text x="358" y="385" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• RRF: 1/(60+vec) + 1/(60+bm25)</text>
+  <text x="358" y="404" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Pairwise cross-encoder rerank</text>
+  <rect x="672" y="104" width="268" height="140" rx="10" fill="#EEF2FF" stroke="none"/>
+  <path d="M 681.4 105.3 Q 806.6 104.5 929.4 103.7 Q 940.7 104.0 940.0 115.2 Q 939.8 175.0 938.7 234.1 Q 940.6 242.6 930.5 243.4 Q 806.4 244.3 681.0 245.2 Q 671.3 243.0 671.8 232.8 Q 670.9 174.7 670.9 114.1 Q 673.1 103.9 682.9 104.9" fill="none" stroke="#4F46E5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 680.7 102.4 Q 807.1 105.4 931.3 104.8 Q 940.0 105.7 940.9 115.0 Q 941.6 172.3 940.9 234.3 Q 938.1 243.1 930.8 244.1 Q 806.2 243.2 682.3 245.4 Q 673.8 244.2 672.9 232.4 Q 670.6 174.2 673.2 112.6 Q 670.7 104.0 681.3 102.6" fill="none" stroke="#4F46E5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="686" y="130" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="15" font-weight="700" fill="#0f172a">5. LangGraph Propose Node</text>
+  <path d="M 684 138 Q 806.0 137 928 138.5" fill="none" stroke="#4F46E5" stroke-width="1.2" opacity="0.45"/>
+  <text x="686" y="159" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• StateGraph _node_propose</text>
+  <text x="686" y="178" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• AWS Bedrock Claude Haiku 4.5</text>
+  <text x="686" y="197" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Evaluates every active clause</text>
+  <text x="686" y="216" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Extracts verbatim span quotes</text>
+  <rect x="672" y="292" width="268" height="140" rx="10" fill="#D1FAE5" stroke="none"/>
+  <path d="M 681.0 291.8 Q 806.8 291.1 930.9 290.8 Q 939.3 292.5 938.6 301.5 Q 939.0 361.2 941.1 421.0 Q 940.6 433.1 929.3 433.0 Q 805.5 432.8 682.2 431.6 Q 673.1 432.5 671.5 422.2 Q 671.4 361.4 673.2 303.3 Q 671.0 293.2 682.6 290.6" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 680.5 291.8 Q 807.5 293.4 929.1 291.8 Q 941.6 290.9 938.5 301.7 Q 940.7 363.4 941.4 420.1 Q 938.8 430.6 930.4 431.6 Q 807.6 432.4 682.4 432.7 Q 670.9 433.5 673.4 423.2 Q 673.1 360.8 670.3 301.5 Q 672.8 290.9 683.4 293.4" fill="none" stroke="#059669" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="686" y="318" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="15" font-weight="700" fill="#0f172a">6. LangGraph Critique Node</text>
+  <path d="M 684 326 Q 806.0 325 928 326.5" fill="none" stroke="#059669" stroke-width="1.2" opacity="0.45"/>
+  <text x="686" y="347" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• _node_critique independent audit</text>
+  <text x="686" y="366" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Missing ODI / HBsAg / eGFR labs</text>
+  <text x="686" y="385" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Stale dates &amp; conflicting LVEF</text>
+  <text x="686" y="404" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Verbatim spans (0/186 bad cites)</text>
+  <rect x="996" y="104" width="268" height="140" rx="10" fill="#F3E8FF" stroke="none"/>
+  <path d="M 1006.6 104.0 Q 1129.0 104.9 1253.1 104.0 Q 1264.7 104.4 1263.3 115.1 Q 1263.5 173.8 1263.8 234.6 Q 1262.7 244.4 1254.0 244.8 Q 1129.6 244.2 1007.3 242.8 Q 996.8 243.9 995.4 233.4 Q 995.2 175.0 995.2 115.3 Q 996.0 103.4 1006.8 104.2" fill="none" stroke="#7C3AED" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 1007.5 102.6 Q 1130.7 102.2 1252.8 103.7 Q 1263.3 103.2 1264.3 114.9 Q 1263.7 174.0 1265.1 233.0 Q 1265.9 242.2 1253.5 245.2 Q 1129.0 243.4 1004.7 245.8 Q 997.4 242.4 996.1 232.7 Q 994.2 172.9 996.8 114.1 Q 995.2 104.3 1004.4 103.4" fill="none" stroke="#7C3AED" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="1010" y="130" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="15" font-weight="700" fill="#0f172a">7. HITL interrupt() &amp; Resume</text>
+  <path d="M 1008 138 Q 1130.0 137 1252 138.5" fill="none" stroke="#7C3AED" stroke-width="1.2" opacity="0.45"/>
+  <text x="1010" y="159" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• _node_decide_or_escalate gate</text>
+  <text x="1010" y="178" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• PostgresSaver / MemorySaver</text>
+  <text x="1010" y="197" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• interrupt(review_packet) freeze</text>
+  <text x="1010" y="216" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Clinician Command(resume) (7/7)</text>
+  <rect x="996" y="292" width="268" height="140" rx="10" fill="#E2E8F0" stroke="none"/>
+  <path d="M 1004.9 292.9 Q 1129.7 292.6 1253.5 291.8 Q 1264.2 291.3 1264.1 302.8 Q 1262.8 361.2 1262.7 422.0 Q 1262.9 432.1 1253.1 432.1 Q 1129.4 432.7 1006.9 433.3 Q 995.9 433.1 997.0 421.5 Q 997.3 363.3 995.0 302.7 Q 996.5 292.3 1006.6 291.4" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 1007.3 292.8 Q 1128.8 293.8 1254.9 290.3 Q 1262.2 290.7 1264.6 302.8 Q 1265.6 363.5 1262.9 420.8 Q 1262.4 431.6 1253.7 431.5 Q 1131.2 432.4 1007.2 433.4 Q 997.0 432.1 995.7 422.1 Q 995.8 362.6 997.3 302.7 Q 995.1 292.2 1005.8 290.6" fill="none" stroke="#334155" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="1010" y="318" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="15" font-weight="700" fill="#0f172a">8. Langfuse, OTel &amp; CI Gate</text>
+  <path d="M 1008 326 Q 1130.0 325 1252 326.5" fill="none" stroke="#334155" stroke-width="1.2" opacity="0.45"/>
+  <text x="1010" y="347" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• telemetry.py 5-span waterfall</text>
+  <text x="1010" y="366" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Token, cost &amp; 0-PHI verification</text>
+  <text x="1010" y="385" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• Lambda + CloudFront + Docker</text>
+  <text x="1010" y="404" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="12.2" fill="#1e293b">• CI gate: 0% false auto-denials</text>
+  <path d="M 159.0 244.0 Q 157.8 266.9 159.0 290.0" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr-1e293b)"/>
+  <rect x="118.4" y="256.9" width="80.1" height="20" rx="4" fill="#FFFDF7" stroke="#1e293b" stroke-width="1.15"/><text x="158.4" y="270.9" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">scrub PHI</text>
+  <path d="M 287.0 362.0 Q 329.8 279.1 342.0 195.0" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr-1e293b)"/>
+  <rect x="275.2" y="270.8" width="93.9" height="20" rx="4" fill="#FFFDF7" stroke="#1e293b" stroke-width="1.15"/><text x="322.2" y="284.8" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">0-PHI query</text>
+  <path d="M 479.0 244.0 Q 477.7 268.2 479.0 290.0" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr-1e293b)"/>
+  <rect x="438.3" y="257.6" width="80.1" height="20" rx="4" fill="#FFFDF7" stroke="#1e293b" stroke-width="1.15"/><text x="478.3" y="271.6" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">HNSW+BM25</text>
+  <path d="M 614.0 355.0 Q 656.7 275.3 670.0 195.0" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr-1e293b)"/>
+  <rect x="598.9" y="267.2" width="100.8" height="20" rx="4" fill="#FFFDF7" stroke="#1e293b" stroke-width="1.15"/><text x="649.3" y="281.2" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">active H1/H2</text>
+  <path d="M 806.0 244.0 Q 804.5 266.4 806.0 290.0" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr-1e293b)"/>
+  <rect x="758.3" y="256.7" width="93.9" height="20" rx="4" fill="#FFFDF7" stroke="#1e293b" stroke-width="1.15"/><text x="805.3" y="270.7" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">draft+spans</text>
+  <path d="M 940.0 355.0 Q 980.5 274.9 994.0 195.0" fill="none" stroke="#DC2626" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="7 5" marker-end="url(#ex-arr-DC2626)"/>
+  <rect x="923.4" y="267.0" width="100.8" height="20" rx="4" fill="#FFFDF7" stroke="#DC2626" stroke-width="1.15"/><text x="973.8" y="281.0" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#DC2626">critic flags</text>
+  <path d="M 940.0 174.0 Q 965.9 174.4 994.0 174.0" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr-1e293b)"/>
+  <rect x="936.7" y="150.2" width="59.4" height="20" rx="4" fill="#FFFDF7" stroke="#1e293b" stroke-width="1.15"/><text x="966.4" y="164.2" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">decide</text>
+  <path d="M 1130.0 244.0 Q 1130.3 267.4 1130.0 290.0" fill="none" stroke="#7C3AED" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="7 5" marker-end="url(#ex-arr-7C3AED)"/>
+  <rect x="1086.7" y="257.2" width="87.0" height="20" rx="4" fill="#FFFDF7" stroke="#7C3AED" stroke-width="1.15"/><text x="1130.2" y="271.2" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#7C3AED">OTel audit</text>
 </svg>

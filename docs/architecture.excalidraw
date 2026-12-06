@@ -1,516 +1,510 @@
 {
   "type": "excalidraw",
   "version": 2,
-  "source": "clinical-prior-auth-agent",
+  "source": "https://excalidraw.com",
   "elements": [
     {
-      "id": "rect_intake",
+      "id": "cb21897b-bc0e-5976-a6ba-41624a3c040c",
+      "type": "text",
+      "x": 32,
+      "y": 16,
+      "width": 980,
+      "height": 30,
+      "text": "Clinical Prior-Authorization Agent \u2014 System & Data-Flow Architecture",
+      "fontSize": 22,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "b51c455a-25fe-58ea-a813-620847fefc1c",
+      "type": "text",
+      "x": 32,
+      "y": 46,
+      "width": 1120,
+      "height": 20,
+      "text": "Excalidraw Blueprint \u00b7 Pre-LLM HIPAA PHI Scrubber, FastMCP SQL-First Temporal Hybrid RAG, LangGraph StateGraph & HITL interrupt()",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#475569",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "c1",
       "type": "rectangle",
       "x": 32,
-      "y": 114,
-      "width": 252,
-      "height": 112,
-      "angle": 0,
-      "strokeColor": "#047857",
-      "backgroundColor": "#ECFDF5",
-      "fillStyle": "solid",
-      "strokeWidth": 2,
-      "strokeStyle": "solid",
-      "roughness": 1,
-      "opacity": 100,
-      "roundness": {
-        "type": 3
-      },
-      "seed": 101,
-      "version": 1,
-      "versionNonce": 303,
-      "isDeleted": false,
-      "boundElements": [
-        {
-          "type": "text",
-          "id": "text_intake"
-        }
-      ]
-    },
-    {
-      "id": "text_intake",
-      "type": "text",
-      "x": 44,
-      "y": 126,
-      "width": 228,
-      "height": 88,
-      "angle": 0,
-      "strokeColor": "#0E1F18",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 1,
-      "strokeStyle": "solid",
-      "roughness": 1,
-      "opacity": 100,
-      "text": "1. Synthetic Clinical Intake\n50 synthetic doctor notes + CPT/ICD\n20 approve \u00b7 15 exclude \u00b7 8 mid-year\n7 incomplete / ambiguous charts\nRequested Date of Service (DOS)",
-      "fontSize": 13,
-      "fontFamily": 1,
-      "textAlign": "left",
-      "verticalAlign": "top",
-      "containerId": "rect_intake",
-      "originalText": "1. Synthetic Clinical Intake\n50 synthetic doctor notes + CPT/ICD\n20 approve \u00b7 15 exclude \u00b7 8 mid-year\n7 incomplete / ambiguous charts\nRequested Date of Service (DOS)",
-      "seed": 102,
-      "version": 1,
-      "versionNonce": 306,
-      "isDeleted": false
-    },
-    {
-      "id": "rect_phi",
-      "type": "rectangle",
-      "x": 32,
-      "y": 258,
-      "width": 252,
-      "height": 112,
-      "angle": 0,
-      "strokeColor": "#047857",
-      "backgroundColor": "#D1FAE5",
-      "fillStyle": "solid",
-      "strokeWidth": 2,
-      "strokeStyle": "solid",
-      "roughness": 1,
-      "opacity": 100,
-      "roundness": {
-        "type": 3
-      },
-      "seed": 111,
-      "version": 1,
-      "versionNonce": 333,
-      "isDeleted": false,
-      "boundElements": [
-        {
-          "type": "text",
-          "id": "text_phi"
-        }
-      ]
-    },
-    {
-      "id": "text_phi",
-      "type": "text",
-      "x": 44,
-      "y": 270,
-      "width": 228,
-      "height": 88,
-      "angle": 0,
-      "strokeColor": "#0E1F18",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 1,
-      "strokeStyle": "solid",
-      "roughness": 1,
-      "opacity": 100,
-      "text": "HIPAA Safe-Harbor Redactor\nDeterministic pre-LLM middleware\nStrips Name, DOB, MRN, SSN, Phone,\nEmail & Address before Bedrock/OTel\nZero-leak gate: 0 / 50 PHI leaks",
-      "fontSize": 13,
-      "fontFamily": 1,
-      "textAlign": "left",
-      "verticalAlign": "top",
-      "containerId": "rect_phi",
-      "originalText": "HIPAA Safe-Harbor Redactor\nDeterministic pre-LLM middleware\nStrips Name, DOB, MRN, SSN, Phone,\nEmail & Address before Bedrock/OTel\nZero-leak gate: 0 / 50 PHI leaks",
-      "seed": 112,
-      "version": 1,
-      "versionNonce": 336,
-      "isDeleted": false
-    },
-    {
-      "id": "rect_fastmcp",
-      "type": "rectangle",
-      "x": 340,
-      "y": 114,
-      "width": 272,
-      "height": 112,
-      "angle": 0,
-      "strokeColor": "#0E7490",
-      "backgroundColor": "#CFFAFE",
-      "fillStyle": "solid",
-      "strokeWidth": 2,
-      "strokeStyle": "solid",
-      "roughness": 1,
-      "opacity": 100,
-      "roundness": {
-        "type": 3
-      },
-      "seed": 121,
-      "version": 1,
-      "versionNonce": 363,
-      "isDeleted": false,
-      "boundElements": [
-        {
-          "type": "text",
-          "id": "text_fastmcp"
-        }
-      ]
-    },
-    {
-      "id": "text_fastmcp",
-      "type": "text",
-      "x": 352,
-      "y": 126,
-      "width": 248,
-      "height": 88,
-      "angle": 0,
-      "strokeColor": "#0E1F18",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 1,
-      "strokeStyle": "solid",
-      "roughness": 1,
-      "opacity": 100,
-      "text": "FastMCP Policy Server\nfastmcp.FastMCP tool:\nsearch_policies(query, cpt, dos)\nSQL-first temporal filter:\neffective_from <= dos <= effective_to",
-      "fontSize": 13,
-      "fontFamily": 1,
-      "textAlign": "left",
-      "verticalAlign": "top",
-      "containerId": "rect_fastmcp",
-      "originalText": "FastMCP Policy Server\nfastmcp.FastMCP tool:\nsearch_policies(query, cpt, dos)\nSQL-first temporal filter:\neffective_from <= dos <= effective_to",
-      "seed": 122,
-      "version": 1,
-      "versionNonce": 366,
-      "isDeleted": false
-    },
-    {
-      "id": "rect_pgvector",
-      "type": "rectangle",
-      "x": 340,
-      "y": 258,
-      "width": 272,
-      "height": 112,
-      "angle": 0,
+      "y": 104,
+      "width": 255,
+      "height": 140,
       "strokeColor": "#0369A1",
       "backgroundColor": "#E0F2FE",
-      "fillStyle": "solid",
+      "fillStyle": "hachure",
       "strokeWidth": 2,
-      "strokeStyle": "solid",
       "roughness": 1,
-      "opacity": 100,
       "roundness": {
         "type": 3
       },
-      "seed": 131,
-      "version": 1,
-      "versionNonce": 393,
-      "isDeleted": false,
-      "boundElements": [
-        {
-          "type": "text",
-          "id": "text_pgvector"
-        }
-      ]
+      "opacity": 100
     },
     {
-      "id": "text_pgvector",
+      "id": "c1_txt",
       "type": "text",
-      "x": 352,
-      "y": 270,
-      "width": 248,
-      "height": 88,
-      "angle": 0,
-      "strokeColor": "#0E1F18",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 1,
-      "strokeStyle": "solid",
-      "roughness": 1,
-      "opacity": 100,
-      "text": "pgvector HNSW + BM25 + RRF\nPostgreSQL schema (sql/schema.sql)\nTitan Embed V2 256-dim cosine HNSW\n+ tsvector GIN BM25 + RRF (k = 60)\n+ Cross-encoder CPT/clause rerank",
-      "fontSize": 13,
-      "fontFamily": 1,
-      "textAlign": "left",
-      "verticalAlign": "top",
-      "containerId": "rect_pgvector",
-      "originalText": "pgvector HNSW + BM25 + RRF\nPostgreSQL schema (sql/schema.sql)\nTitan Embed V2 256-dim cosine HNSW\n+ tsvector GIN BM25 + RRF (k = 60)\n+ Cross-encoder CPT/clause rerank",
-      "seed": 132,
-      "version": 1,
-      "versionNonce": 396,
-      "isDeleted": false
-    },
-    {
-      "id": "rect_langgraph_reason",
-      "type": "rectangle",
-      "x": 668,
+      "x": 44,
       "y": 114,
-      "width": 284,
-      "height": 112,
-      "angle": 0,
-      "strokeColor": "#4338CA",
-      "backgroundColor": "#E0E7FF",
-      "fillStyle": "solid",
-      "strokeWidth": 2,
-      "strokeStyle": "solid",
-      "roughness": 1,
-      "opacity": 100,
-      "roundness": {
-        "type": 3
-      },
-      "seed": 141,
-      "version": 1,
-      "versionNonce": 423,
-      "isDeleted": false,
-      "boundElements": [
-        {
-          "type": "text",
-          "id": "text_langgraph_reason"
-        }
-      ]
-    },
-    {
-      "id": "text_langgraph_reason",
-      "type": "text",
-      "x": 680,
-      "y": 126,
-      "width": 260,
-      "height": 88,
-      "angle": 0,
-      "strokeColor": "#0E1F18",
+      "width": 231,
+      "height": 120,
+      "text": "1. Synthetic Intake & FastAPI\n\u2022 Physician note + CPT + ICD-10\n\u2022 service_date (CMS-0057-F)\n\u2022 POST /api/evaluate & /api/cases\n\u2022 100% synthetic (zero real PHI)",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1,
-      "strokeStyle": "solid",
       "roughness": 1,
-      "opacity": 100,
-      "text": "LangGraph: Propose & Critique\nRetrieve -> Propose -> Critique\nClaude Haiku 4.5 on AWS Bedrock\nVerbatim policy clause citations\nAudits missing/stale labs & conflicts",
-      "fontSize": 13,
-      "fontFamily": 1,
-      "textAlign": "left",
-      "verticalAlign": "top",
-      "containerId": "rect_langgraph_reason",
-      "originalText": "LangGraph: Propose & Critique\nRetrieve -> Propose -> Critique\nClaude Haiku 4.5 on AWS Bedrock\nVerbatim policy clause citations\nAudits missing/stale labs & conflicts",
-      "seed": 142,
-      "version": 1,
-      "versionNonce": 426,
-      "isDeleted": false
+      "opacity": 100
     },
     {
-      "id": "rect_langgraph_hitl",
-      "type": "rectangle",
-      "x": 668,
-      "y": 258,
-      "width": 284,
-      "height": 112,
-      "angle": 0,
-      "strokeColor": "#B45309",
-      "backgroundColor": "#FEF3C7",
-      "fillStyle": "solid",
-      "strokeWidth": 2,
-      "strokeStyle": "solid",
-      "roughness": 1,
-      "opacity": 100,
-      "roundness": {
-        "type": 3
-      },
-      "seed": 151,
-      "version": 1,
-      "versionNonce": 453,
-      "isDeleted": false,
-      "boundElements": [
-        {
-          "type": "text",
-          "id": "text_langgraph_hitl"
-        }
-      ]
-    },
-    {
-      "id": "text_langgraph_hitl",
-      "type": "text",
-      "x": 680,
-      "y": 270,
-      "width": 260,
-      "height": 88,
-      "angle": 0,
-      "strokeColor": "#0E1F18",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 1,
-      "strokeStyle": "solid",
-      "roughness": 1,
-      "opacity": 100,
-      "text": "Decide / Escalate + interrupt()\nHARD SAFETY INVARIANT: 0% auto-deny\non incomplete or ambiguous charts\nPostgresSaver / MemorySaver thread\ninterrupt() -> Command(resume=...)",
-      "fontSize": 13,
-      "fontFamily": 1,
-      "textAlign": "left",
-      "verticalAlign": "top",
-      "containerId": "rect_langgraph_hitl",
-      "originalText": "Decide / Escalate + interrupt()\nHARD SAFETY INVARIANT: 0% auto-deny\non incomplete or ambiguous charts\nPostgresSaver / MemorySaver thread\ninterrupt() -> Command(resume=...)",
-      "seed": 152,
-      "version": 1,
-      "versionNonce": 456,
-      "isDeleted": false
-    },
-    {
-      "id": "rect_telemetry",
-      "type": "rectangle",
-      "x": 1008,
-      "y": 114,
-      "width": 260,
-      "height": 112,
-      "angle": 0,
-      "strokeColor": "#B91C1C",
-      "backgroundColor": "#FEE2E2",
-      "fillStyle": "solid",
-      "strokeWidth": 2,
-      "strokeStyle": "solid",
-      "roughness": 1,
-      "opacity": 100,
-      "roundness": {
-        "type": 3
-      },
-      "seed": 161,
-      "version": 1,
-      "versionNonce": 483,
-      "isDeleted": false,
-      "boundElements": [
-        {
-          "type": "text",
-          "id": "text_telemetry"
-        }
-      ]
-    },
-    {
-      "id": "text_telemetry",
-      "type": "text",
-      "x": 1020,
-      "y": 126,
-      "width": 236,
-      "height": 88,
-      "angle": 0,
-      "strokeColor": "#0E1F18",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 1,
-      "strokeStyle": "solid",
-      "roughness": 1,
-      "opacity": 100,
-      "text": "Langfuse & OTel Audit Traces\n5-span waterfall per prior-auth run\nLive Bedrock tokens, latency & USD\nPost-serialization zero-PHI check\nClinician HITL review queue ledger",
-      "fontSize": 13,
-      "fontFamily": 1,
-      "textAlign": "left",
-      "verticalAlign": "top",
-      "containerId": "rect_telemetry",
-      "originalText": "Langfuse & OTel Audit Traces\n5-span waterfall per prior-auth run\nLive Bedrock tokens, latency & USD\nPost-serialization zero-PHI check\nClinician HITL review queue ledger",
-      "seed": 162,
-      "version": 1,
-      "versionNonce": 486,
-      "isDeleted": false
-    },
-    {
-      "id": "rect_ci_aws",
-      "type": "rectangle",
-      "x": 1008,
-      "y": 258,
-      "width": 260,
-      "height": 112,
-      "angle": 0,
-      "strokeColor": "#18181B",
-      "backgroundColor": "#F4F4F5",
-      "fillStyle": "solid",
-      "strokeWidth": 2,
-      "strokeStyle": "solid",
-      "roughness": 1,
-      "opacity": 100,
-      "roundness": {
-        "type": 3
-      },
-      "seed": 171,
-      "version": 1,
-      "versionNonce": 513,
-      "isDeleted": false,
-      "boundElements": [
-        {
-          "type": "text",
-          "id": "text_ci_aws"
-        }
-      ]
-    },
-    {
-      "id": "text_ci_aws",
-      "type": "text",
-      "x": 1020,
-      "y": 270,
-      "width": 236,
-      "height": 88,
-      "angle": 0,
-      "strokeColor": "#0E1F18",
-      "backgroundColor": "transparent",
-      "fillStyle": "solid",
-      "strokeWidth": 1,
-      "strokeStyle": "solid",
-      "roughness": 1,
-      "opacity": 100,
-      "text": "50-Case CI Gate & AWS Live UI\nGitHub Actions safety regression gate\nLive Bedrock 50-case trajectory eval\nAWS Lambda (LangGraph + rate guard)\nCloudFront + Private S3 OAC UI",
-      "fontSize": 13,
-      "fontFamily": 1,
-      "textAlign": "left",
-      "verticalAlign": "top",
-      "containerId": "rect_ci_aws",
-      "originalText": "50-Case CI Gate & AWS Live UI\nGitHub Actions safety regression gate\nLive Bedrock 50-case trajectory eval\nAWS Lambda (LangGraph + rate guard)\nCloudFront + Private S3 OAC UI",
-      "seed": 172,
-      "version": 1,
-      "versionNonce": 516,
-      "isDeleted": false
-    },
-    {
-      "id": "banner_rect",
+      "id": "c2",
       "type": "rectangle",
       "x": 32,
-      "y": 400,
-      "width": 1236,
-      "height": 36,
-      "angle": 0,
-      "strokeColor": "#12261E",
-      "backgroundColor": "#047857",
-      "fillStyle": "solid",
+      "y": 292,
+      "width": 255,
+      "height": 140,
+      "strokeColor": "#0D9488",
+      "backgroundColor": "#CCFBF1",
+      "fillStyle": "hachure",
       "strokeWidth": 2,
-      "strokeStyle": "solid",
       "roughness": 1,
-      "opacity": 100,
       "roundness": {
         "type": 3
       },
-      "seed": 900,
-      "version": 1,
-      "versionNonce": 901,
-      "isDeleted": false,
-      "boundElements": [
-        {
-          "type": "text",
-          "id": "banner_txt"
-        }
-      ]
+      "opacity": 100
     },
     {
-      "id": "banner_txt",
+      "id": "c2_txt",
       "type": "text",
-      "x": 46,
-      "y": 408,
-      "width": 1208,
-      "height": 20,
-      "angle": 0,
-      "strokeColor": "#ECFDF5",
+      "x": 44,
+      "y": 302,
+      "width": 231,
+      "height": 120,
+      "text": "2. Safe-Harbor PHI Scrubber\n\u2022 backend/app/phi_redactor.py\n\u2022 Strips Name, DOB, MRN, SSN\n\u2022 Strips Phone, Email & Address\n\u2022 find_phi_leaks() == [] (0/50)",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
       "backgroundColor": "transparent",
       "fillStyle": "solid",
       "strokeWidth": 1,
-      "strokeStyle": "solid",
       "roughness": 1,
-      "opacity": 100,
-      "text": "Live AWS Bedrock 50-Case Eval (Claude Haiku 4.5 + Titan V2): Decision Acc 78.0% -> 98.0% | Mid-Year Acc 62.5% -> 100.0% | False Auto-Denials 100.0% -> 0.0% | PHI Leaks 0/50",
-      "fontSize": 12,
-      "fontFamily": 3,
-      "textAlign": "left",
-      "verticalAlign": "middle",
-      "containerId": "banner_rect",
-      "originalText": "Live AWS Bedrock 50-Case Eval (Claude Haiku 4.5 + Titan V2): Decision Acc 78.0% -> 98.0% | Mid-Year Acc 62.5% -> 100.0% | False Auto-Denials 100.0% -> 0.0% | PHI Leaks 0/50",
-      "seed": 902,
-      "version": 1,
-      "versionNonce": 903,
-      "isDeleted": false
+      "opacity": 100
+    },
+    {
+      "id": "c3",
+      "type": "rectangle",
+      "x": 344,
+      "y": 104,
+      "width": 270,
+      "height": 140,
+      "strokeColor": "#B45309",
+      "backgroundColor": "#FEF3C7",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
+    },
+    {
+      "id": "c3_txt",
+      "type": "text",
+      "x": 356,
+      "y": 114,
+      "width": 246,
+      "height": 120,
+      "text": "3. FastMCP SQL-First Filter\n\u2022 FastMCP search_policies(date, cpt)\n\u2022 SQL: effective_from <= date\n\u2022 Table: policy_clauses (H1 vs H2)\n\u2022 100% mid-year accuracy (8/8)",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "c4",
+      "type": "rectangle",
+      "x": 344,
+      "y": 292,
+      "width": 270,
+      "height": 140,
+      "strokeColor": "#DC2626",
+      "backgroundColor": "#FEE2E2",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
+    },
+    {
+      "id": "c4_txt",
+      "type": "text",
+      "x": 356,
+      "y": 302,
+      "width": 246,
+      "height": 120,
+      "text": "4. Hybrid RAG + RRF Rerank\n\u2022 pgvector HNSW (Titan V2, 256d)\n\u2022 tsvector GIN BM25 lexical rank\n\u2022 RRF: 1/(60+vec) + 1/(60+bm25)\n\u2022 Pairwise cross-encoder rerank",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "c5",
+      "type": "rectangle",
+      "x": 672,
+      "y": 104,
+      "width": 268,
+      "height": 140,
+      "strokeColor": "#4F46E5",
+      "backgroundColor": "#EEF2FF",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
+    },
+    {
+      "id": "c5_txt",
+      "type": "text",
+      "x": 684,
+      "y": 114,
+      "width": 244,
+      "height": 120,
+      "text": "5. LangGraph Propose Node\n\u2022 StateGraph _node_propose\n\u2022 AWS Bedrock Claude Haiku 4.5\n\u2022 Evaluates every active clause\n\u2022 Extracts verbatim span quotes",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "c6",
+      "type": "rectangle",
+      "x": 672,
+      "y": 292,
+      "width": 268,
+      "height": 140,
+      "strokeColor": "#059669",
+      "backgroundColor": "#D1FAE5",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
+    },
+    {
+      "id": "c6_txt",
+      "type": "text",
+      "x": 684,
+      "y": 302,
+      "width": 244,
+      "height": 120,
+      "text": "6. LangGraph Critique Node\n\u2022 _node_critique independent audit\n\u2022 Missing ODI / HBsAg / eGFR labs\n\u2022 Stale dates & conflicting LVEF\n\u2022 Verbatim spans (0/186 bad cites)",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "c7",
+      "type": "rectangle",
+      "x": 996,
+      "y": 104,
+      "width": 268,
+      "height": 140,
+      "strokeColor": "#7C3AED",
+      "backgroundColor": "#F3E8FF",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
+    },
+    {
+      "id": "c7_txt",
+      "type": "text",
+      "x": 1008,
+      "y": 114,
+      "width": 244,
+      "height": 120,
+      "text": "7. HITL interrupt() & Resume\n\u2022 _node_decide_or_escalate gate\n\u2022 PostgresSaver / MemorySaver\n\u2022 interrupt(review_packet) freeze\n\u2022 Clinician Command(resume) (7/7)",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "c8",
+      "type": "rectangle",
+      "x": 996,
+      "y": 292,
+      "width": 268,
+      "height": 140,
+      "strokeColor": "#334155",
+      "backgroundColor": "#E2E8F0",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
+    },
+    {
+      "id": "c8_txt",
+      "type": "text",
+      "x": 1008,
+      "y": 302,
+      "width": 244,
+      "height": 120,
+      "text": "8. Langfuse, OTel & CI Gate\n\u2022 telemetry.py 5-span waterfall\n\u2022 Token, cost & 0-PHI verification\n\u2022 Lambda + CloudFront + Docker\n\u2022 CI gate: 0% false auto-denials",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "edge_0",
+      "type": "arrow",
+      "x": 159,
+      "y": 244,
+      "width": 0,
+      "height": 46,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          46
+        ]
+      ],
+      "strokeColor": "#1e293b",
+      "strokeStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "endArrowhead": "arrow",
+      "opacity": 100
+    },
+    {
+      "id": "edge_1",
+      "type": "arrow",
+      "x": 287,
+      "y": 362,
+      "width": 55,
+      "height": 167,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          55,
+          -167
+        ]
+      ],
+      "strokeColor": "#1e293b",
+      "strokeStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "endArrowhead": "arrow",
+      "opacity": 100
+    },
+    {
+      "id": "edge_2",
+      "type": "arrow",
+      "x": 479,
+      "y": 244,
+      "width": 0,
+      "height": 46,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          46
+        ]
+      ],
+      "strokeColor": "#1e293b",
+      "strokeStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "endArrowhead": "arrow",
+      "opacity": 100
+    },
+    {
+      "id": "edge_3",
+      "type": "arrow",
+      "x": 614,
+      "y": 355,
+      "width": 56,
+      "height": 160,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          56,
+          -160
+        ]
+      ],
+      "strokeColor": "#1e293b",
+      "strokeStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "endArrowhead": "arrow",
+      "opacity": 100
+    },
+    {
+      "id": "edge_4",
+      "type": "arrow",
+      "x": 806,
+      "y": 244,
+      "width": 0,
+      "height": 46,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          46
+        ]
+      ],
+      "strokeColor": "#1e293b",
+      "strokeStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "endArrowhead": "arrow",
+      "opacity": 100
+    },
+    {
+      "id": "edge_5",
+      "type": "arrow",
+      "x": 940,
+      "y": 355,
+      "width": 54,
+      "height": 160,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          54,
+          -160
+        ]
+      ],
+      "strokeColor": "#DC2626",
+      "strokeStyle": "dashed",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "endArrowhead": "arrow",
+      "opacity": 100
+    },
+    {
+      "id": "edge_6",
+      "type": "arrow",
+      "x": 940,
+      "y": 174,
+      "width": 54,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          54,
+          0
+        ]
+      ],
+      "strokeColor": "#1e293b",
+      "strokeStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "endArrowhead": "arrow",
+      "opacity": 100
+    },
+    {
+      "id": "edge_7",
+      "type": "arrow",
+      "x": 1130,
+      "y": 244,
+      "width": 0,
+      "height": 46,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          46
+        ]
+      ],
+      "strokeColor": "#7C3AED",
+      "strokeStyle": "dashed",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "endArrowhead": "arrow",
+      "opacity": 100
     }
   ],
   "appState": {
-    "viewBackgroundColor": "#F6FEF9",
-    "gridSize": 18
+    "viewBackgroundColor": "#FFFDF7",
+    "gridSize": 24
   },
   "files": {}
 }

@@ -679,9 +679,9 @@
         <span class="eyebrow">LangGraph StateGraph · FastMCP Temporal Hybrid RAG · pgvector HNSW · AWS Bedrock · HITL interrupt()</span>
         <span class="runtime-pill" id="live-status-pill"><span class="pulse-dot"></span>Live on AWS Lambda + CloudFront</span>
       </div>
-      <h1>An auditable healthcare prior-authorization agent that never auto-denies incomplete or ambiguous care.</h1>
+      <h1>Clinical prior-auth review that never auto-denies missing care.</h1>
       <p class="hero-sub">
-        Single-pass vector RAG fails payer utilization management when Medicare coverage determinations change mid-year, silently auto-denies patients whose charts have missing or expired labs, and exposes Protected Health Information in inference logs. This production system enforces <strong>deterministic pre-LLM HIPAA Safe-Harbor PHI scrubbing</strong>, a <strong>FastMCP SQL-first temporal hybrid retriever</strong> (<span class="mono">pgvector</span> HNSW over <strong>Amazon Titan Text Embeddings V2</strong> + <span class="mono">tsvector</span> BM25 + Reciprocal Rank Fusion + reranking), and a compiled <strong>4-node LangGraph <span class="mono">StateGraph</span></strong> running <strong>Claude Haiku 4.5</strong> on AWS Bedrock with checkpointed <span class="mono">interrupt()</span> / <span class="mono">Command(resume=...)</span> clinician escalation.
+        Scrubs patient identifiers before calling an LLM, pulls the exact Medicare rule active on the service date, and pauses incomplete charts for a physician instead of issuing an automatic denial. Every decision carries verbatim policy citations and a zero-PHI audit trail.
       </p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#lab">Run Live Trace &amp; Mid-Year Diff</a>
@@ -727,17 +727,17 @@
 
       <div class="story-grid">
         <div class="card" style="border-top:5px solid var(--fail-border);">
-          <span class="tag tag-fail" style="margin-bottom:0.5rem;">Baseline · Single-Pass Naive Vector RAG (Live Bedrock Haiku 4.5)</span>
-          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Temporal version collisions, wrongful auto-denials &amp; raw PHI in traces</h3>
+          <span class="tag tag-fail" style="margin-bottom:0.5rem;">Without This System (Naive Vector RAG)</span>
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Stale policy rules, wrongful denials &amp; leaked patient IDs</h3>
           <p class="serif" style="font-size:0.97rem;color:var(--ink-muted);line-height:1.6;" id="story-baseline-text">
-            When CMS amends coverage rules mid-year (e.g., <strong>CMS-NCD-220.6</strong> lowering lumbar MRI conservative therapy from 6 to 4 weeks while adding ODI &ge; 30 on July 1, or <strong>CMS-LCD-L38912</strong> tightening HbA1c to &ge; 8.0% with an ASCVD carve-out), H1 and H2 vectors sit side-by-side in an unpartitioned index. Cosine search over all 10 Titan Embed V2 policy vectors pulls wrong policy versions on mid-year cases, emits citations against superseded rules, auto-denies incomplete/ambiguous charts, and logs raw patient identifiers directly into prompts.
+            Suppose a physician submits a lumbar MRI request on <strong>July 14</strong> — two weeks after Medicare cut conservative therapy from 6 weeks to 4 and added an ODI score check. Unfiltered vector search pulls the superseded H1 rule, sends the patient's SSN and MRN straight into the prompt, and auto-denies care because the ODI score is missing.
           </p>
         </div>
         <div class="card" style="border-top:5px solid var(--pass);">
-          <span class="tag tag-pass" style="margin-bottom:0.5rem;">Production · LangGraph StateGraph + FastMCP + AWS Bedrock</span>
-          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Deterministic guardrails wrapping live clinical reasoning</h3>
+          <span class="tag tag-pass" style="margin-bottom:0.5rem;">With This System (LangGraph + FastMCP)</span>
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Date-locked rules, zero PHI in logs &amp; clinician pause</h3>
           <p class="serif" style="font-size:0.97rem;color:var(--ink-muted);line-height:1.6;">
-            Every incoming synthetic note is scrubbed across 7 Safe-Harbor identifier classes before touching AWS Bedrock or Langfuse/OpenTelemetry. The <strong>FastMCP</strong> server filters <span class="mono">effective_from &lt;= service_date &lt;= effective_to</span> in SQL first, then fuses <span class="mono">pgvector</span> HNSW cosine similarity (Amazon Titan Text Embeddings V2) with <span class="mono">tsvector</span> BM25 via Reciprocal Rank Fusion and pairwise reranking. Inside LangGraph, <strong>Propose</strong> evaluates each medical-necessity clause with verbatim policy spans, <strong>Critique</strong> independently audits missing prerequisites, expired studies, and conflicting readings, and <strong>Decide/Escalate</strong> calls <span class="mono">interrupt()</span> on <span class="mono">PostgresSaver</span>/<span class="mono">MemorySaver</span> to freeze execution for physician review instead of ever auto-denying uncertain care.
+            Before any model runs, a deterministic scrubber strips all 7 HIPAA identifier classes. <strong>FastMCP</strong> filters policies by <span class="mono" style="font-size:0.78rem;">service_date</span> in SQL first, then ranks with hybrid search. Two LangGraph passes propose and critique the draft; when the ODI score is missing, the thread freezes on <span class="mono" style="font-size:0.78rem;">PostgresSaver</span> until a physician resumes it.
           </p>
         </div>
       </div>
@@ -745,69 +745,62 @@
 
     <!-- §01 PROBLEM -->
     <section class="section" id="problem">
-      <div class="section-kicker">01 · Enterprise Healthcare Use Case &amp; Problem</div>
-      <h2>Why naive vector RAG fails regulated clinical prior authorization — and what production utilization management requires</h2>
+      <div class="section-kicker">01 · The Problem</div>
+      <h2>Three ways naive RAG fails clinical prior authorization</h2>
       <p class="section-intro">
-        Health plans and provider groups process millions of prior-authorization requests annually across radiology, specialty biologics, cardiology devices, and orthopedic surgery. Under <strong>CMS-0057-F Interoperability &amp; Prior Authorization</strong> turnaround rules and <strong>HIPAA Privacy/Security</strong> mandates, every automated determination must apply the exact policy effective on the date of service, cite verbatim medical-necessity criteria, protect patient identifiers, and never convert missing paperwork into a wrongful clinical denial.
+        Health plans review millions of imaging, biologic, and surgical requests under strict CMS turnaround rules. Putting a single-pass vector RAG chain in front of physician charts breaks in three measurable ways:
       </p>
-
-      <div class="callout-guide" style="margin-bottom:1.35rem;">
-        <strong>End-to-End Enterprise Prior-Authorization Workflow (Synthetic Doctor Notes + Versioned CMS LCD Rules):</strong>
-        <ul>
-          <li><strong>Step 1 — Intake &amp; HIPAA Boundary:</strong> A referral packet arrives containing an unstructured physician note, CPT/HCPCS code, ICD-10 diagnosis, and requested Date of Service (<span class="mono">service_date</span>), alongside patient demographics (Name, DOB, MRN, SSN, phone, email, address). Deterministic Safe-Harbor middleware scrubs all 7 identifier classes and verifies zero leaks <em>before</em> any embedding, LLM call, or telemetry span leaves the privacy boundary.</li>
-          <li><strong>Step 2 — Temporal Policy Isolation (FastMCP):</strong> CMS National &amp; Local Coverage Determinations (NCD/LCD) frequently amend mid-year — for example, July 1 lowering Lumbar Spine MRI conservative therapy from 6 weeks to 4 weeks while adding an Oswestry Disability Index (ODI &ge; 30), tightening Tirzepatide HbA1c from &ge; 7.5% to &ge; 8.0% with an ASCVD carve-out, or adding mandatory Hepatitis B (HBsAg) screening for Infliximab. FastMCP filters <span class="mono">effective_from &lt;= service_date &lt;= effective_to</span> in SQL <em>first</em> before running hybrid <span class="mono">pgvector</span> HNSW + <span class="mono">tsvector</span> BM25 + RRF + reranking.</li>
-          <li><strong>Step 3 — Dual-Pass Reasoning &amp; Clinical Audit (LangGraph):</strong> A <strong>Propose</strong> node running Claude Haiku 4.5 evaluates every active clause against the redacted chart with character-verbatim policy citations. An independent <strong>Critique</strong> node audits the draft specifically for missing prerequisites (omitted ODI/eGFR/HBsAg), stale labs (&gt;90/180/365 days), conflicting clinical readings (e.g., LVEF 34% vs. 39%), and undocumented red flags.</li>
-          <li><strong>Step 4 — Checkpointed HITL Escalation &amp; CI Safety Gate:</strong> If Critique raises any flag or evidence is incomplete/ambiguous, the <strong>Decide/Escalate</strong> node refuses to auto-deny and executes LangGraph <span class="mono">interrupt(cited_review_packet)</span>, persisting state to <span class="mono">PostgresSaver</span>/<span class="mono">MemorySaver</span> until an attending physician resumes the exact <span class="mono">thread_id</span> via <span class="mono">Command(resume=...)</span>. Every code or prompt change is gated by a 50-case trajectory evaluation suite in GitHub Actions enforcing 0% false auto-denials and 0/50 PHI leaks.</li>
-        </ul>
-      </div>
       <div class="problem-grid">
         <div class="problem-card" style="border-top-color:var(--accent);">
           <div>
-            <span class="tag tag-fail">Failure 01 · Temporal Policy Drift</span>
-            <h3>Mid-Year CMS LCD Amendments Colliding in Vector Space</h3>
-            <p>Medicare NCD/LCD coverage determinations update mid-year (H1 <span class="mono">2025-01-01..06-30</span> vs. H2 <span class="mono">2025-07-01..2026-12-31</span>). Amended clauses share &gt;85% semantic overlap with superseded text, so unfiltered cosine top-k retrieves the wrong effective window and applies invalid clinical thresholds.</p>
+            <span class="tag tag-fail">Failure 01 · Policy Version Drift</span>
+            <h3>Mid-Year Medicare Amendments Collide in Vector Space</h3>
+            <p>When CMS updates a rule on July 1 (like cutting MRI therapy from 6 to 4 weeks or tightening Tirzepatide HbA1c from 7.5% to 8.0%), old and new text share over 85% vocabulary. Unfiltered cosine search retrieves the wrong half-year policy.</p>
           </div>
-          <div class="problem-stat" id="prob-stat-midyear">Measured on live Bedrock Titan V2 + Haiku 4.5 (loading…)</div>
+          <div class="problem-stat" id="prob-stat-midyear">Live Bedrock: 62.5% Naive → 100.0% (8/8) with SQL-first FastMCP</div>
         </div>
         <div class="problem-card" style="border-top-color:var(--warn-border);">
           <div>
-            <span class="tag tag-warn">Failure 02 · Regulatory &amp; Patient Harm</span>
-            <h3>Wrongful Auto-Denials on Missing Labs &amp; Conflicting Notes</h3>
-            <p>Real clinical packets arrive with expired HbA1c labs (&gt;90 days), omitted HBsAg serology, discordant cardiology LVEF readings (34% vs. 39%), or undocumented cauda equina red flags. Single-pass agents convert missing or ambiguous documentation into automated denials, creating direct patient safety and payer-audit risk.</p>
+            <span class="tag tag-warn">Failure 02 · Wrongful Auto-Denials</span>
+            <h3>Missing or Stale Labs Turn Into Automated Denials</h3>
+            <p>Real referrals arrive with omitted HBsAg serology, expired HbA1c labs (&gt;90 days), or conflicting cardiology LVEF scores (34% vs. 39%). A single-pass classifier denies the patient instead of pausing for a doctor.</p>
           </div>
-          <div class="problem-stat" id="prob-stat-autodenial">Measured on live Bedrock Haiku 4.5 (loading…)</div>
+          <div class="problem-stat" id="prob-stat-autodenial">Live Bedrock: 100.0% (7/7) Naive auto-denials → 0.0% (7/7 HITL interrupt)</div>
         </div>
         <div class="problem-card" style="border-top-color:var(--fail-border);">
           <div>
-            <span class="tag tag-fail">Failure 03 · HIPAA Data Boundary</span>
-            <h3>Raw PHI Leaking into LLM Inference &amp; Observability Traces</h3>
-            <p>Forwarding raw clinical charts directly to foundation models or tracing backends copies patient names, DOBs, MRNs, SSNs, phone numbers, emails, and addresses into inference payloads and external observability logs, violating minimum-necessary PHI boundaries.</p>
+            <span class="tag tag-fail">Failure 03 · HIPAA Leakage</span>
+            <h3>Raw Patient Identifiers Leak Into Prompts &amp; Traces</h3>
+            <p>Passing unredacted charts directly to an LLM copies names, DOBs, MRNs, SSNs, phones, emails, and street addresses into external inference payloads and observability logs.</p>
           </div>
-          <div class="problem-stat" id="prob-stat-phi">Naive RAG leaked synthetic PHI on 50 / 50 cases → 0 / 50 scrubbed pre-Bedrock</div>
+          <div class="problem-stat" id="prob-stat-phi">Live Bedrock: 50/50 Naive leaks → 0/50 leaks after pre-LLM scrubbing</div>
         </div>
       </div>
     </section>
 
     <!-- §02 ARCHITECTURE -->
     <section class="section" id="architecture">
-      <div class="section-kicker">02 · Systems Architecture</div>
-      <h2>End-to-End Auditable Clinical Safety, FastMCP &amp; LangGraph Architecture</h2>
+      <div class="section-kicker">02 · Architecture</div>
+      <h2>System Data-Flow &amp; HITL Execution Sequence</h2>
       <p class="section-intro">
-        Four decoupled operational planes isolate deterministic HIPAA PHI scrubbing and SQL-first temporal policy retrieval from the compiled 4-node LangGraph <span class="mono">StateGraph</span>, persistent HITL checkpointing (<span class="mono">PostgresSaver</span> / <span class="mono">MemorySaver</span>), and Langfuse/OpenTelemetry trace verification.
+        Switch between the <strong>System &amp; Data-Flow</strong> blueprint and the <strong>Execution &amp; Failure-Recovery Sequence</strong> showing how a flagged chart pauses on <span class="mono">interrupt()</span> and resumes cleanly when a clinician responds.
       </p>
       <div class="arch-toolbar">
-        <span class="mono" style="font-size:0.74rem;font-weight:700;">Excalidraw Systems Diagram · docs/architecture.svg</span>
-        <div style="display:flex;gap:0.42rem;flex-wrap:wrap;">
-          <button class="btn btn-secondary btn-sm" onclick="setArchZoom(1.0)">100%</button>
-          <button class="btn btn-secondary btn-sm" onclick="setArchZoom(1.25)">125%</button>
-          <button class="btn btn-secondary btn-sm" onclick="stepArchZoom(0.15)">Zoom +</button>
-          <button class="btn btn-secondary btn-sm" onclick="setArchZoom(1.0)">Reset</button>
-          <a class="btn btn-primary btn-sm" href="./architecture.svg" download="clinical-prior-auth-architecture.svg">Download SVG</a>
-          <a class="btn btn-blue btn-sm" href="https://github.com/ritwikareddykancharla/clinical-prior-auth-agent" target="_blank" rel="noopener">GitHub Repo ↗</a>
+        <div style="display:flex;gap:0.42rem;flex-wrap:wrap;align-items:center;">
+          <button class="btn btn-primary btn-sm" id="diag-tab-arch" onclick="setArchDiagram('arch')">1. System &amp; Data-Flow</button>
+          <button class="btn btn-secondary btn-sm" id="diag-tab-seq" onclick="setArchDiagram('seq')">2. Execution &amp; Failure-Recovery Sequence</button>
+        </div>
+        <div style="display:flex;gap:0.42rem;flex-wrap:wrap;align-items:center;">
+          <button class="btn btn-secondary btn-sm mono" onclick="setArchZoom(1.0)">100%</button>
+          <button class="btn btn-secondary btn-sm mono" onclick="setArchZoom(1.25)">125%</button>
+          <button class="btn btn-secondary btn-sm mono" onclick="setArchZoom(1.5)">150%</button>
+          <span class="tag tag-accent" id="arch-pct">100%</span>
+          <a class="btn btn-secondary btn-sm" id="arch-dl-svg" href="./architecture.svg" download="clinical-prior-auth-architecture.svg">Download SVG</a>
+          <a class="btn btn-blue btn-sm" id="arch-gh-ex" href="https://github.com/ritwikareddykancharla/clinical-prior-auth-agent/blob/main/docs/architecture.excalidraw" target="_blank" rel="noopener">.excalidraw ↗</a>
         </div>
       </div>
       <div class="arch-viewport">
-        <img id="arch-img" class="arch-img" src="./architecture.svg" alt="Clinical Prior-Auth Agent Architecture Diagram" />
+        <img id="arch-img" class="arch-img" src="./architecture.svg" alt="Clinical Prior-Auth Agent Excalidraw Architecture Diagram" />
       </div>
     </section>
 
@@ -1131,8 +1124,11 @@ graph.invoke(
       <div class="section-kicker">06 · Live AWS Bedrock Evaluation</div>
       <h2>50-Case Live AWS Bedrock Trajectory Evaluation: Naive Vector RAG vs. LangGraph + FastMCP</h2>
       <p class="section-intro" id="bench-intro-line">
-        Every metric below is loaded directly from <span class="mono">GET /api/benchmark</span> (<span class="mono">benchmarks/results.json</span>), executed LIVE against <strong>Claude Haiku 4.5</strong> and <strong>Amazon Titan Text Embeddings V2</strong> on AWS Bedrock across 20 clear approvals, 15 clear exclusions, 8 mid-year policy amendments, and 7 incomplete/ambiguous charts.
+        All 50 charts ran live on <strong>AWS Bedrock</strong> (Claude Haiku 4.5 + Amazon Titan Text Embeddings V2) across 20 approvals, 15 exclusions, 8 mid-year policy changes, and 7 incomplete charts.
       </p>
+      <div class="callout-guide" style="margin-bottom:1rem;">
+        <strong>Engineering Takeaway:</strong> SQL-first date filtering lifted mid-year policy accuracy from <strong>62.5% to 100.0%</strong>, and the Critique + <span class="mono">interrupt()</span> gate cut wrongful auto-denials from <strong>100.0% to 0.0%</strong>. The lone non-exact match out of 50 (<span class="mono">PA-SYN-032</span>, untreated positive TB test before Infliximab) retrieved the exact H2 rule with zero bad citations and escalated conservatively to a physician instead of auto-denying.
+      </div>
       <div class="mono" style="font-size:0.69rem;color:var(--ink-muted);margin-bottom:1rem;padding:0.55rem 0.78rem;border:1.5px dashed var(--border);background:var(--bg-subtle);">
         Methodology footnote · Region: us-west-2 · LLM API ID: us.anthropic.claude-haiku-4-5-20251001-v1:0 · Embedding API ID: amazon.titan-embed-text-v2:0 (256-dim normalized) · Raw per-case JSONL traces: benchmarks/live_bedrock_50cases.jsonl
       </div>
@@ -1238,9 +1234,41 @@ graph.invoke(
       document.getElementById("theme-btn").textContent = nxt === "light" ? "Dark Mode" : "Light Mode";
     }
 
+    const ARCH_DIAGRAMS = {
+      arch: {
+        svg: "./architecture.svg",
+        dl: "clinical-prior-auth-architecture.svg",
+        gh: "https://github.com/ritwikareddykancharla/clinical-prior-auth-agent/blob/main/docs/architecture.excalidraw",
+        alt: "Clinical Prior-Authorization Agent — System & Data-Flow Excalidraw Diagram"
+      },
+      seq: {
+        svg: "./sequence_diagram.svg",
+        dl: "clinical-prior-auth-sequence.svg",
+        gh: "https://github.com/ritwikareddykancharla/clinical-prior-auth-agent/blob/main/docs/sequence_diagram.excalidraw",
+        alt: "Clinical Prior-Authorization Agent — Execution & HITL Recovery Sequence Excalidraw Diagram"
+      }
+    };
+
+    function setArchDiagram(key) {
+      const cfg = ARCH_DIAGRAMS[key] || ARCH_DIAGRAMS.arch;
+      const img = document.getElementById("arch-img");
+      img.src = cfg.svg;
+      img.alt = cfg.alt;
+      document.getElementById("arch-dl-svg").href = cfg.svg;
+      document.getElementById("arch-dl-svg").setAttribute("download", cfg.dl);
+      document.getElementById("arch-gh-ex").href = cfg.gh;
+      ["arch", "seq"].forEach(k => {
+        const b = document.getElementById("diag-tab-" + k);
+        if (b) b.className = (k === key ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm");
+      });
+      setArchZoom(1.0);
+    }
+
     function setArchZoom(val) {
       STATE.archZoom = Math.min(2.0, Math.max(0.75, +val.toFixed(2)));
       document.getElementById("arch-img").style.transform = "scale(" + STATE.archZoom + ")";
+      const pct = document.getElementById("arch-pct");
+      if (pct) pct.textContent = Math.round(STATE.archZoom * 100) + "%";
     }
 
     function stepArchZoom(delta) {
