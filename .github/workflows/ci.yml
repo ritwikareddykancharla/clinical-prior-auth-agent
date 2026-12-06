@@ -8,7 +8,7 @@ on:
 
 jobs:
   backend-and-safety-eval:
-    name: Backend Pytest + 50-Case Trajectory Eval Gate
+    name: Pytest + LangGraph/FastMCP + 50-Case Safety Gate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,14 +21,11 @@ jobs:
       - name: Install Python dependencies
         run: pip install -r backend/requirements.txt
 
-      - name: Run 50-Case Synthetic Trajectory Evaluation
-        run: python3 benchmarks/run_eval.py
-
       - name: Run Pytest & Hard Clinical Safety Gate (0% False Auto-Denials, 0 PHI Leaks)
         run: pytest -v
 
   frontend-build:
-    name: Create UI Pro Frontend Typecheck & Vite Build
+    name: Frontend Typecheck & Vite Build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

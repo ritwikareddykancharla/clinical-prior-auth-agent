@@ -1,114 +1,95 @@
-# System Architecture — Auditable Healthcare Prior-Authorization Agent
+# System Architecture — Auditable Clinical Prior-Authorization Agent
 
-This repository implements a production-grade, auditable clinical prior-authorization decision engine targeting regulated healthcare AI workloads (CMS-0057-F Interoperability & Prior Authorization alignment, HIPAA Safe-Harbor PHI boundaries, and deterministic human-in-the-loop safety invariants).
+Production architecture for regulated healthcare prior authorization (CMS-0057-F Interoperability & Prior Authorization alignment, HIPAA Safe-Harbor PHI boundaries, temporal Medicare NCD/LCD versioning, and non-bypassable Human-in-the-Loop safety invariants).
 
-> **Data Governance:** 100% synthetic clinical charts (fictional names, 900-series unassigned SSNs, 555 phone numbers, synthetic MRNs) + public-style Medicare CMS NCD/LCD coverage criteria. Zero real PHI.
+> **Data Governance:** 100% synthetic clinical charts (`data/synthetic_cases.json`: fictional names, unassigned 900-series SSNs, 555 phone numbers, `.invalid` emails, synthetic MRNs) paired with public-style Medicare CMS NCD/LCD rules and real Amazon Titan Embed V2 vectors. Zero real PHI is processed or stored.
 
 ---
 
-## 1. End-to-End LangGraph + MCP + PHI Redaction Architecture
+## 1. End-to-End LangGraph + FastMCP + AWS Bedrock Architecture
 
 ```mermaid
 flowchart TD
-    subgraph Intake["Clinical Intake Boundary (100% Synthetic Fixtures)"]
-        RAW["Synthetic Patient Chart + Labs + DOS<br/>(Name, DOB, MRN, 900-SSN, 555-Phone, Address)"]
+    subgraph Intake["Clinical Intake Boundary (100% Synthetic Charts)"]
+        RAW["Doctor Note + CPT + ICD-10 + Service Date<br/>(Name, DOB, MRN, 900-SSN, 555-Phone, Email, Address)"]
     end
 
-    subgraph PHIBoundary["HIPAA Safe-Harbor Redaction Boundary"]
-        RED["Deterministic PHI Redactor<br/>backend/app/phi_redactor.py"]
+    subgraph PHIBoundary["Deterministic HIPAA Safe-Harbor Boundary"]
+        RED["PHI Redaction Middleware<br/>backend/app/phi_redactor.py"]
         LEAK{"Zero-Leak Assertion<br/>find_phi_leaks() == []"}
     end
 
-    subgraph MCP["MCP Policy Retrieval Server (cms-coverage-policy-mcp)"]
-        TEMP["Mandatory Temporal Filter<br/>effective_from <= service_date <= effective_to"]
-        HYB["Hybrid Retrieval Engine<br/>BM25 Lexical + Dense256 Cosine + Cross-Encoder Rerank"]
-        CORPUS[("Versioned CMS NCD/LCD Corpus<br/>5 Procedures × H1/H2 Amendments")]
+    subgraph MCP["FastMCP Temporal Policy Server (backend/app/mcp_server.py)"]
+        SQL["SQL-First Temporal Pre-Filter<br/>effective_from <= service_date<br/>AND (effective_to IS NULL OR effective_to >= service_date)"]
+        HYB["Hybrid RAG + Rerank<br/>pgvector HNSW (Titan Embed V2 256d)<br/>+ tsvector GIN BM25 + RRF (k=60) + Rerank"]
+        PG[("PostgreSQL + pgvector<br/>sql/schema.sql + data/policy_embeddings.json")]
     end
 
-    subgraph Graph["LangGraph 3-Node State Machine (SQLite Checkpointed)"]
-        PROP["Node 1: Proposer<br/>Evaluates every active clause<br/>Emits verbatim (policy_id, version_id, clause_id, span)"]
-        CRIT["Node 2: Critic<br/>Audits temporal match, verbatim spans,<br/>lab freshness windows, & clinical conflicts"]
-        GATE{"Node 3: Escalation Gate<br/>Hard Safety Invariant:<br/>Any Critic flag or missing lab?"}
+    subgraph Graph["Compiled LangGraph StateGraph (PostgresSaver / MemorySaver)"]
+        RET["Node 1: retrieve<br/>PHI Scrub + FastMCP search_policies()"]
+        PROP["Node 2: propose<br/>AWS Bedrock Claude Haiku 4.5<br/>Clause-by-clause review + verbatim spans"]
+        CRIT["Node 3: critique<br/>AWS Bedrock Claude Haiku 4.5<br/>Audits missing prerequisites, stale labs,<br/>conflicting dates/readings & span integrity"]
+        GATE{"Node 4: decide_or_escalate<br/>Hard Clinical Safety Invariant:<br/>Any Critic flag or missing/stale/conflict?"}
     end
 
-    subgraph Outputs["Auditable Outcomes & Persistence"]
+    subgraph HITL["Checkpointed Outcomes & Observability"]
         APP["APPROVE<br/>All criteria met · 0 Critic flags"]
-        DENY["DENY_CRITERIA_NOT_MET<br/>Complete, fresh, non-conflicting chart<br/>explicitly fails hard threshold"]
-        HITL["ESCALATE_HITL (PAUSED)<br/>Auto-Denial Blocked · Clinician Review Packet"]
-        DB[("SQLite Checkpoint & Queue DB<br/>checkpoints · escalations · traces")]
-        OTEL["OpenTelemetry / LangFuse Trace<br/>5-Span Waterfall · 0 PHI Leaks Verified"]
+        DENY["DENY_CRITERIA_NOT_MET<br/>Complete, fresh, non-conflicting chart<br/>explicitly fails hard criterion"]
+        INT["LangGraph interrupt(review_packet)<br/>Thread Frozen · Auto-Denial Blocked<br/>Resumed via Command(resume={decision, reviewer_id, rationale})"]
+        OTEL["Langfuse & OpenTelemetry Trace<br/>5-Span Waterfall · 0 / 50 PHI Leaks Verified"]
     end
 
     RAW --> RED --> LEAK
-    LEAK -->|"Redacted Clinical Note"| TEMP
-    CORPUS --> TEMP --> HYB --> PROP
-    PROP --> CRIT --> GATE
+    LEAK -->|"Redacted Clinical Note"| RET
+    PG --> SQL --> HYB --> RET
+    RET --> PROP --> CRIT --> GATE
     GATE -->|"0 Flags & All Met"| APP
     GATE -->|"0 Flags & Hard Fail"| DENY
-    GATE -->|"Any Missing / Stale / Conflict"| HITL
-    APP --> DB
-    DENY --> DB
-    HITL --> DB
-    RED -.-> OTEL
-    HYB -.-> OTEL
+    GATE -->|"Any Missing / Stale / Conflict"| INT
+    RET -.-> OTEL
     PROP -.-> OTEL
     CRIT -.-> OTEL
     GATE -.-> OTEL
-    OTEL --> DB
 ```
 
 ---
 
-## 2. Mid-Year CMS Policy Amendment Flow (Temporal Isolation)
+## 2. SQL-First Temporal Hybrid Retrieval (`sql/schema.sql` & `FastMCP`)
 
-Why Single-Pass Naive Vector RAG fails on mid-year rule changes: dense embeddings over an unpartitioned corpus match overlapping clinical vocabulary across both H1 and H2 policy versions, retrieving the wrong amendment on **46.2% (6/13)** of mid-year cases.
+Why unfiltered vector RAG fails on mid-year CMS policy amendments: H1 (`2025-01-01..2025-06-30`) and H2 (`2025-07-01..2026-12-31`) clauses for the same CPT code share >85% clinical vocabulary. Pure cosine similarity over an unpartitioned vector index retrieves the wrong half-year amendment whenever the superseded or newer text happens to sit closer in embedding space.
 
-```mermaid
-sequenceDiagram
-    participant Client as Clinical UI / API
-    participant PHI as PHI Redactor
-    participant MCP as MCP Policy Server
-    participant LG as LangGraph (Proposer→Critic→Gate)
-    participant DB as SQLite HITL Store
+Our `FastMCP` server (`backend/app/mcp_server.py`) enforces **SQL-first temporal isolation** before vector/lexical scoring:
 
-    Client->>PHI: Submit PA-SYN-028 (Lumbar MRI, 5 wks PT, ODI 42, DOS 2025-07-15)
-    PHI->>PHI: Scrub Name, DOB, MRN, SSN, Phone, Address (6 tokens)
-    PHI->>MCP: search_cms_policies(redacted_note, service_date="2025-07-15", cpt="72148")
-    MCP->>MCP: Filter effective_from <= "2025-07-15" <= effective_to (drops 5 H1 versions)
-    MCP->>MCP: BM25 + Dense256 Cosine + Cross-Encoder Rerank
-    MCP-->>LG: CMS-NCD-220.6@2025-H2 (4-wk PT rule + ODI >= 30)
-    LG->>LG: Proposer evaluates 4 clauses with verbatim spans
-    LG->>LG: Critic verifies H2 effective dates, 4/4 spans, X-ray < 180d -> 0 flags
-    LG->>DB: Persist COMPLETED checkpoint + 0-PHI OTel trace
-    LG-->>Client: APPROVE (under H2; identical 5-wk PT chart on 2025-06-20 fails H1)
-```
+1. **Temporal Predicate First:** `WHERE effective_from <= service_date AND (effective_to IS NULL OR effective_to >= service_date)` drops every non-effective version before ranking.
+2. **Dense Vector Search:** Cosine distance over L2-normalized 256-dim `amazon.titan-embed-text-v2:0` vectors (`USING hnsw (embedding vector_cosine_ops)` in `pgvector`).
+3. **Lexical Search:** BM25 / PostgreSQL `ts_rank_cd(search_tsv, websearch_to_tsquery(...))` with a `GIN` index on generated `tsvector`.
+4. **Reciprocal Rank Fusion (RRF):** `1 / (60 + rank_vec) + 1 / (60 + rank_bm25)` followed by pairwise cross-encoder reranking over CPT/ICD alignment and clause-level overlap.
 
 ---
 
-## 3. Clinical Safety Invariant (Zero Auto-Denials on Incomplete or Ambiguous Charts)
+## 3. LangGraph `interrupt()` / `Command(resume=...)` HITL Lifecycle
 
 ```mermaid
 stateDiagram-v2
-    [*] --> PHIRedaction
-    PHIRedaction --> MCPTemporalRetrieve: 0 PHI leaks verified
-    MCPTemporalRetrieve --> Proposer: Active effective-date policy
-    Proposer --> Critic: Draft criteria + verbatim citations
-    Critic --> EscalationGate: Audit flags (0..N)
+    [*] --> retrieve
+    retrieve --> propose: PHI redacted (0 leaks) + active CMS policy version
+    propose --> critique: Bedrock Claude Haiku 4.5 clause assessments + verbatim spans
+    critique --> decide_or_escalate: Bedrock Claude Haiku 4.5 audit flags
 
-    EscalationGate --> COMPLETED_APPROVE: flags == 0 && all_criteria_met
-    EscalationGate --> COMPLETED_NON_COVERAGE: flags == 0 && hard_threshold_unmet
-    EscalationGate --> PAUSED_FOR_CLINICIAN: flags > 0 (missing / stale / conflict / nuance)
+    decide_or_escalate --> COMPLETED_APPROVE: flags == 0 && all clauses MET
+    decide_or_escalate --> COMPLETED_EXCLUSION: flags == 0 && complete chart UNMET
+    decide_or_escalate --> INTERRUPTED_HITL: interrupt(cited_review_packet)
 
-    PAUSED_FOR_CLINICIAN --> APPROVED_BY_CLINICIAN: MD approves exception
-    PAUSED_FOR_CLINICIAN --> INFO_REQUESTED: MD issues provider RFI
-    PAUSED_FOR_CLINICIAN --> DENIED_BY_CLINICIAN: MD signs clinical attestation
+    INTERRUPTED_HITL --> APPROVED_BY_CLINICIAN: Command(resume=APPROVE)
+    INTERRUPTED_HITL --> INFO_REQUESTED: Command(resume=REQUEST_ADDITIONAL_INFO)
+    INTERRUPTED_HITL --> DENIED_BY_CLINICIAN: Command(resume=DENY_WITH_ATTESTATION)
 ```
 
 ---
 
-## 4. Deployment Topology (Local Docker & Serverless AWS CloudFront + Lambda)
+## 4. Production Deployment Topology
 
-- **Local Full-Stack:** FastAPI (`backend/app/main.py` on `:8000`) + Create UI Pro React/Vite SPA (`frontend/` on `:5173`) with `/api` proxy and SQLite persistence (`data/prior_auth_checkpoints.db`).
-- **AWS CloudFront Production Pattern (`scripts/deploy_cloudfront.sh`):**
-  - Private S3 bucket (`clinical-auth-web-${ACCOUNT_ID}-${AWS_REGION}`) behind CloudFront Origin Access Control (`clinical-auth-oac`) serving `frontend/dist/`.
-  - CloudFront `/api/*` behavior routing directly to a zero-dependency Python 3.12 AWS Lambda Function URL (`clinical-auth-api-origin`, handler `backend.lambda_handler.lambda_handler`) running the identical `phi_redactor`, `mcp_server`, `graph`, and SQLite `/tmp` checkpoint modules.
+- **Local / Containerized Stack (`Dockerfile` & `docker-compose.yml`):** FastAPI (`backend/app/main.py`) + standalone `FastMCP` policy server (`backend/app/mcp_server.py`) + PostgreSQL `pgvector` (`sql/schema.sql`) with `PostgresSaver` checkpointing.
+- **AWS Serverless Production Deployment (`scripts/deploy_cloudfront.sh`):**
+  - Private S3 origin (`clinical-auth-web-796330847946-us-west-2`) behind CloudFront OAC (`E1DEJQS65YRI2U`) serving the Clinical Emerald Journal UI (`web/index.html`) and `docs/architecture.svg`.
+  - CloudFront `/api/*` behavior routing to AWS Lambda Python 3.12 (`clinical-auth-api-origin`, `backend/lambda_handler.py`) packaged with compiled `langgraph`, `tenacity`, and real `data/policy_embeddings.json`, with the `portfolio-bedrock-rate-limiter:2` DynamoDB budget guard layer attached.

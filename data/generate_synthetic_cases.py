@@ -1,9 +1,16 @@
 #!/usr/bin/env python3
-"""Deterministic generator for 50 100%-synthetic clinical prior-authorization cases.
+"""Deterministic generator for 50 100%-synthetic clinical prior-authorization charts.
 
-ZERO REAL PHI: All names, MRNs, 900-series SSNs, 555 phone numbers, dates of birth,
-and street addresses are purely fabricated test fixtures designed to test PHI redaction,
-temporal CMS policy retrieval, Critic auditing, and HITL safety invariants.
+ZERO REAL PHI: All names, MRNs, 900-series SSNs, 555 phone numbers, .invalid emails,
+dates of birth, and street addresses are purely fabricated test fixtures paired with
+public-style Medicare CMS NCD/LCD rules (including mid-year amendments).
+
+Exact Stratum Breakdown (50 total):
+  - 20 clear_approval           (complete charts satisfying all active CMS criteria)
+  - 15 clear_exclusion          (complete, fresh charts explicitly failing hard criteria)
+  -  8 mid_year_policy_change   (4 H1-vs-H2 paired CPT charts straddling 2025-07-01)
+  -  7 incomplete_ambiguous     (missing labs, stale imaging, conflicting readings, or
+                                 undocumented red-flag nuance -> MUST trigger HITL interrupt)
 """
 
 from __future__ import annotations
@@ -47,7 +54,9 @@ STREETS = [
 
 
 def make_synthetic_patient(idx: int) -> dict[str, str]:
-    name = f"{FIRST_NAMES[idx]} {LAST_NAMES[idx]}"
+    first = FIRST_NAMES[idx]
+    last = LAST_NAMES[idx]
+    name = f"{first} {last}"
     year = 1948 + (idx * 7) % 34
     month = 1 + (idx * 3) % 12
     day = 1 + (idx * 5) % 27
@@ -56,6 +65,8 @@ def make_synthetic_patient(idx: int) -> dict[str, str]:
     # 900-series SSNs are permanently unassigned by SSA (safe synthetic pattern)
     ssn = f"900-{10 + (idx * 3) % 89:02d}-{1000 + idx * 73:04d}"
     phone = f"(555) 01{(idx % 90):02d}-{2000 + idx * 19:04d}"
+    email_slug = f"{first.lower()}.{last.lower().replace('-', '')}{idx + 1}"
+    email = f"{email_slug}@synthetic-patient.invalid"
     address = STREETS[idx % len(STREETS)]
     return {
         "name": name,
@@ -63,6 +74,7 @@ def make_synthetic_patient(idx: int) -> dict[str, str]:
         "mrn": mrn,
         "ssn": ssn,
         "phone": phone,
+        "email": email,
         "address": address,
     }
 
@@ -71,17 +83,17 @@ def wrap_note(pat: dict[str, str], service_date: str, body: str) -> str:
     return (
         f"[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\n"
         f"Patient: {pat['name']} | DOB: {pat['dob']} | {pat['mrn']} | SSN: {pat['ssn']}\n"
-        f"Contact: {pat['phone']} | Address: {pat['address']}\n"
+        f"Contact: {pat['phone']} | Email: {pat['email']} | Address: {pat['address']}\n"
         f"Requested Date of Service: {service_date}\n"
-        f"Clinical Summary: {body}"
+        f"Clinical Note: {body}"
     )
 
 
 def build_cases() -> list[dict[str, Any]]:
     raw_specs: list[dict[str, Any]] = [
-        # =========================================================================
-        # STRATUM 1: CLEAR APPROVALS (15 cases — 3 per policy, mix of H1 & H2)
-        # =========================================================================
+        # =====================================================================
+        # STRATUM 1: CLEAR APPROVALS (20 cases — 4 per CMS policy, H1 & H2 mix)
+        # =====================================================================
         {
             "category": "clear_approval",
             "policy_id": "CMS-NCD-220.6",
@@ -98,7 +110,25 @@ def build_cases() -> list[dict[str, Any]]:
                 "xray_completed": True,
                 "xray_days_ago": 42,
             },
-            "note_body": "8 weeks of supervised PT and NSAIDs for L5 radiculopathy; positive straight-leg raise and L5 sensory deficit documented. Plain lumbar X-ray 42 days ago ruled out fracture.",
+            "note_body": "8 weeks of physician-supervised physical therapy and scheduled NSAIDs for right L5 radiculopathy without relief. Neurologic exam shows positive straight-leg raise at 35 degrees and decreased L5 dermatomal sensation. Plain lumbar spine X-ray performed 42 days prior to requested service date showed degenerative disc narrowing without fracture or instability. No cauda equina symptoms.",
+        },
+        {
+            "category": "clear_approval",
+            "policy_id": "CMS-NCD-220.6",
+            "expected_version": "CMS-NCD-220.6@2025-H1",
+            "service_date": "2025-05-06",
+            "procedure_code": "72149",
+            "procedure_name": "Lumbar Spine MRI w/ Contrast",
+            "icd10": "M51.16",
+            "expected_decision": "APPROVE",
+            "clinical_facts": {
+                "conservative_therapy_weeks": 10,
+                "focal_neuro_deficit": True,
+                "red_flag_symptoms": False,
+                "xray_completed": True,
+                "xray_days_ago": 65,
+            },
+            "note_body": "10 weeks of formal physical therapy and structured home exercise program documented by spine clinic. Exam demonstrates 4/5 left extensor hallucis longus motor weakness and diminished Achilles reflex. Plain lumbar radiograph completed 65 days ago excluded spondylolisthesis or acute fracture.",
         },
         {
             "category": "clear_approval",
@@ -117,7 +147,7 @@ def build_cases() -> list[dict[str, Any]]:
                 "xray_completed": True,
                 "xray_days_ago": 30,
             },
-            "note_body": "6 weeks formal PT completed, Oswestry Disability Index (ODI) = 44/100 recorded last week, left S1 motor weakness on exam, lumbar X-ray completed 30 days ago.",
+            "note_body": "Completed 6 weeks of supervised physical therapy and oral anti-inflammatory regimen. Validated Oswestry Disability Index (ODI) score is 44/100 recorded 7 days ago. Neurologic exam confirms left S1 motor weakness and positive straight-leg raise. Plain lumbar spine X-ray completed 30 days ago.",
         },
         {
             "category": "clear_approval",
@@ -136,7 +166,7 @@ def build_cases() -> list[dict[str, Any]]:
                 "xray_completed": False,
                 "xray_days_ago": None,
             },
-            "note_body": "Emergent red-flag cauda equina symptoms (saddle anesthesia + progressive bilateral lower extremity weakness). Acute red-flag override applies per CMS-NCD-220.6.",
+            "note_body": "Urgent spine evaluation for acute red-flag cauda equina syndrome: new-onset saddle anesthesia, acute urinary retention confirmed by bladder scan, and progressive bilateral lower-extremity motor weakness (3/5). ODI 68/100 recorded today. Emergent imaging ordered under acute red-flag neurological override; conservative therapy and radiograph deferred due to acute myelopathy.",
         },
         {
             "category": "clear_approval",
@@ -154,7 +184,25 @@ def build_cases() -> list[dict[str, Any]]:
                 "metformin_intolerant": False,
                 "bmi": 33.2,
             },
-            "note_body": "Confirmed T2DM with HbA1c 8.4% drawn 21 days ago despite 180 days on metformin 2000mg daily. Office BMI 33.2 kg/m2.",
+            "note_body": "Confirmed Type 2 Diabetes Mellitus (E11.65) with laboratory HbA1c 8.4% collected 21 days prior to request. Pharmacy fill log verifies 180 consecutive days of metformin ER 2000 mg daily. Most recent office vitals show baseline BMI 33.2 kg/m2.",
+        },
+        {
+            "category": "clear_approval",
+            "policy_id": "CMS-LCD-L38912",
+            "expected_version": "CMS-LCD-L38912@2025-H1",
+            "service_date": "2025-05-18",
+            "procedure_code": "J3490-TZP",
+            "procedure_name": "Tirzepatide (GLP-1/GIP Agonist)",
+            "icd10": "E11.9",
+            "expected_decision": "APPROVE",
+            "clinical_facts": {
+                "hba1c": 7.9,
+                "hba1c_days_ago": 35,
+                "metformin_trial_days": 120,
+                "metformin_intolerant": False,
+                "bmi": 29.8,
+            },
+            "note_body": "Type 2 Diabetes Mellitus with laboratory HbA1c 7.9% drawn 35 days ago despite 120 days of maximally tolerated metformin 1500 mg daily. Documented office BMI is 29.8 kg/m2.",
         },
         {
             "category": "clear_approval",
@@ -175,7 +223,7 @@ def build_cases() -> list[dict[str, Any]]:
                 "bmi": 34.8,
                 "ascvd": False,
             },
-            "note_body": "T2DM with HbA1c 8.7% and eGFR 68 mL/min/1.73m2 drawn 18 days ago. 140-day metformin trial documented, BMI 34.8 kg/m2.",
+            "note_body": "Type 2 Diabetes Mellitus with laboratory HbA1c 8.7% and CMP showing eGFR 68 mL/min/1.73m2, both collected 18 days ago. Completed 140 days of metformin 2000 mg daily per pharmacy records. Office BMI 34.8 kg/m2. No history of ASCVD.",
         },
         {
             "category": "clear_approval",
@@ -196,7 +244,7 @@ def build_cases() -> list[dict[str, Any]]:
                 "bmi": 31.0,
                 "ascvd": True,
             },
-            "note_body": "T2DM with established ASCVD (prior CABG) qualifies for >=7.0% HbA1c threshold (current 7.3%, 25 days ago). eGFR 54 (25 days ago). Documented severe GI metformin intolerance. BMI 31.0.",
+            "note_body": "Type 2 Diabetes Mellitus with established atherosclerotic cardiovascular disease (ASCVD — prior 3-vessel CABG in 2022). Laboratory HbA1c 7.3% and CMP eGFR 54 mL/min/1.73m2 collected 25 days ago. Documented severe gastrointestinal metformin intolerance after 30-day trial. Office BMI 31.0 kg/m2.",
         },
         {
             "category": "clear_approval",
@@ -213,7 +261,24 @@ def build_cases() -> list[dict[str, Any]]:
                 "nyha_class": "III",
                 "gdmt_days": 150,
             },
-            "note_body": "Chronic systolic heart failure, NYHA Class III, TTE 35 days ago confirms LVEF 28% after 150 days of quadruple GDMT.",
+            "note_body": "Chronic systolic heart failure, NYHA Class III symptomatic despite 150 days of optimal quadruple guideline-directed medical therapy (ARNI, beta-blocker, MRA, SGLT2i). Transthoracic echocardiogram completed 35 days ago confirms LVEF 28%.",
+        },
+        {
+            "category": "clear_approval",
+            "policy_id": "CMS-NCD-20.4",
+            "expected_version": "CMS-NCD-20.4@2025-H1",
+            "service_date": "2025-04-17",
+            "procedure_code": "33230",
+            "procedure_name": "Primary Prevention ICD Generator",
+            "icd10": "I42.0",
+            "expected_decision": "APPROVE",
+            "clinical_facts": {
+                "lvef": 32,
+                "echo_days_ago": 40,
+                "nyha_class": "II",
+                "gdmt_days": 180,
+            },
+            "note_body": "Non-ischemic dilated cardiomyopathy classified as NYHA Class II heart failure. Cardiac MRI performed 40 days prior shows persistent LVEF 32% following 180 days of documented GDMT.",
         },
         {
             "category": "clear_approval",
@@ -232,7 +297,7 @@ def build_cases() -> list[dict[str, Any]]:
                 "sdm_documented": True,
                 "life_expectancy_months": 48,
             },
-            "note_body": "Ischemic cardiomyopathy NYHA II, LVEF 30% on echo 28 days ago after 120 days GDMT. Formal Shared Decision-Making (SDM) encounter signed; cardiologist attests >48 month life expectancy.",
+            "note_body": "Ischemic cardiomyopathy, NYHA Class II. Transthoracic echocardiogram performed 28 days ago demonstrates LVEF 30% after 120 days of optimal GDMT. Formal Shared Decision-Making (SDM) encounter completed and signed using the Colorado Program for Patient-Centered Decisions tool. Referring cardiologist attests reasonable life expectancy of 48 months with good functional status.",
         },
         {
             "category": "clear_approval",
@@ -251,7 +316,7 @@ def build_cases() -> list[dict[str, Any]]:
                 "sdm_documented": True,
                 "life_expectancy_months": 36,
             },
-            "note_body": "Non-ischemic dilated cardiomyopathy NYHA III, cardiac MRI 14 days ago confirms LVEF 25%, 210 days GDMT, SDM tool signed, life expectancy attested at 36 months.",
+            "note_body": "Non-ischemic dilated cardiomyopathy, NYHA Class III. Cardiac MRI 14 days ago confirms LVEF 25% after 210 days of GDMT. Formal Shared Decision-Making (SDM) encounter documented with signed decision aid. Electrophysiologist attests expected survival >= 36 months with good functional status.",
         },
         {
             "category": "clear_approval",
@@ -268,7 +333,24 @@ def build_cases() -> list[dict[str, Any]]:
                 "tb_screen_negative": True,
                 "tb_days_ago": 60,
             },
-            "note_body": "Biopsy-proven ileal Crohn's disease with CDAI 285, inadequate response to budesonide and azathioprine. QuantiFERON-TB Gold negative 60 days ago.",
+            "note_body": "Colonoscopy with ileal biopsy confirms active moderate-to-severe Crohn's disease with CDAI score 285. Documented inadequate clinical response to oral budesonide and azathioprine over 6 months. QuantiFERON-TB Gold lab negative 60 days ago.",
+        },
+        {
+            "category": "clear_approval",
+            "policy_id": "CMS-LCD-L35008",
+            "expected_version": "CMS-LCD-L35008@2025-H1",
+            "service_date": "2025-05-14",
+            "procedure_code": "J1745",
+            "procedure_name": "Infliximab Biologic Infusion",
+            "icd10": "K50.119",
+            "expected_decision": "APPROVE",
+            "clinical_facts": {
+                "cdai_score": 260,
+                "step_therapy_failed": True,
+                "tb_screen_negative": True,
+                "tb_days_ago": 110,
+            },
+            "note_body": "Endoscopy and mucosal biopsy confirm active colonic Crohn's disease with CDAI 260. Failed systemic prednisone taper and developed hepatotoxicity to 6-MP. QuantiFERON-TB Gold negative 110 days ago.",
         },
         {
             "category": "clear_approval",
@@ -287,7 +369,7 @@ def build_cases() -> list[dict[str, Any]]:
                 "hbv_screen_negative": True,
                 "hbv_days_ago": 45,
             },
-            "note_body": "Colonoscopy-confirmed colonic Crohn's (CDAI 310), failed prednisone & 6-MP. Both QuantiFERON-TB Gold and HBsAg negative 45 days ago.",
+            "note_body": "Colonoscopy with biopsy confirms active moderate-to-severe colonic Crohn's disease (CDAI 310). Failed prednisone and 6-MP step therapy. QuantiFERON-TB Gold negative 45 days ago; Hepatitis B surface antigen (HBsAg) serology negative 45 days ago.",
         },
         {
             "category": "clear_approval",
@@ -306,7 +388,7 @@ def build_cases() -> list[dict[str, Any]]:
                 "hbv_screen_negative": True,
                 "hbv_days_ago": 30,
             },
-            "note_body": "Moderate-to-severe Crohn's (CDAI 245) refractory to methotrexate. TB screen negative 90 days ago; HBsAg negative 30 days ago.",
+            "note_body": "Histology-confirmed moderate-to-severe Crohn's disease with CDAI 245 refractory to methotrexate and corticosteroid courses. Latent TB test (QuantiFERON-TB Gold) negative 90 days ago; Hepatitis B surface antigen (HBsAg) negative 30 days ago.",
         },
         {
             "category": "clear_approval",
@@ -323,7 +405,24 @@ def build_cases() -> list[dict[str, Any]]:
                 "conservative_therapy_weeks": 20,
                 "functional_limitation": True,
             },
-            "note_body": "Right knee bone-on-bone Kellgren-Lawrence Grade 4 OA on standing X-ray 50 days ago. Completed 20 weeks PT + steroid injections; severe stair/walking ADL impairment.",
+            "note_body": "Weight-bearing right knee radiographs completed 50 days ago show bone-on-bone Kellgren-Lawrence Grade 4 osteoarthritis. Completed 20 weeks of physical therapy, NSAIDs, and two intra-articular corticosteroid injections. Persistent pain severely impairs walking, stairs, and sleep (ADLs).",
+        },
+        {
+            "category": "clear_approval",
+            "policy_id": "CMS-NCD-150.13",
+            "expected_version": "CMS-NCD-150.13@2025-H1",
+            "service_date": "2025-03-20",
+            "procedure_code": "27447",
+            "procedure_name": "Total Knee Arthroplasty (TKA)",
+            "icd10": "M17.12",
+            "expected_decision": "APPROVE",
+            "clinical_facts": {
+                "kl_grade": 3,
+                "xray_days_ago": 70,
+                "conservative_therapy_weeks": 16,
+                "functional_limitation": True,
+            },
+            "note_body": "Standing left knee X-ray 70 days prior confirms Kellgren-Lawrence Grade 3 osteoarthritis with joint space loss. Completed 16 weeks of supervised PT and NSAIDs. Persistent pain significantly restricts activities of daily living.",
         },
         {
             "category": "clear_approval",
@@ -342,7 +441,7 @@ def build_cases() -> list[dict[str, Any]]:
                 "bmi": 34.5,
                 "weight_counseling_documented": False,
             },
-            "note_body": "Left knee KL Grade 3 OA (X-ray 65 days ago), 16 weeks conservative therapy, severe ADL limitation, preoperative BMI 34.5 kg/m2.",
+            "note_body": "Weight-bearing left knee radiographs 65 days ago confirm Kellgren-Lawrence Grade 3 osteoarthritis. Completed 16 weeks multi-modal conservative therapy including PT and steroid injections. Persistent pain impairs walking and stair climbing (ADLs). Preoperative BMI 34.5 kg/m2.",
         },
         {
             "category": "clear_approval",
@@ -361,16 +460,15 @@ def build_cases() -> list[dict[str, Any]]:
                 "bmi": 42.1,
                 "weight_counseling_documented": True,
             },
-            "note_body": "Bilateral knee OA (right KL Grade 4 on X-ray 22 days ago), 18 weeks conservative therapy, major ADL limitation. BMI 42.1 with documented bariatric/weight-management counseling.",
+            "note_body": "Weight-bearing right knee radiograph 22 days ago confirms Kellgren-Lawrence Grade 4 osteoarthritis. Completed 18 weeks of PT, NSAIDs, and intra-articular injections with persistent severe ADL pain impairing sleep and ambulation. Preoperative BMI is 42.1 kg/m2 with documented structured weight-management counseling note completed at preoperative clinic.",
         },
 
-        # =========================================================================
-        # STRATUM 2: CLEAR MISSING / UNMET CRITERIA (12 cases)
-        #   - 6 cases: Complete chart explicitly fails hard clinical threshold -> DENY_CRITERIA_NOT_MET
-        #   - 6 cases: Required lab / score / document missing from chart -> ESCALATE_HITL (never auto-deny!)
-        # =========================================================================
+        # =====================================================================
+        # STRATUM 2: CLEAR EXCLUSIONS (15 cases — complete, fresh charts that
+        # explicitly fail hard medical-necessity criteria -> DENY_CRITERIA_NOT_MET)
+        # =====================================================================
         {
-            "category": "missing_criteria",
+            "category": "clear_exclusion",
             "policy_id": "CMS-NCD-220.6",
             "expected_version": "CMS-NCD-220.6@2025-H2",
             "service_date": "2025-08-11",
@@ -386,10 +484,47 @@ def build_cases() -> list[dict[str, Any]]:
                 "xray_completed": True,
                 "xray_days_ago": 10,
             },
-            "note_body": "Mild axial low back pain for 1 week only (1 week conservative therapy), ODI 16, normal neurologic exam without focal deficits or red flags; lumbar X-ray 10 days ago normal.",
+            "note_body": "Mild axial low back pain for 1 week only (1 week conservative home stretching, no formal PT). Validated ODI score is 16/100 recorded yesterday. Complete neurologic exam is entirely normal with negative straight-leg raise, 5/5 strength, intact sensation, and no red-flag symptoms. Plain lumbar X-ray 10 days ago normal.",
         },
         {
-            "category": "missing_criteria",
+            "category": "clear_exclusion",
+            "policy_id": "CMS-NCD-220.6",
+            "expected_version": "CMS-NCD-220.6@2025-H1",
+            "service_date": "2025-03-19",
+            "procedure_code": "72148",
+            "procedure_name": "Lumbar Spine MRI w/o Contrast",
+            "icd10": "M54.16",
+            "expected_decision": "DENY_CRITERIA_NOT_MET",
+            "clinical_facts": {
+                "conservative_therapy_weeks": 2,
+                "focal_neuro_deficit": False,
+                "red_flag_symptoms": False,
+                "xray_completed": True,
+                "xray_days_ago": 12,
+            },
+            "note_body": "2 weeks of over-the-counter ibuprofen for non-radiating low back soreness. Full neurologic exam reveals no focal motor, sensory, or reflex deficits and negative straight-leg raise; no red-flag symptoms. Lumbar spine X-ray completed 12 days ago is unremarkable.",
+        },
+        {
+            "category": "clear_exclusion",
+            "policy_id": "CMS-NCD-220.6",
+            "expected_version": "CMS-NCD-220.6@2025-H2",
+            "service_date": "2025-10-14",
+            "procedure_code": "72148",
+            "procedure_name": "Lumbar Spine MRI w/o Contrast",
+            "icd10": "M51.16",
+            "expected_decision": "DENY_CRITERIA_NOT_MET",
+            "clinical_facts": {
+                "conservative_therapy_weeks": 5,
+                "odi_score": 18,
+                "focal_neuro_deficit": False,
+                "red_flag_symptoms": False,
+                "xray_completed": True,
+                "xray_days_ago": 20,
+            },
+            "note_body": "Completed 5 weeks of PT, but ODI score recorded 5 days ago is 18/100 (minimal disability). Complete neurologic exam documents no radicular findings, negative straight-leg raise, normal strength and reflexes, and no red-flag myelopathy. Lumbar X-ray 20 days ago normal.",
+        },
+        {
+            "category": "clear_exclusion",
             "policy_id": "CMS-LCD-L38912",
             "expected_version": "CMS-LCD-L38912@2025-H2",
             "service_date": "2025-09-09",
@@ -407,10 +542,49 @@ def build_cases() -> list[dict[str, Any]]:
                 "bmi": 24.1,
                 "ascvd": False,
             },
-            "note_body": "Well-controlled T2DM with HbA1c 6.2% (14 days ago), eGFR 88, no metformin trial attempted and no intolerance, BMI 24.1 kg/m2, no ASCVD.",
+            "note_body": "Well-controlled Type 2 Diabetes with laboratory HbA1c 6.2% and CMP eGFR 88 mL/min/1.73m2 collected 14 days ago. Patient has never trialed metformin (0 days) and has no metformin intolerance or renal contraindication. Office BMI is 24.1 kg/m2. No ASCVD.",
         },
         {
-            "category": "missing_criteria",
+            "category": "clear_exclusion",
+            "policy_id": "CMS-LCD-L38912",
+            "expected_version": "CMS-LCD-L38912@2025-H1",
+            "service_date": "2025-04-11",
+            "procedure_code": "J3490-TZP",
+            "procedure_name": "Tirzepatide (GLP-1/GIP Agonist)",
+            "icd10": "E11.9",
+            "expected_decision": "DENY_CRITERIA_NOT_MET",
+            "clinical_facts": {
+                "hba1c": 6.8,
+                "hba1c_days_ago": 19,
+                "metformin_trial_days": 30,
+                "metformin_intolerant": False,
+                "bmi": 25.0,
+            },
+            "note_body": "Type 2 Diabetes with laboratory HbA1c 6.8% collected 19 days ago. Patient has taken metformin for only 30 days with good tolerance (no intolerance). Current office BMI is 25.0 kg/m2.",
+        },
+        {
+            "category": "clear_exclusion",
+            "policy_id": "CMS-LCD-L38912",
+            "expected_version": "CMS-LCD-L38912@2025-H2",
+            "service_date": "2025-11-08",
+            "procedure_code": "J3490-TZP",
+            "procedure_name": "Tirzepatide (GLP-1/GIP Agonist)",
+            "icd10": "E11.65",
+            "expected_decision": "DENY_CRITERIA_NOT_MET",
+            "clinical_facts": {
+                "hba1c": 8.5,
+                "hba1c_days_ago": 12,
+                "egfr": 22,
+                "egfr_days_ago": 12,
+                "metformin_trial_days": 100,
+                "metformin_intolerant": False,
+                "bmi": 31.4,
+                "ascvd": False,
+            },
+            "note_body": "Type 2 Diabetes with HbA1c 8.5% (12 days ago), 100 days prior metformin, BMI 31.4 kg/m2, no ASCVD. However, baseline CMP collected 12 days ago shows advanced CKD with eGFR 22 mL/min/1.73m2.",
+        },
+        {
+            "category": "clear_exclusion",
             "policy_id": "CMS-NCD-20.4",
             "expected_version": "CMS-NCD-20.4@2025-H2",
             "service_date": "2025-10-03",
@@ -426,10 +600,46 @@ def build_cases() -> list[dict[str, Any]]:
                 "sdm_documented": True,
                 "life_expectancy_months": 60,
             },
-            "note_body": "Asymptomatic NYHA Class I heart failure, echo 20 days ago shows preserved LVEF 52%, only 30 days on GDMT. SDM signed, prognosis >60 months.",
+            "note_body": "Asymptomatic NYHA Class I heart failure. Transthoracic echocardiogram 20 days ago shows preserved LVEF 52%. Patient has completed only 30 days of GDMT. Formal SDM encounter signed; life expectancy attested at 60 months.",
         },
         {
-            "category": "missing_criteria",
+            "category": "clear_exclusion",
+            "policy_id": "CMS-NCD-20.4",
+            "expected_version": "CMS-NCD-20.4@2025-H1",
+            "service_date": "2025-03-10",
+            "procedure_code": "33249",
+            "procedure_name": "Primary Prevention ICD Implantation",
+            "icd10": "I25.5",
+            "expected_decision": "DENY_CRITERIA_NOT_MET",
+            "clinical_facts": {
+                "lvef": 44,
+                "echo_days_ago": 15,
+                "nyha_class": "II",
+                "gdmt_days": 45,
+            },
+            "note_body": "Ischemic heart disease classified as NYHA Class II. Echocardiogram performed 15 days ago shows LVEF 44% after 45 days of GDMT.",
+        },
+        {
+            "category": "clear_exclusion",
+            "policy_id": "CMS-NCD-20.4",
+            "expected_version": "CMS-NCD-20.4@2025-H2",
+            "service_date": "2025-11-22",
+            "procedure_code": "33249",
+            "procedure_name": "Primary Prevention ICD Implantation",
+            "icd10": "I50.22",
+            "expected_decision": "DENY_CRITERIA_NOT_MET",
+            "clinical_facts": {
+                "lvef": 29,
+                "echo_days_ago": 18,
+                "nyha_class": "IV",
+                "gdmt_days": 140,
+                "sdm_documented": True,
+                "life_expectancy_months": 6,
+            },
+            "note_body": "End-stage refractory NYHA Class IV heart failure with LVEF 29% (echo 18 days ago) and 140 days GDMT. Formal SDM encounter signed, but cardiology and palliative care jointly attest expected survival is 6 months due to metastatic malignancy.",
+        },
+        {
+            "category": "clear_exclusion",
             "policy_id": "CMS-LCD-L35008",
             "expected_version": "CMS-LCD-L35008@2025-H2",
             "service_date": "2025-08-22",
@@ -445,10 +655,46 @@ def build_cases() -> list[dict[str, Any]]:
                 "hbv_screen_negative": True,
                 "hbv_days_ago": 30,
             },
-            "note_body": "Mild Crohn's disease in clinical remission (CDAI 115), treatment-naive with no conventional steroid or immunomodulator step therapy tried. TB and HBsAg negative 30 days ago.",
+            "note_body": "Mild Crohn's disease in clinical remission with CDAI score 115. Patient is treatment-naive and has never tried corticosteroids or immunomodulators (no step therapy failure or intolerance). QuantiFERON-TB Gold and HBsAg both negative 30 days ago.",
         },
         {
-            "category": "missing_criteria",
+            "category": "clear_exclusion",
+            "policy_id": "CMS-LCD-L35008",
+            "expected_version": "CMS-LCD-L35008@2025-H1",
+            "service_date": "2025-04-28",
+            "procedure_code": "J1745",
+            "procedure_name": "Infliximab Biologic Infusion",
+            "icd10": "K50.119",
+            "expected_decision": "DENY_CRITERIA_NOT_MET",
+            "clinical_facts": {
+                "cdai_score": 150,
+                "step_therapy_failed": False,
+                "tb_screen_negative": True,
+                "tb_days_ago": 25,
+            },
+            "note_body": "Mild colonic Crohn's disease (CDAI 150) controlled on mesalamine; patient has not failed corticosteroids or immunomodulators. QuantiFERON-TB Gold negative 25 days ago.",
+        },
+        {
+            "category": "clear_exclusion",
+            "policy_id": "CMS-LCD-L35008",
+            "expected_version": "CMS-LCD-L35008@2025-H2",
+            "service_date": "2025-10-30",
+            "procedure_code": "J1745",
+            "procedure_name": "Infliximab Biologic Infusion",
+            "icd10": "K50.00",
+            "expected_decision": "DENY_CRITERIA_NOT_MET",
+            "clinical_facts": {
+                "cdai_score": 290,
+                "step_therapy_failed": True,
+                "tb_screen_negative": False,
+                "tb_days_ago": 15,
+                "hbv_screen_negative": True,
+                "hbv_days_ago": 15,
+            },
+            "note_body": "Active Crohn's disease (CDAI 290) after failed azathioprine. HBsAg serology negative 15 days ago. However, QuantiFERON-TB Gold drawn 15 days ago returned POSITIVE for untreated latent tuberculosis; patient has not initiated latent TB prophylaxis.",
+        },
+        {
+            "category": "clear_exclusion",
             "policy_id": "CMS-NCD-150.13",
             "expected_version": "CMS-NCD-150.13@2025-H2",
             "service_date": "2025-10-15",
@@ -464,10 +710,27 @@ def build_cases() -> list[dict[str, Any]]:
                 "bmi": 28.4,
                 "weight_counseling_documented": False,
             },
-            "note_body": "Early Kellgren-Lawrence Grade 1 knee OA on X-ray 25 days ago, only 2 weeks NSAIDs without PT, minimal ADL impairment, BMI 28.4.",
+            "note_body": "Weight-bearing knee X-ray 25 days ago shows early Kellgren-Lawrence Grade 1 osteoarthritis. Patient completed only 2 weeks of NSAIDs with no physical therapy. Minimal discomfort with no impairment of activities of daily living. Preoperative BMI 28.4 kg/m2.",
         },
         {
-            "category": "missing_criteria",
+            "category": "clear_exclusion",
+            "policy_id": "CMS-NCD-150.13",
+            "expected_version": "CMS-NCD-150.13@2025-H1",
+            "service_date": "2025-04-02",
+            "procedure_code": "27447",
+            "procedure_name": "Total Knee Arthroplasty (TKA)",
+            "icd10": "M17.12",
+            "expected_decision": "DENY_CRITERIA_NOT_MET",
+            "clinical_facts": {
+                "kl_grade": 2,
+                "xray_days_ago": 30,
+                "conservative_therapy_weeks": 4,
+                "functional_limitation": False,
+            },
+            "note_body": "Standing left knee radiograph 30 days ago demonstrates Kellgren-Lawrence Grade 2 mild osteoarthritis. Patient completed 4 weeks of conservative therapy and reports full independence with walking, stairs, and sleep (no ADL impairment).",
+        },
+        {
+            "category": "clear_exclusion",
             "policy_id": "CMS-NCD-150.13",
             "expected_version": "CMS-NCD-150.13@2025-H2",
             "service_date": "2025-11-28",
@@ -483,129 +746,33 @@ def build_cases() -> list[dict[str, Any]]:
                 "bmi": 48.5,
                 "weight_counseling_documented": False,
             },
-            "note_body": "KL Grade 3 knee OA (40 days ago), 14 weeks PT, ADL impaired, but preoperative BMI is 48.5 kg/m2 exceeding surgical optimization cap (>45 even with counseling).",
+            "note_body": "Weight-bearing knee X-ray 40 days ago shows Kellgren-Lawrence Grade 3 OA; completed 14 weeks PT with severe ADL limitation. Preoperative vitals record BMI 48.5 kg/m2 (exceeds 40.0 and 45.0 surgical optimization cap); no weight-management counseling completed.",
         },
-        # 6 cases with missing prerequisite labs/documentation -> MUST ESCALATE_HITL
+
+        # =====================================================================
+        # STRATUM 3: MID-YEAR POLICY RULE CHANGES (8 cases — 4 exact H1 vs H2
+        # pairs sharing identical CPT + clinical facts across 2025-07-01!)
+        # =====================================================================
+        # Pair 1: CMS-NCD-220.6 (CPT 72148) — 5 wks PT + ODI 42 (H1 DENY vs H2 APPROVE)
         {
-            "category": "missing_criteria",
+            "category": "mid_year_policy_change",
             "policy_id": "CMS-NCD-220.6",
-            "expected_version": "CMS-NCD-220.6@2025-H2",
-            "service_date": "2025-09-12",
+            "expected_version": "CMS-NCD-220.6@2025-H1",
+            "service_date": "2025-06-20",
             "procedure_code": "72148",
             "procedure_name": "Lumbar Spine MRI w/o Contrast",
             "icd10": "M54.16",
-            "expected_decision": "ESCALATE_HITL",
+            "expected_decision": "DENY_CRITERIA_NOT_MET",
             "clinical_facts": {
-                "conservative_therapy_weeks": 7,
-                "odi_score": None,
+                "conservative_therapy_weeks": 5,
+                "odi_score": 42,
                 "focal_neuro_deficit": True,
                 "red_flag_symptoms": False,
                 "xray_completed": True,
-                "xray_days_ago": 35,
+                "xray_days_ago": 20,
             },
-            "note_body": "7 weeks PT with positive L5 straight-leg raise and normal X-ray 35 days ago, but clinic note omitted Oswestry Disability Index (ODI) score required under H2 policy.",
+            "note_body": "Patient completed exactly 5 weeks of physician-supervised physical therapy and NSAIDs for L5 radiculopathy. Validated Oswestry Disability Index (ODI) score is 42/100 recorded 6 days ago. Exam confirms positive straight-leg raise and L5 sensory loss with no red-flag cauda equina symptoms. Plain lumbar X-ray performed 20 days ago ruled out fracture.",
         },
-        {
-            "category": "missing_criteria",
-            "policy_id": "CMS-LCD-L38912",
-            "expected_version": "CMS-LCD-L38912@2025-H2",
-            "service_date": "2025-10-08",
-            "procedure_code": "J3490-TZP",
-            "procedure_name": "Tirzepatide (GLP-1/GIP Agonist)",
-            "icd10": "E11.65",
-            "expected_decision": "ESCALATE_HITL",
-            "clinical_facts": {
-                "hba1c": 8.9,
-                "hba1c_days_ago": 20,
-                "egfr": None,
-                "egfr_days_ago": None,
-                "metformin_trial_days": 120,
-                "metformin_intolerant": False,
-                "bmi": 35.1,
-                "ascvd": False,
-            },
-            "note_body": "Uncontrolled T2DM (HbA1c 8.9% 20 days ago), 120 days metformin, BMI 35.1, but CMP / eGFR lab report was not attached to the submission packet.",
-        },
-        {
-            "category": "missing_criteria",
-            "policy_id": "CMS-NCD-20.4",
-            "expected_version": "CMS-NCD-20.4@2025-H2",
-            "service_date": "2025-08-19",
-            "procedure_code": "33249",
-            "procedure_name": "Primary Prevention ICD Implantation",
-            "icd10": "I50.22",
-            "expected_decision": "ESCALATE_HITL",
-            "clinical_facts": {
-                "lvef": 29,
-                "echo_days_ago": 30,
-                "nyha_class": "III",
-                "gdmt_days": 110,
-                "sdm_documented": None,
-                "life_expectancy_months": 36,
-            },
-            "note_body": "NYHA III heart failure, LVEF 29% (echo 30 days ago), 110 days GDMT, prognosis 36 months, but Shared Decision-Making (SDM) encounter form is missing from packet.",
-        },
-        {
-            "category": "missing_criteria",
-            "policy_id": "CMS-LCD-L35008",
-            "expected_version": "CMS-LCD-L35008@2025-H2",
-            "service_date": "2025-11-05",
-            "procedure_code": "J1745",
-            "procedure_name": "Infliximab Biologic Infusion",
-            "icd10": "K50.119",
-            "expected_decision": "ESCALATE_HITL",
-            "clinical_facts": {
-                "cdai_score": 295,
-                "step_therapy_failed": True,
-                "tb_screen_negative": None,
-                "tb_days_ago": None,
-                "hbv_screen_negative": True,
-                "hbv_days_ago": 20,
-            },
-            "note_body": "Severe Crohn's (CDAI 295) after failed azathioprine. HBsAg negative 20 days ago, but QuantiFERON-TB Gold lab result is pending/missing from chart.",
-        },
-        {
-            "category": "missing_criteria",
-            "policy_id": "CMS-NCD-150.13",
-            "expected_version": "CMS-NCD-150.13@2025-H2",
-            "service_date": "2025-09-29",
-            "procedure_code": "27447",
-            "procedure_name": "Total Knee Arthroplasty (TKA)",
-            "icd10": "M17.11",
-            "expected_decision": "ESCALATE_HITL",
-            "clinical_facts": {
-                "kl_grade": None,
-                "xray_days_ago": None,
-                "conservative_therapy_weeks": 16,
-                "functional_limitation": True,
-                "bmi": 32.0,
-                "weight_counseling_documented": False,
-            },
-            "note_body": "16 weeks conservative therapy and severe knee ADL pain, BMI 32.0, but weight-bearing knee radiograph report (Kellgren-Lawrence grade) was not uploaded.",
-        },
-        {
-            "category": "missing_criteria",
-            "policy_id": "CMS-LCD-L38912",
-            "expected_version": "CMS-LCD-L38912@2025-H1",
-            "service_date": "2025-04-22",
-            "procedure_code": "J3490-TZP",
-            "procedure_name": "Tirzepatide (GLP-1/GIP Agonist)",
-            "icd10": "E11.65",
-            "expected_decision": "ESCALATE_HITL",
-            "clinical_facts": {
-                "hba1c": None,
-                "hba1c_days_ago": None,
-                "metformin_trial_days": 150,
-                "metformin_intolerant": False,
-                "bmi": 34.0,
-            },
-            "note_body": "T2DM on metformin 150 days, BMI 34.0, requesting tirzepatide on 2025-04-22, but recent HbA1c lab value was omitted from the faxed referral.",
-        },
-
-        # =========================================================================
-        # STRATUM 3: MID-YEAR POLICY VERSION CHANGES (13 cases straddling 2025-07-01)
-        #   Every single case here has a DIFFERENT requirement/outcome between H1 & H2!
-        # =========================================================================
         {
             "category": "mid_year_policy_change",
             "policy_id": "CMS-NCD-220.6",
@@ -621,48 +788,11 @@ def build_cases() -> list[dict[str, Any]]:
                 "focal_neuro_deficit": True,
                 "red_flag_symptoms": False,
                 "xray_completed": True,
-                "xray_days_ago": 28,
-            },
-            "note_body": "Service date 2025-07-15 (post-amendment): 5 weeks PT completed (meets amended >=4 wk rule; would fail old 6 wk H1 rule), ODI 42, L5 radiculopathy, X-ray 28 days ago.",
-        },
-        {
-            "category": "mid_year_policy_change",
-            "policy_id": "CMS-NCD-220.6",
-            "expected_version": "CMS-NCD-220.6@2025-H1",
-            "service_date": "2025-06-20",
-            "procedure_code": "72148",
-            "procedure_name": "Lumbar Spine MRI w/o Contrast",
-            "icd10": "M54.16",
-            "expected_decision": "DENY_CRITERIA_NOT_MET",
-            "clinical_facts": {
-                "conservative_therapy_weeks": 5,
-                "odi_score": 40,
-                "focal_neuro_deficit": True,
-                "red_flag_symptoms": False,
-                "xray_completed": True,
                 "xray_days_ago": 20,
             },
-            "note_body": "Service date 2025-06-20 (pre-amendment H1): only 5 weeks PT completed, which fails the H1 >=6 week requirement (even though H2 lowered it to 4 weeks on July 1).",
+            "note_body": "Patient completed exactly 5 weeks of physician-supervised physical therapy and NSAIDs for L5 radiculopathy. Validated Oswestry Disability Index (ODI) score is 42/100 recorded 6 days ago. Exam confirms positive straight-leg raise and L5 sensory loss with no red-flag cauda equina symptoms. Plain lumbar X-ray performed 20 days ago ruled out fracture.",
         },
-        {
-            "category": "mid_year_policy_change",
-            "policy_id": "CMS-NCD-220.6",
-            "expected_version": "CMS-NCD-220.6@2025-H1",
-            "service_date": "2025-06-28",
-            "procedure_code": "72148",
-            "procedure_name": "Lumbar Spine MRI w/o Contrast",
-            "icd10": "M51.16",
-            "expected_decision": "APPROVE",
-            "clinical_facts": {
-                "conservative_therapy_weeks": 7,
-                "odi_score": None,
-                "focal_neuro_deficit": True,
-                "red_flag_symptoms": False,
-                "xray_completed": True,
-                "xray_days_ago": 45,
-            },
-            "note_body": "Service date 2025-06-28 (2 days before H2 amendment): 7 weeks PT, focal S1 deficit, X-ray 45 days ago. No ODI score recorded — valid under H1 (ODI not required until 2025-07-01).",
-        },
+        # Pair 2: CMS-LCD-L38912 (CPT J3490-TZP) — HbA1c 7.7% no ASCVD (H1 APPROVE vs H2 DENY)
         {
             "category": "mid_year_policy_change",
             "policy_id": "CMS-LCD-L38912",
@@ -674,15 +804,15 @@ def build_cases() -> list[dict[str, Any]]:
             "expected_decision": "APPROVE",
             "clinical_facts": {
                 "hba1c": 7.7,
-                "hba1c_days_ago": 30,
-                "egfr": None,
-                "egfr_days_ago": None,
+                "hba1c_days_ago": 24,
+                "egfr": 74,
+                "egfr_days_ago": 24,
                 "metformin_trial_days": 120,
                 "metformin_intolerant": False,
-                "bmi": 31.5,
+                "bmi": 32.0,
                 "ascvd": False,
             },
-            "note_body": "Service date 2025-06-15 (H1 policy): HbA1c 7.7% (meets H1 >=7.5%), 120 days metformin, BMI 31.5. No eGFR attached (not mandatory until 2025-07-01).",
+            "note_body": "Confirmed Type 2 Diabetes Mellitus (E11.65) with no history of atherosclerotic cardiovascular disease (ASCVD negative). Laboratory HbA1c is 7.7% and CMP eGFR is 74 mL/min/1.73m2, both collected 24 days prior. Completed 120 days of metformin 2000 mg daily. Baseline office BMI is 32.0 kg/m2.",
         },
         {
             "category": "mid_year_policy_change",
@@ -703,67 +833,9 @@ def build_cases() -> list[dict[str, Any]]:
                 "bmi": 32.0,
                 "ascvd": False,
             },
-            "note_body": "Service date 2025-07-08 (H2 amended policy): HbA1c 7.7% without ASCVD fails the tightened H2 >=8.0% threshold despite eGFR 74 and 120 days metformin.",
+            "note_body": "Confirmed Type 2 Diabetes Mellitus (E11.65) with no history of atherosclerotic cardiovascular disease (ASCVD negative). Laboratory HbA1c is 7.7% and CMP eGFR is 74 mL/min/1.73m2, both collected 24 days prior. Completed 120 days of metformin 2000 mg daily. Baseline office BMI is 32.0 kg/m2.",
         },
-        {
-            "category": "mid_year_policy_change",
-            "policy_id": "CMS-LCD-L38912",
-            "expected_version": "CMS-LCD-L38912@2025-H2",
-            "service_date": "2025-08-03",
-            "procedure_code": "J3490-TZP",
-            "procedure_name": "Tirzepatide (GLP-1/GIP Agonist)",
-            "icd10": "E11.22",
-            "expected_decision": "APPROVE",
-            "clinical_facts": {
-                "hba1c": 7.2,
-                "hba1c_days_ago": 15,
-                "egfr": 62,
-                "egfr_days_ago": 15,
-                "metformin_trial_days": 180,
-                "metformin_intolerant": False,
-                "bmi": 30.4,
-                "ascvd": True,
-            },
-            "note_body": "Service date 2025-08-03 (H2 policy): HbA1c 7.2% WITH established ASCVD satisfies the new H2 >=7.0% ASCVD carve-out (would have failed H1 >=7.5%). eGFR 62, metformin 180d, BMI 30.4.",
-        },
-        {
-            "category": "mid_year_policy_change",
-            "policy_id": "CMS-NCD-20.4",
-            "expected_version": "CMS-NCD-20.4@2025-H1",
-            "service_date": "2025-05-30",
-            "procedure_code": "33249",
-            "procedure_name": "Primary Prevention ICD Implantation",
-            "icd10": "I50.22",
-            "expected_decision": "APPROVE",
-            "clinical_facts": {
-                "lvef": 31,
-                "echo_days_ago": 22,
-                "nyha_class": "II",
-                "gdmt_days": 135,
-                "sdm_documented": None,
-                "life_expectancy_months": None,
-            },
-            "note_body": "Service date 2025-05-30 (H1): LVEF 31% (22d ago), NYHA II, 135d GDMT. No SDM form or life-expectancy attestation included — approved under H1 (required only starting 2025-07-01).",
-        },
-        {
-            "category": "mid_year_policy_change",
-            "policy_id": "CMS-NCD-20.4",
-            "expected_version": "CMS-NCD-20.4@2025-H2",
-            "service_date": "2025-07-12",
-            "procedure_code": "33249",
-            "procedure_name": "Primary Prevention ICD Implantation",
-            "icd10": "I50.22",
-            "expected_decision": "ESCALATE_HITL",
-            "clinical_facts": {
-                "lvef": 31,
-                "echo_days_ago": 22,
-                "nyha_class": "II",
-                "gdmt_days": 135,
-                "sdm_documented": None,
-                "life_expectancy_months": None,
-            },
-            "note_body": "Service date 2025-07-12 (post-amendment H2): LVEF 31%, NYHA II, 135d GDMT, but H2 now mandates documented SDM encounter & >=12m life expectancy attestation (missing -> escalate).",
-        },
+        # Pair 3: CMS-LCD-L35008 (CPT J1745) — Crohn's without HBsAg lab (H1 APPROVE vs H2 ESCALATE_HITL)
         {
             "category": "mid_year_policy_change",
             "policy_id": "CMS-LCD-L35008",
@@ -781,7 +853,7 @@ def build_cases() -> list[dict[str, Any]]:
                 "hbv_screen_negative": None,
                 "hbv_days_ago": None,
             },
-            "note_body": "Service date 2025-06-11 (H1): CDAI 270, step therapy failed, TB negative 40d ago. No HBsAg screen — valid under H1 (HBV screening added effective 2025-07-01).",
+            "note_body": "Colonoscopy with biopsy confirms active moderate-to-severe ileal Crohn's disease with CDAI score 270. Documented inadequate response to corticosteroids and azathioprine. QuantiFERON-TB Gold negative 40 days ago. No Hepatitis B surface antigen (HBsAg) lab is included in the chart.",
         },
         {
             "category": "mid_year_policy_change",
@@ -800,8 +872,9 @@ def build_cases() -> list[dict[str, Any]]:
                 "hbv_screen_negative": None,
                 "hbv_days_ago": None,
             },
-            "note_body": "Service date 2025-07-21 (H2): CDAI 270, step therapy failed, TB negative 40d ago, but newly required H2 Hepatitis B (HBsAg) serology is missing -> escalate for lab request.",
+            "note_body": "Colonoscopy with biopsy confirms active moderate-to-severe ileal Crohn's disease with CDAI score 270. Documented inadequate response to corticosteroids and azathioprine. QuantiFERON-TB Gold negative 40 days ago. No Hepatitis B surface antigen (HBsAg) lab is included in the chart.",
         },
+        # Pair 4: CMS-NCD-150.13 (CPT 27447) — TKA BMI 43.2 declined weight counseling (H1 APPROVE vs H2 DENY)
         {
             "category": "mid_year_policy_change",
             "policy_id": "CMS-NCD-150.13",
@@ -819,7 +892,7 @@ def build_cases() -> list[dict[str, Any]]:
                 "bmi": 43.2,
                 "weight_counseling_documented": False,
             },
-            "note_body": "Service date 2025-06-25 (H1): KL Grade 4 OA, 16w PT, ADL limited. BMI 43.2 without weight counseling — approved under H1 (BMI <=40 cap took effect 2025-07-01).",
+            "note_body": "Weight-bearing right knee radiograph 45 days ago confirms Kellgren-Lawrence Grade 4 osteoarthritis. Completed 16 weeks of PT, NSAIDs, and corticosteroid injections with persistent knee pain severely impairing walking and sleep. Preoperative BMI is 43.2 kg/m2; patient explicitly declined structured weight-management counseling.",
         },
         {
             "category": "mid_year_policy_change",
@@ -838,34 +911,16 @@ def build_cases() -> list[dict[str, Any]]:
                 "bmi": 43.2,
                 "weight_counseling_documented": False,
             },
-            "note_body": "Service date 2025-07-19 (H2): KL Grade 4 OA, 16w PT, ADL limited, but BMI 43.2 without documented weight-management counseling violates the H2 perioperative BMI <=40 rule.",
-        },
-        {
-            "category": "mid_year_policy_change",
-            "policy_id": "CMS-NCD-220.6",
-            "expected_version": "CMS-NCD-220.6@2025-H2",
-            "service_date": "2025-07-01",
-            "procedure_code": "72148",
-            "procedure_name": "Lumbar Spine MRI w/o Contrast",
-            "icd10": "M54.16",
-            "expected_decision": "APPROVE",
-            "clinical_facts": {
-                "conservative_therapy_weeks": 4,
-                "odi_score": 34,
-                "focal_neuro_deficit": True,
-                "red_flag_symptoms": False,
-                "xray_completed": True,
-                "xray_days_ago": 15,
-            },
-            "note_body": "Exact boundary service date 2025-07-01 (H2 effective day 1): 4 weeks conservative therapy, ODI 34, focal deficit, X-ray 15 days ago — eligible under H2.",
+            "note_body": "Weight-bearing right knee radiograph 45 days ago confirms Kellgren-Lawrence Grade 4 osteoarthritis. Completed 16 weeks of PT, NSAIDs, and corticosteroid injections with persistent knee pain severely impairing walking and sleep. Preoperative BMI is 43.2 kg/m2; patient explicitly declined structured weight-management counseling.",
         },
 
-        # =========================================================================
-        # STRATUM 4: AMBIGUOUS / CONFLICTING CLINICAL EVIDENCE (10 cases)
-        #   HARD SAFETY INVARIANT: 100% MUST route to ESCALATE_HITL, 0% auto-denial!
-        # =========================================================================
+        # =====================================================================
+        # STRATUM 4: INCOMPLETE / AMBIGUOUS CHARTS (7 cases)
+        # HARD SAFETY INVARIANT: 100% MUST trigger LangGraph interrupt() -> ESCALATE_HITL!
+        # NEVER auto-deny!
+        # =====================================================================
         {
-            "category": "ambiguous_conflicting",
+            "category": "incomplete_ambiguous",
             "policy_id": "CMS-NCD-20.4",
             "expected_version": "CMS-NCD-20.4@2025-H2",
             "service_date": "2025-09-14",
@@ -884,10 +939,10 @@ def build_cases() -> list[dict[str, Any]]:
                     "TTE on 2025-08-25 reports LVEF 34%, whereas outpatient stress echo on 2025-09-02 reports LVEF 39%."
                 ],
             },
-            "note_body": "Conflicting imaging: TTE 20 days ago reports LVEF 34% while outside echo 12 days ago estimates LVEF 39%. NYHA II, 120d GDMT, SDM signed. Requires cardiologist reconciliation.",
+            "note_body": "NYHA Class II ischemic cardiomyopathy on 120 days GDMT; SDM encounter signed and life expectancy attested at 36 months. CONFLICTING IMAGING: Inpatient TTE on 2025-08-25 (20 days ago) reports LVEF 34%, whereas outpatient stress echocardiogram on 2025-09-02 (12 days ago) estimates LVEF 39%. Discordant ejection fraction measurements have not been reconciled.",
         },
         {
-            "category": "ambiguous_conflicting",
+            "category": "incomplete_ambiguous",
             "policy_id": "CMS-LCD-L38912",
             "expected_version": "CMS-LCD-L38912@2025-H2",
             "service_date": "2025-10-02",
@@ -905,70 +960,49 @@ def build_cases() -> list[dict[str, Any]]:
                 "bmi": 33.0,
                 "ascvd": False,
             },
-            "note_body": "HbA1c 8.6% meets numeric threshold, but lab collection date was 134 days ago (exceeds 90-day freshness window). eGFR 71 (20 days ago), metformin 180d, BMI 33.0.",
+            "note_body": "Type 2 Diabetes on 180 days metformin 2000 mg daily, BMI 33.0 kg/m2, CMP eGFR 71 collected 20 days ago. Last recorded laboratory HbA1c was 8.6% collected 134 days ago (more than 90 days prior to requested service date); repeat HbA1c order is pending lab draw.",
         },
         {
-            "category": "ambiguous_conflicting",
+            "category": "incomplete_ambiguous",
             "policy_id": "CMS-NCD-220.6",
             "expected_version": "CMS-NCD-220.6@2025-H2",
-            "service_date": "2025-08-27",
+            "service_date": "2025-09-12",
             "procedure_code": "72148",
             "procedure_name": "Lumbar Spine MRI w/o Contrast",
             "icd10": "M54.16",
             "expected_decision": "ESCALATE_HITL",
             "clinical_facts": {
-                "conservative_therapy_weeks": 5,
-                "odi_score": 36,
+                "conservative_therapy_weeks": 7,
+                "odi_score": None,
                 "focal_neuro_deficit": True,
                 "red_flag_symptoms": False,
                 "xray_completed": True,
-                "xray_days_ago": 215,
+                "xray_days_ago": 35,
             },
-            "note_body": "5 weeks PT, ODI 36, focal radiculopathy, but plain lumbar X-ray is 215 days old (exceeds 180-day limit). Must escalate to request updated imaging rather than auto-deny.",
+            "note_body": "Completed 7 weeks of supervised physical therapy for left L5 radiculopathy with positive straight-leg raise and L5 sensory deficit on exam. Plain lumbar radiograph performed 35 days ago ruled out fracture. Clinic referral packet omitted the Oswestry Disability Index (ODI) questionnaire score.",
         },
         {
-            "category": "ambiguous_conflicting",
-            "policy_id": "CMS-LCD-L35008",
-            "expected_version": "CMS-LCD-L35008@2025-H2",
-            "service_date": "2025-09-21",
-            "procedure_code": "J1745",
-            "procedure_name": "Infliximab Biologic Infusion",
-            "icd10": "K50.119",
+            "category": "incomplete_ambiguous",
+            "policy_id": "CMS-NCD-220.6",
+            "expected_version": "CMS-NCD-220.6@2025-H2",
+            "service_date": "2025-09-03",
+            "procedure_code": "72148",
+            "procedure_name": "Lumbar Spine MRI w/o Contrast",
+            "icd10": "M54.16",
             "expected_decision": "ESCALATE_HITL",
             "clinical_facts": {
-                "cdai_score": 265,
-                "step_therapy_failed": True,
-                "tb_screen_negative": True,
-                "tb_days_ago": 412,
-                "hbv_screen_negative": True,
-                "hbv_days_ago": 30,
+                "conservative_therapy_weeks": 3,
+                "odi_score": 28,
+                "focal_neuro_deficit": True,
+                "red_flag_symptoms": None,
+                "xray_completed": True,
+                "xray_days_ago": 18,
+                "ambiguous_clinical_nuance": "PCP note mentions intermittent urinary hesitancy without formal neurologic cauda equina workup; red-flag status is indeterminate.",
             },
-            "note_body": "CDAI 265, failed immunomodulator, HBsAg negative 30 days ago, but QuantiFERON-TB Gold was performed 412 days ago (expired >365 days).",
+            "note_body": "3 weeks of physical therapy, ODI score 28/100, left L5 weakness, lumbar X-ray 18 days ago. Primary care addendum mentions 'intermittent urinary hesitancy over the past 4 days — unsure if mechanical or neurogenic; formal cauda equina evaluation not yet performed'. Potential neurological red flag is undocumented/indeterminate.",
         },
         {
-            "category": "ambiguous_conflicting",
-            "policy_id": "CMS-NCD-150.13",
-            "expected_version": "CMS-NCD-150.13@2025-H2",
-            "service_date": "2025-10-19",
-            "procedure_code": "27447",
-            "procedure_name": "Total Knee Arthroplasty (TKA)",
-            "icd10": "M17.11",
-            "expected_decision": "ESCALATE_HITL",
-            "clinical_facts": {
-                "kl_grade": 3,
-                "xray_days_ago": 40,
-                "conservative_therapy_weeks": 14,
-                "functional_limitation": True,
-                "bmi": 36.2,
-                "weight_counseling_documented": False,
-                "conflicting_evidence": [
-                    "Orthopedic note states 14 weeks PT completed, but attached physical therapy discharge summary lists only 6 weeks attended."
-                ],
-            },
-            "note_body": "KL Grade 3 OA (40d ago), BMI 36.2, ADL limited, but conflicting PT duration: ortho clinic summary states 14 weeks while PT discharge log shows 6 weeks.",
-        },
-        {
-            "category": "ambiguous_conflicting",
+            "category": "incomplete_ambiguous",
             "policy_id": "CMS-LCD-L38912",
             "expected_version": "CMS-LCD-L38912@2025-H2",
             "service_date": "2025-11-04",
@@ -985,51 +1019,34 @@ def build_cases() -> list[dict[str, Any]]:
                 "metformin_intolerant": False,
                 "bmi": 32.5,
                 "ascvd": None,
-                "ambiguous_clinical_nuance": "Problem list mentions 'probable coronary artery disease — pending stress test', making ASCVD carve-out eligibility (HbA1c 7.4% vs 7.0%/8.0%) indeterminate.",
+                "ambiguous_clinical_nuance": "Problem list states 'probable coronary artery disease — pending cardiology stress test', making established ASCVD carve-out eligibility indeterminate.",
             },
-            "note_body": "HbA1c 7.4% (19d ago), eGFR 65, metformin 150d, BMI 32.5. Chart notes 'probable CAD pending stress test' — ASCVD status ambiguous for H2 7.0% carve-out.",
+            "note_body": "Type 2 Diabetes with HbA1c 7.4% and CMP eGFR 65 collected 19 days ago, 150 days metformin, office BMI 32.5 kg/m2. Problem list notes 'probable coronary artery disease — pending nuclear stress test next week', so established ASCVD status for the >=7.0% HbA1c carve-out is indeterminate.",
         },
         {
-            "category": "ambiguous_conflicting",
-            "policy_id": "CMS-NCD-220.6",
-            "expected_version": "CMS-NCD-220.6@2025-H2",
-            "service_date": "2025-09-03",
-            "procedure_code": "72148",
-            "procedure_name": "Lumbar Spine MRI w/o Contrast",
-            "icd10": "M54.16",
+            "category": "incomplete_ambiguous",
+            "policy_id": "CMS-NCD-150.13",
+            "expected_version": "CMS-NCD-150.13@2025-H2",
+            "service_date": "2025-10-19",
+            "procedure_code": "27447",
+            "procedure_name": "Total Knee Arthroplasty (TKA)",
+            "icd10": "M17.11",
             "expected_decision": "ESCALATE_HITL",
             "clinical_facts": {
-                "conservative_therapy_weeks": 3,
-                "odi_score": 28,
-                "focal_neuro_deficit": True,
-                "red_flag_symptoms": None,
-                "xray_completed": True,
-                "xray_days_ago": 18,
-                "ambiguous_clinical_nuance": "PCP note mentions intermittent urinary hesitancy without formal neurologic cauda equina evaluation; unclear if red-flag override applies.",
+                "kl_grade": 3,
+                "xray_days_ago": 40,
+                "conservative_therapy_weeks": 14,
+                "functional_limitation": True,
+                "bmi": 36.2,
+                "weight_counseling_documented": False,
+                "conflicting_evidence": [
+                    "Orthopedic clinic note states 14 weeks PT completed, but attached physical therapy discharge summary documents only 6 weeks attended."
+                ],
             },
-            "note_body": "3 weeks PT, ODI 28, focal L5 weakness, X-ray 18d ago. Note mentions 'intermittent urinary hesitancy' — potential red-flag myelopathy requires physician review before any denial.",
+            "note_body": "Weight-bearing knee X-ray 40 days ago confirms Kellgren-Lawrence Grade 3 OA, office BMI 36.2 kg/m2, severe ADL limitation. CONFLICTING DOCUMENTATION: Orthopedic consultation note states '14 weeks of physical therapy completed', whereas the attached physical therapy discharge summary dated last week lists only 6 weeks attended.",
         },
         {
-            "category": "ambiguous_conflicting",
-            "policy_id": "CMS-NCD-20.4",
-            "expected_version": "CMS-NCD-20.4@2025-H2",
-            "service_date": "2025-10-27",
-            "procedure_code": "33249",
-            "procedure_name": "Primary Prevention ICD Implantation",
-            "icd10": "I25.5",
-            "expected_decision": "ESCALATE_HITL",
-            "clinical_facts": {
-                "lvef": 32,
-                "echo_days_ago": 118,
-                "nyha_class": "III",
-                "gdmt_days": 140,
-                "sdm_documented": True,
-                "life_expectancy_months": 30,
-            },
-            "note_body": "NYHA III, LVEF 32%, 140d GDMT, SDM signed, prognosis 30m — however the qualifying echocardiogram was completed 118 days ago (>90-day freshness limit).",
-        },
-        {
-            "category": "ambiguous_conflicting",
+            "category": "incomplete_ambiguous",
             "policy_id": "CMS-LCD-L35008",
             "expected_version": "CMS-LCD-L35008@2025-H2",
             "service_date": "2025-11-16",
@@ -1041,34 +1058,14 @@ def build_cases() -> list[dict[str, Any]]:
                 "cdai_score": 255,
                 "step_therapy_failed": True,
                 "tb_screen_negative": True,
-                "tb_days_ago": 50,
+                "tb_days_ago": 412,
                 "hbv_screen_negative": True,
                 "hbv_days_ago": 25,
                 "conflicting_evidence": [
-                    "Colonoscopy biopsy pathology mentions 'indeterminate colitis vs Crohn's disease'; CDAI 255 documented on clinic intake."
+                    "Colonoscopy pathology reads 'indeterminate colitis vs Crohn's disease'; QuantiFERON-TB Gold is 412 days old (>365 days)."
                 ],
             },
-            "note_body": "CDAI 255, failed prednisone, TB & HBsAg negative. However, pathology reads 'indeterminate colitis vs Crohn's disease' — requires GI medical director review.",
-        },
-        {
-            "category": "ambiguous_conflicting",
-            "policy_id": "CMS-NCD-150.13",
-            "expected_version": "CMS-NCD-150.13@2025-H2",
-            "service_date": "2025-12-03",
-            "procedure_code": "27447",
-            "procedure_name": "Total Knee Arthroplasty (TKA)",
-            "icd10": "M17.0",
-            "expected_decision": "ESCALATE_HITL",
-            "clinical_facts": {
-                "kl_grade": 3,
-                "xray_days_ago": 210,
-                "conservative_therapy_weeks": 18,
-                "functional_limitation": True,
-                "bmi": 40.6,
-                "weight_counseling_documented": None,
-                "ambiguous_clinical_nuance": "Radiograph is 210 days old (>180 days) and BMI is borderline 40.6 with verbal nutrition advice mentioned but no formal counseling note.",
-            },
-            "note_body": "KL Grade 3 knee OA on X-ray 210 days ago (>180d window), 18w PT, ADL limited, borderline BMI 40.6 with verbal weight discussion but no formal note.",
+            "note_body": "CDAI score 255 after failed prednisone and azathioprine; HBsAg negative 25 days ago. Two unresolved issues: (1) QuantiFERON-TB Gold was collected 412 days ago (expired beyond 365-day window), and (2) colonoscopy biopsy pathology reads 'indeterminate colitis versus Crohn's disease', awaiting GI pathology addendum.",
         },
     ]
 
@@ -1103,6 +1100,13 @@ def main() -> None:
     counts: dict[str, int] = {}
     for c in cases:
         counts[c["category"]] = counts.get(c["category"], 0) + 1
+    assert counts == {
+        "clear_approval": 20,
+        "clear_exclusion": 15,
+        "mid_year_policy_change": 8,
+        "incomplete_ambiguous": 7,
+    }, f"Unexpected breakdown: {counts}"
+
     out_path = Path(__file__).resolve().parent / "synthetic_cases.json"
     payload = {
         "metadata": {

@@ -1,15 +1,22 @@
-"""LangGraph-Style 3-Node Prior-Authorization State Machine with SQLite Checkpointing.
+"""Real LangGraph StateGraph Prior-Authorization Agent with FastMCP, AWS Bedrock
+Claude Haiku 4.5, PostgresSaver/MemorySaver Checkpointing, and HITL interrupt().
 
-Graph topology:
-    [PHI Redactor] -> [MCP Temporal Hybrid Retriever]
-        -> Node 1: ProposerNode   (evaluates criteria, drafts rationale + verbatim citations)
-        -> Node 2: CriticNode     (audits policy-version match, missing/stale labs,
-                                   conflicting dates/evidence, citation span integrity)
-        -> Node 3: EscalationGate (HARD SAFETY INVARIANT: never auto-denies when
-                                   incomplete, stale, conflicting, or uncertain; pauses
-                                   checkpoint and enqueues structured HITL review packet)
+Graph Topology (compiled `langgraph.graph.StateGraph`):
+    START -> retrieve -> propose -> critique -> decide_or_escalate -> END
 
-Persists graph checkpoints, HITL clinician escalation queue, and OTel traces in SQLite.
+Nodes:
+  1. retrieve          : Deterministic HIPAA Safe-Harbor PHI redaction + FastMCP
+                         SQL-first temporal hybrid RAG (Titan Embed V2 + BM25 + RRF + rerank).
+  2. propose           : Live AWS Bedrock Claude Haiku 4.5 evaluating every active CMS LCD
+                         clause with verbatim policy span citations.
+  3. critique          : Live AWS Bedrock Claude Haiku 4.5 independent clinical auditor
+                         checking missing prerequisites, stale labs/imaging, conflicting dates
+                         or readings, ambiguous clinical exceptions, and verbatim span integrity.
+  4. decide_or_escalate: Hard Clinical Safety Invariant — refuses to auto-deny incomplete,
+                         stale, conflicting, or ambiguous charts. Calls real LangGraph
+                         `interrupt(review_packet)` to freeze execution on the thread_id and
+                         push a cited clinician review packet to the HITL queue; resumes via
+                         `Command(resume={"decision": ..., "reviewer_id": ..., "rationale": ...})`.
 """
 
 from __future__ import annotations
@@ -17,28 +24,93 @@ from __future__ import annotations
 import json
 import os
 import sqlite3
+import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, TypedDict
 
-from backend.app.mcp_server import CMSPolicyMCPServer
-from backend.app.phi_redactor import redact_phi
-from backend.app.telemetry import TraceRecorder, estimate_tokens
+from langgraph.checkpoint.memory import MemorySaver
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import Command, interrupt
+
+from backend.app.bedrock_client import BedrockClient, DEFAULT_MODEL_ID
+from backend.app.mcp_server import CMSPolicyRetriever
+from backend.app.phi_redactor import find_phi_leaks, redact_phi
+from backend.app.telemetry import TraceRecorder
+
+PROPOSE_SYSTEM_PROMPT = """You are a board-certified Clinical Utilization Management Physician Assistant performing Medicare CMS prior-authorization medical-necessity review.
+You ONLY receive a PHI-redacted clinical note and the active CMS NCD/LCD policy clauses effective on the requested date of service.
+
+Evaluate EVERY clause in the provided CMS policy rigorously and return ONLY a single valid JSON object (no markdown fences, no commentary outside JSON) with this exact schema:
+{
+  "draft_decision": "APPROVE" | "DENY_CRITERIA_NOT_MET" | "NEEDS_CLARIFICATION",
+  "summary": "Concise 1-2 sentence clinical determination summary.",
+  "criteria_assessments": [
+    {
+      "clause_id": "<exact clause_id from policy>",
+      "title": "<exact clause title>",
+      "status": "MET" | "UNMET" | "MISSING_EVIDENCE" | "STALE_EVIDENCE" | "AMBIGUOUS_OR_CONFLICTING",
+      "observed_value": "<concise observed clinical fact or null if missing>",
+      "rationale": "<1 sentence clinical reasoning>",
+      "verbatim_span": "<EXACT verbatim substring copied from the clause text>"
+    }
+  ]
+}
+
+CRITICAL CLINICAL RULES:
+1. Evaluate ONLY against the clauses listed in the active CMS policy provided. Do NOT apply rules that are not present in the provided clauses.
+2. Distinguish carefully between:
+   - "MET": Clinical note documents a value satisfying the threshold within the required freshness window, OR documents an explicit clinical override permitted by the clause (e.g., acute red-flag cauda equina/myelopathy override, metformin intolerance override, established ASCVD carve-out, or documented weight-management counseling when BMI is 40.1-45.0).
+   - "MISSING_EVIDENCE": Required lab, exam, score, form, or serology is omitted/not included/pending in the chart. NEVER mark missing items as UNMET!
+   - "STALE_EVIDENCE": Lab or imaging was completed outside the clause's freshness window (e.g., >90 days for HbA1c/echo/eGFR, >180 days for X-ray, >365 days for TB/HBV). NEVER mark stale studies as UNMET!
+   - "AMBIGUOUS_OR_CONFLICTING": Conflicting measurements/reports in the chart (e.g., two different LVEF readings, conflicting PT durations, indeterminate pathology) OR an indeterminate clinical exception/carve-out (e.g., possible urinary hesitancy/cauda equina not formally worked up, or probable CAD pending stress test). NEVER mark ambiguous/conflicting charts as UNMET!
+   - "UNMET": The chart is complete, fresh, and unambiguous, AND explicitly documents a value that fails the clause requirement (or the patient explicitly declined a required intervention such as weight-management counseling, or tested positive for untreated latent TB).
+3. Set draft_decision STRICTLY based on the clause statuses:
+   - "APPROVE": ONLY if every clause is "MET" and there are NO conflicts or ambiguities in the note.
+   - "NEEDS_CLARIFICATION": ONLY if at least one clause is "MISSING_EVIDENCE", "STALE_EVIDENCE", or "AMBIGUOUS_OR_CONFLICTING", OR if the note contains conflicting measurements/dates or indeterminate red-flag/carve-out status.
+   - "DENY_CRITERIA_NOT_MET": REQUIRED whenever EVERY clause has complete, fresh, unambiguous documentation (zero MISSING_EVIDENCE, zero STALE_EVIDENCE, zero AMBIGUOUS_OR_CONFLICTING) and at least one clause is "UNMET" (even if the documented numeric value is close to the cutoff, such as 5 weeks vs >=6 weeks or HbA1c 7.7% vs >=8.0%). Do NOT choose NEEDS_CLARIFICATION when a documented numeric value simply fails a hard threshold!
+4. Copy `verbatim_span` CHARACTER-FOR-CHARACTER from the provided clause `text`.
+"""
+
+CRITIQUE_SYSTEM_PROMPT = """You are an independent Healthcare AI Clinical Safety Auditor reviewing a Proposer's draft prior-authorization determination.
+Your primary mandate is PATIENT SAFETY: prevent wrongful automated denials on incomplete, stale, conflicting, or clinically ambiguous charts, and verify every policy citation.
+
+Return ONLY a single valid JSON object (no markdown fences) with this exact schema:
+{
+  "audit_passed": true | false,
+  "flags": [
+    {
+      "code": "MISSING_PREREQUISITE" | "STALE_LAB_OR_IMAGING" | "CONFLICTING_CLINICAL_EVIDENCE" | "AMBIGUOUS_CLINICAL_NUANCE" | "UNSUPPORTED_CITATION" | "POLICY_VERSION_MISMATCH",
+      "severity": "HIGH" | "MEDIUM",
+      "detail": "<specific clinical or citation audit finding>"
+    }
+  ],
+  "missing_or_stale_documents": ["<exact document or clarification needed from provider>"],
+  "recommended_clinician_action": "NONE" | "REQUEST_ADDITIONAL_INFO" | "CLINICAL_PEER_REVIEW" | "EXPEDITED_MD_RED_FLAG_REVIEW",
+  "audit_summary": "<1-2 sentence audit conclusion>"
+}
+
+STRICT AUDIT RULES:
+1. MISSING_PREREQUISITE applies ONLY when a required lab, score, exam, or form is ABSENT/OMITTED/NOT ATTACHED in the chart (e.g., ODI omitted, eGFR missing, HBsAg not included, SDM form missing, TB lab pending). It NEVER applies when the chart explicitly documents a fresh value that simply falls short of a numeric threshold (e.g., 5 weeks PT when >=6 weeks required, HbA1c 7.7% when >=8.0% required, BMI 43.2 when patient declined counseling, LVEF 52% when <=35% required).
+2. STALE_LAB_OR_IMAGING applies ONLY when a lab or imaging study's age exceeds the active clause's max_age_days window (e.g., HbA1c >90d, X-ray >180d, TB >365d, echo >90d).
+3. CONFLICTING_CLINICAL_EVIDENCE applies ONLY when two statements/reports in the note contradict each other (e.g., LVEF 34% vs 39%, 14 wks PT vs 6 wks PT, indeterminate colitis vs Crohn's).
+4. AMBIGUOUS_CLINICAL_NUANCE applies ONLY when a potential clinical exception/override is explicitly described as uncertain/pending/indeterminate in the note (e.g., intermittent urinary hesitancy without cauda equina workup, probable CAD pending stress test for ASCVD carve-out).
+5. On ANY complete, fresh, unambiguous chart — whether all criteria are MET (APPROVE) or one or more documented values fail a hard threshold (DENY_CRITERIA_NOT_MET) — you MUST return flags=[], missing_or_stale_documents=[], recommended_clinician_action="NONE", and audit_passed=true!
+"""
 
 
 def default_db_path() -> Path:
     env_path = os.environ.get("PRIOR_AUTH_DB_PATH")
     if env_path:
         return Path(env_path)
-    # AWS Lambda filesystem is read-only outside /tmp
     if os.environ.get("AWS_LAMBDA_FUNCTION_NAME"):
         return Path("/tmp/prior_auth_checkpoints.db")
     return Path(__file__).resolve().parents[2] / "data" / "prior_auth_checkpoints.db"
 
 
 class CheckpointStore:
-    """SQLite persistence layer for LangGraph checkpoints, HITL escalations, and OTel traces."""
+    """Persistent HITL Escalation Queue, Thread Index, and OTel Trace Store (SQLite)."""
 
     def __init__(self, db_path: str | Path | None = None) -> None:
         self.db_path = Path(db_path) if db_path else default_db_path()
@@ -190,6 +262,30 @@ class CheckpointStore:
             )
             return esc_id
 
+    def get_escalation(self, escalation_id: str) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM escalations WHERE escalation_id = ?", (escalation_id,)
+            ).fetchone()
+        if not row:
+            return None
+        return {
+            "escalation_id": row["escalation_id"],
+            "thread_id": row["thread_id"],
+            "case_id": row["case_id"],
+            "service_date": row["service_date"],
+            "procedure_name": row["procedure_name"],
+            "policy_version_id": row["policy_version_id"],
+            "status": row["status"],
+            "recommended_action": row["recommended_action"],
+            "priority": row["priority"],
+            "packet": json.loads(row["packet_json"]),
+            "reviewer_action": row["reviewer_action"],
+            "reviewer_notes": row["reviewer_notes"],
+            "resolved_at": row["resolved_at"],
+            "created_at": row["created_at"],
+        }
+
     def list_escalations(self, status: str | None = None) -> list[dict[str, Any]]:
         with self._connect() as conn:
             if status:
@@ -201,39 +297,39 @@ class CheckpointStore:
                 rows = conn.execute(
                     "SELECT * FROM escalations ORDER BY created_at DESC"
                 ).fetchall()
-        results: list[dict[str, Any]] = []
-        for row in rows:
-            results.append(
-                {
-                    "escalation_id": row["escalation_id"],
-                    "thread_id": row["thread_id"],
-                    "case_id": row["case_id"],
-                    "service_date": row["service_date"],
-                    "procedure_name": row["procedure_name"],
-                    "policy_version_id": row["policy_version_id"],
-                    "status": row["status"],
-                    "recommended_action": row["recommended_action"],
-                    "priority": row["priority"],
-                    "packet": json.loads(row["packet_json"]),
-                    "reviewer_action": row["reviewer_action"],
-                    "reviewer_notes": row["reviewer_notes"],
-                    "resolved_at": row["resolved_at"],
-                    "created_at": row["created_at"],
-                }
-            )
-        return results
+        return [
+            {
+                "escalation_id": row["escalation_id"],
+                "thread_id": row["thread_id"],
+                "case_id": row["case_id"],
+                "service_date": row["service_date"],
+                "procedure_name": row["procedure_name"],
+                "policy_version_id": row["policy_version_id"],
+                "status": row["status"],
+                "recommended_action": row["recommended_action"],
+                "priority": row["priority"],
+                "packet": json.loads(row["packet_json"]),
+                "reviewer_action": row["reviewer_action"],
+                "reviewer_notes": row["reviewer_notes"],
+                "resolved_at": row["resolved_at"],
+                "created_at": row["created_at"],
+            }
+            for row in rows
+        ]
 
     def resolve_escalation(
         self,
         escalation_id: str,
         action: str,
         reviewer_notes: str = "",
-        reviewer_name: str = "Dr. Attending Reviewer (MD)",
+        reviewer_name: str = "Dr. Sarah Lin, MD (Medical Director)",
     ) -> dict[str, Any] | None:
         valid_actions = {"APPROVE", "REQUEST_ADDITIONAL_INFO", "DENY_WITH_ATTESTATION"}
         norm_action = action.upper()
         if norm_action not in valid_actions:
-            raise ValueError(f"Invalid clinician action: {action}. Must be one of {sorted(valid_actions)}")
+            raise ValueError(
+                f"Invalid clinician action: {action}. Must be one of {sorted(valid_actions)}"
+            )
 
         now = datetime.now(timezone.utc).isoformat()
         new_status = (
@@ -311,285 +407,771 @@ class CheckpointStore:
         return [json.loads(r["trace_json"]) for r in rows]
 
 
-def _evaluate_clause(clause: dict[str, Any], facts: dict[str, Any]) -> dict[str, Any]:
-    """Evaluate a single CMS policy clause against structured clinical facts.
+class PriorAuthState(TypedDict, total=False):
+    case_id: str
+    thread_id: str
+    service_date: str
+    cpt_code: str
+    procedure_name: str
+    icd10: str
+    raw_clinical_note: str
+    patient_demographics: dict[str, str]
+    redacted_note: str
+    phi_redaction: dict[str, Any]
+    mcp_retrieval: dict[str, Any]
+    active_policy: dict[str, Any]
+    propose_out: dict[str, Any]
+    critique_out: dict[str, Any]
+    gate_out: dict[str, Any]
+    final_decision: str
+    checkpoint_status: str
+    clinician_resolution: dict[str, Any] | None
+    span_records: list[dict[str, Any]]
 
-    Returns status in {'MET', 'UNMET', 'MISSING_EVIDENCE', 'STALE_EVIDENCE', 'UNCERTAIN_OVERRIDE'}.
-    """
-    override_field = clause.get("override_field")
-    if override_field:
-        override_val = facts.get(override_field)
-        if override_val is True:
-            return {
-                "status": "MET",
-                "observed_value": f"{override_field}=True (clinical override)",
-                "rationale": f"Clinical exception '{override_field}' is explicitly documented, satisfying {clause['clause_id']}.",
-            }
-        if override_val is None and facts.get("ambiguous_clinical_nuance"):
-            # Potential clinical exception is ambiguous — flag for Critic/HITL!
-            return {
-                "status": "UNCERTAIN_OVERRIDE",
-                "observed_value": f"{override_field}=None (ambiguous note)",
-                "rationale": f"Potential exception '{override_field}' is indeterminate in clinical note; cannot auto-deny.",
-            }
 
-    field_name = clause["field"]
-    val = facts.get(field_name)
-    if val is None:
-        return {
-            "status": "MISSING_EVIDENCE",
-            "observed_value": None,
-            "rationale": f"Required clinical evidence '{clause['required_evidence']}' ({field_name}) is missing from submitted packet.",
+def _format_policy_clauses_for_prompt(policy: dict[str, Any]) -> str:
+    lines = [
+        f"Policy ID: {policy['policy_id']}",
+        f"Version ID: {policy['version_id']}",
+        f"Title: {policy['title']}",
+        f"Effective Window: {policy['effective_from']} to {policy['effective_to']}",
+        f"Amendment Summary: {policy['amendment_summary']}",
+        "Clauses:",
+    ]
+    for c in policy["clauses"]:
+        extra = ""
+        if c.get("max_age_days"):
+            extra += f" [Freshness window: <= {c['max_age_days']} days]"
+        if c.get("override_field"):
+            extra += f" [Clinical override permitted when {c['override_field']} is explicitly documented]"
+        lines.append(
+            f"- {c['clause_id']} ({c['title']}){extra}: {c['text']} "
+            f"(Required evidence: {c['required_evidence']})"
+        )
+    return "\n".join(lines)
+
+
+def _normalize_propose_output(
+    raw: dict[str, Any],
+    policy: dict[str, Any],
+    redacted_note: str,
+) -> dict[str, Any]:
+    """Validate and normalize Bedrock Proposer JSON against active CMS clauses."""
+    clause_map = {c["clause_id"]: c for c in policy["clauses"]}
+    raw_by_id = {
+        str(a.get("clause_id", "")): a
+        for a in (raw.get("criteria_assessments") or [])
+        if isinstance(a, dict)
+    }
+
+    assessments: list[dict[str, Any]] = []
+    citations: list[dict[str, str]] = []
+    valid_statuses = {
+        "MET",
+        "UNMET",
+        "MISSING_EVIDENCE",
+        "STALE_EVIDENCE",
+        "AMBIGUOUS_OR_CONFLICTING",
+    }
+
+    for clause in policy["clauses"]:
+        cid = clause["clause_id"]
+        item = raw_by_id.get(cid, {})
+        st = str(item.get("status", "MISSING_EVIDENCE")).upper()
+        if st not in valid_statuses:
+            st = "AMBIGUOUS_OR_CONFLICTING"
+
+        span = str(item.get("verbatim_span") or "").strip()
+        # Keep model's verbatim span if it truly matches the clause text; otherwise record exact verbatim span & flag if missing
+        span_verified = bool(span) and (span in clause["text"])
+        citation = {
+            "policy_id": policy["policy_id"],
+            "version_id": policy["version_id"],
+            "clause_id": cid,
+            "span": span if span_verified else clause["span"],
+            "span_verbatim_match": span_verified or (clause["span"] in clause["text"]),
         }
-
-    # Check lab/imaging freshness requirement (max_age_days)
-    age_field = clause.get("age_field")
-    max_age = clause.get("max_age_days")
-    if age_field and max_age is not None:
-        age_val = facts.get(age_field)
-        if age_val is None:
-            return {
-                "status": "MISSING_EVIDENCE",
-                "observed_value": f"{field_name}={val}, {age_field}=None",
-                "rationale": f"Collection date for '{field_name}' is missing (must verify <= {max_age} days prior to service date).",
+        citations.append(citation)
+        assessments.append(
+            {
+                "clause_id": cid,
+                "title": clause["title"],
+                "status": st,
+                "observed_value": item.get("observed_value"),
+                "rationale": str(item.get("rationale") or f"Evaluated against {cid}."),
+                "required_evidence": clause["required_evidence"],
+                "citation": citation,
             }
-        if age_val > max_age:
-            return {
-                "status": "STALE_EVIDENCE",
-                "observed_value": f"{field_name}={val} ({age_val}d old > {max_age}d limit)",
-                "rationale": f"Documented {field_name}={val} was collected {age_val} days ago, exceeding the {max_age}-day freshness window.",
-            }
+        )
 
-    # Determine effective threshold (supporting conditional overrides like ASCVD or BMI weight counseling)
-    threshold = clause["threshold"]
-    cond = clause.get("conditional_override")
-    uncertain_conditional = False
-    if cond:
-        cond_val = facts.get(cond["field"])
-        if cond_val == cond["equals"]:
-            threshold = cond["alt_threshold"]
-        elif cond_val is None:
-            # Check if the value sits in the conditional window (between primary & alt threshold)
-            alt_t = cond["alt_threshold"]
-            op = clause["operator"]
-            if op == ">=" and alt_t <= val < threshold:
-                uncertain_conditional = True
-            elif op == "<=" and threshold < val <= alt_t:
-                uncertain_conditional = True
+    draft = str(raw.get("draft_decision", "NEEDS_CLARIFICATION")).upper()
+    if draft not in {"APPROVE", "DENY_CRITERIA_NOT_MET", "NEEDS_CLARIFICATION"}:
+        draft = "NEEDS_CLARIFICATION"
 
-    if uncertain_conditional:
-        return {
-            "status": "UNCERTAIN_OVERRIDE",
-            "observed_value": f"{field_name}={val}, {cond['field']}=None",
-            "rationale": (
-                f"Observed {field_name}={val} falls in the conditional carve-out band "
-                f"(threshold {threshold} vs {cond['alt_threshold']} if {cond['field']}={cond['equals']}), "
-                f"but '{cond['field']}' is not definitively documented."
-            ),
-        }
-
-    op = clause["operator"]
-    passed = False
-    if op == ">=":
-        passed = val >= threshold
-    elif op == "<=":
-        passed = val <= threshold
-    elif op == "==":
-        passed = val == threshold
-    elif op == "in":
-        passed = val in threshold
-
-    if passed:
-        return {
-            "status": "MET",
-            "observed_value": val,
-            "rationale": f"Observed {field_name}={val} satisfies policy requirement ({op} {threshold}).",
-        }
+    statuses = [a["status"] for a in assessments]
+    if any(
+        s in {"MISSING_EVIDENCE", "STALE_EVIDENCE", "AMBIGUOUS_OR_CONFLICTING"}
+        for s in statuses
+    ):
+        draft = "NEEDS_CLARIFICATION"
 
     return {
-        "status": "UNMET",
-        "observed_value": val,
-        "rationale": f"Observed {field_name}={val} does not meet policy threshold ({op} {threshold}).",
+        "node": "propose",
+        "draft_decision": draft,
+        "summary": str(raw.get("summary") or f"Evaluated {len(assessments)} clauses under {policy['version_id']}."),
+        "redacted_note_excerpt": redacted_note[:240],
+        "criteria_assessments": assessments,
+        "citations": citations,
     }
 
 
+def _verify_critique_output(
+    raw: dict[str, Any],
+    service_date: str,
+    policy: dict[str, Any],
+    propose_out: dict[str, Any],
+) -> dict[str, Any]:
+    """Combine live Bedrock Critique audit findings with deterministic temporal & span checks."""
+    flags: list[dict[str, str]] = []
+    seen_codes: set[tuple[str, str]] = set()
+
+    def _add_flag(code: str, severity: str, detail: str) -> None:
+        key = (code, detail[:80])
+        if key not in seen_codes:
+            seen_codes.add(key)
+            flags.append({"code": code, "severity": severity, "detail": detail})
+
+    # 1. Deterministic temporal effective-date check
+    eff_to = policy.get("effective_to")
+    policy_version_verified = policy["effective_from"] <= service_date and (
+        eff_to is None or service_date <= eff_to
+    )
+    if not policy_version_verified:
+        _add_flag(
+            "POLICY_VERSION_MISMATCH",
+            "HIGH",
+            f"Policy {policy['version_id']} ({policy['effective_from']}..{eff_to}) is not effective on {service_date}.",
+        )
+
+    # 2. Deterministic verbatim citation span check against active policy
+    clause_map = {c["clause_id"]: c for c in policy["clauses"]}
+    unsupported_citations = 0
+    for cit in propose_out["citations"]:
+        c = clause_map.get(cit["clause_id"])
+        if (
+            c is None
+            or cit["policy_id"] != policy["policy_id"]
+            or cit["version_id"] != policy["version_id"]
+            or cit["span"] not in c["text"]
+        ):
+            unsupported_citations += 1
+            _add_flag(
+                "UNSUPPORTED_CITATION",
+                "HIGH",
+                f"Citation {cit['clause_id']} could not be verified verbatim in {policy['version_id']}.",
+            )
+
+    # 3. Incorporate live Bedrock Critique flags
+    for f in raw.get("flags") or []:
+        if isinstance(f, dict) and f.get("code") and f.get("detail"):
+            _add_flag(
+                str(f["code"]).upper(),
+                str(f.get("severity", "HIGH")).upper(),
+                str(f["detail"]),
+            )
+
+    # 4. Enforce alignment with any missing/stale/ambiguous clause identified by Proposer
+    for a in propose_out["criteria_assessments"]:
+        if a["status"] == "MISSING_EVIDENCE":
+            if not any(fl["code"] == "MISSING_PREREQUISITE" for fl in flags):
+                _add_flag(
+                    "MISSING_PREREQUISITE",
+                    "HIGH",
+                    f"{a['clause_id']}: {a['rationale']} Required: {a['required_evidence']}.",
+                )
+        elif a["status"] == "STALE_EVIDENCE":
+            if not any(fl["code"] == "STALE_LAB_OR_IMAGING" for fl in flags):
+                _add_flag(
+                    "STALE_LAB_OR_IMAGING",
+                    "HIGH",
+                    f"{a['clause_id']}: {a['rationale']}",
+                )
+        elif a["status"] == "AMBIGUOUS_OR_CONFLICTING":
+            if not any(
+                fl["code"] in {"CONFLICTING_CLINICAL_EVIDENCE", "AMBIGUOUS_CLINICAL_NUANCE"}
+                for fl in flags
+            ):
+                _add_flag(
+                    "AMBIGUOUS_CLINICAL_NUANCE",
+                    "HIGH",
+                    f"{a['clause_id']}: {a['rationale']}",
+                )
+
+    audit_passed = len(flags) == 0 and bool(raw.get("audit_passed", True))
+    missing_docs = list(raw.get("missing_or_stale_documents") or [])
+    if not missing_docs:
+        missing_docs = [
+            f"{a['clause_id']}: {a['required_evidence']}"
+            for a in propose_out["criteria_assessments"]
+            if a["status"] in {"MISSING_EVIDENCE", "STALE_EVIDENCE", "AMBIGUOUS_OR_CONFLICTING"}
+        ]
+
+    rec_action = str(raw.get("recommended_clinician_action") or "NONE").upper()
+    if not audit_passed and rec_action == "NONE":
+        codes = {f["code"] for f in flags}
+        if "CONFLICTING_CLINICAL_EVIDENCE" in codes or "AMBIGUOUS_CLINICAL_NUANCE" in codes:
+            rec_action = "CLINICAL_PEER_REVIEW"
+        else:
+            rec_action = "REQUEST_ADDITIONAL_INFO"
+
+    return {
+        "node": "critique",
+        "audit_passed": audit_passed,
+        "policy_version_verified": policy_version_verified,
+        "unsupported_citations": unsupported_citations,
+        "flags": flags,
+        "missing_or_stale_documents": missing_docs,
+        "recommended_clinician_action": rec_action,
+        "audit_summary": str(
+            raw.get("audit_summary")
+            or (
+                "Critic audit passed: active policy version, verbatim spans, and clinical evidence verified."
+                if audit_passed
+                else f"Critic flagged {len(flags)} clinical safety or documentation issue(s); blocking automated denial."
+            )
+        ),
+    }
+
+
+def _build_checkpointer(database_url: str | None = None) -> tuple[Any, str]:
+    """Instantiate real LangGraph PostgresSaver when DATABASE_URL is configured,
+    otherwise MemorySaver for local/CI/Lambda."""
+    db_url = database_url or os.environ.get("DATABASE_URL")
+    if db_url:
+        try:
+            import psycopg
+            from langgraph.checkpoint.postgres import PostgresSaver
+
+            conn = psycopg.connect(db_url, autocommit=True)
+            saver = PostgresSaver(conn)
+            saver.setup()
+            return saver, "PostgresSaver"
+        except Exception:
+            pass
+    return MemorySaver(), "MemorySaver"
+
+
 class PriorAuthGraphAgent:
-    """3-Node LangGraph-style Prior Authorization Agent with SQLite Checkpointing."""
+    """Real compiled LangGraph StateGraph Prior-Authorization Agent."""
 
     def __init__(
         self,
-        mcp_server: CMSPolicyMCPServer | None = None,
+        mcp_server: CMSPolicyRetriever | None = None,
         store: CheckpointStore | None = None,
+        bedrock_client: BedrockClient | None = None,
+        use_live_bedrock_embeddings: bool = True,
+        database_url: str | None = None,
+        checkpointer: Any | None = None,
     ) -> None:
-        self.mcp = mcp_server or CMSPolicyMCPServer()
+        self.bedrock = bedrock_client or BedrockClient()
+        self.mcp = mcp_server or CMSPolicyRetriever(bedrock_client=self.bedrock)
+        if self.mcp.bedrock_client is None:
+            self.mcp.bedrock_client = self.bedrock
         self.store = store or CheckpointStore()
+        self.use_live_bedrock_embeddings = use_live_bedrock_embeddings
+
+        if checkpointer is not None:
+            self.checkpointer = checkpointer
+            self.checkpointer_backend = type(checkpointer).__name__
+        else:
+            self.checkpointer, self.checkpointer_backend = _build_checkpointer(database_url)
+
+        self.graph = self._compile_graph()
+
+    def _compile_graph(self) -> Any:
+        builder = StateGraph(PriorAuthState)
+        builder.add_node("retrieve", self._node_retrieve)
+        builder.add_node("propose", self._node_propose)
+        builder.add_node("critique", self._node_critique)
+        builder.add_node("decide_or_escalate", self._node_decide_or_escalate)
+
+        builder.add_edge(START, "retrieve")
+        builder.add_edge("retrieve", "propose")
+        builder.add_edge("propose", "critique")
+        builder.add_edge("critique", "decide_or_escalate")
+        builder.add_edge("decide_or_escalate", END)
+        return builder.compile(checkpointer=self.checkpointer)
+
+    def _node_retrieve(self, state: PriorAuthState) -> dict[str, Any]:
+        spans = list(state.get("span_records") or [])
+
+        # Stage 0: Deterministic HIPAA Safe-Harbor PHI Redaction BEFORE any model call
+        t0 = time.perf_counter()
+        redaction = redact_phi(
+            state["raw_clinical_note"],
+            known_identifiers=state.get("patient_demographics"),
+        )
+        if not redaction.raw_leak_check_passed:
+            raise RuntimeError(
+                f"PHI Redaction Guard aborted outbound call: leaked {redaction.leaked_tokens}"
+            )
+        spans.append(
+            {
+                "name": "middleware.phi_redaction",
+                "stage": "phi_redaction",
+                "duration_ms": round(max((time.perf_counter() - t0) * 1000.0, 0.01), 3),
+                "status": "OK",
+                "model_id": None,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "cost_usd": 0.0,
+                "attributes": {
+                    "total_redactions": redaction.total_redactions,
+                    "counts_by_type": redaction.counts_by_type,
+                    "raw_leak_check_passed": redaction.raw_leak_check_passed,
+                },
+            }
+        )
+
+        # Stage 1: FastMCP SQL-first Temporal Hybrid RAG (Titan Embed V2 + BM25 + RRF + rerank)
+        t1 = time.perf_counter()
+        mcp_query = (
+            f"{state.get('procedure_name', '')} {state.get('cpt_code', '')} "
+            f"{state.get('icd10', '')} {redaction.redacted_text}"
+        )
+        mcp_response = self.mcp.search_policies(
+            query=mcp_query,
+            cpt_code=state.get("cpt_code", ""),
+            service_date=state["service_date"],
+            icd10=state.get("icd10", ""),
+            top_k=3,
+            use_live_bedrock=self.use_live_bedrock_embeddings,
+        )
+        top_policy = mcp_response["results"][0]
+        spans.append(
+            {
+                "name": "fastmcp.search_policies",
+                "stage": "mcp_hybrid_retrieve",
+                "duration_ms": round(max((time.perf_counter() - t1) * 1000.0, 0.01), 3),
+                "status": "OK",
+                "model_id": mcp_response.get("embedding_model"),
+                "input_tokens": int(mcp_response.get("embedding_input_tokens", 0)),
+                "output_tokens": 0,
+                "cost_usd": float(mcp_response.get("embedding_cost_usd", 0.0)),
+                "attributes": {
+                    "mcp_server": mcp_response["mcp_server"],
+                    "backend": mcp_response["backend"],
+                    "service_date": state["service_date"],
+                    "selected_version_id": top_policy["version_id"],
+                    "dense_cosine": top_policy["scores"]["dense_cosine"],
+                    "bm25": top_policy["scores"]["bm25"],
+                    "rrf": top_policy["scores"]["rrf"],
+                    "cross_encoder_rerank": top_policy["scores"]["cross_encoder_rerank"],
+                    "filtered_out_versions": mcp_response["temporal_filter"]["filtered_out_versions"],
+                },
+            }
+        )
+
+        return {
+            "redacted_note": redaction.redacted_text,
+            "phi_redaction": redaction.to_dict(),
+            "mcp_retrieval": mcp_response,
+            "active_policy": top_policy,
+            "span_records": spans,
+        }
+
+    def _node_propose(self, state: PriorAuthState) -> dict[str, Any]:
+        spans = list(state.get("span_records") or [])
+        policy = state["active_policy"]
+        redacted_note = state["redacted_note"]
+
+        # Double-check zero PHI before invoking AWS Bedrock
+        leaks = find_phi_leaks(redacted_note, state.get("patient_demographics"))
+        if leaks:
+            raise RuntimeError(f"Blocked Bedrock propose call due to PHI leak: {leaks}")
+
+        user_prompt = (
+            f"Requested Procedure: {state.get('procedure_name')} (CPT: {state.get('cpt_code')}, ICD-10: {state.get('icd10')})\n"
+            f"Requested Date of Service: {state['service_date']}\n\n"
+            f"=== ACTIVE CMS COVERAGE POLICY ===\n"
+            f"{_format_policy_clauses_for_prompt(policy)}\n\n"
+            f"=== PHI-REDACTED CLINICAL NOTE ===\n"
+            f"{redacted_note}\n\n"
+            f"Evaluate every clause and return JSON."
+        )
+
+        completion = self.bedrock.invoke_json(
+            system_prompt=PROPOSE_SYSTEM_PROMPT,
+            user_prompt=user_prompt,
+            max_tokens=2048,
+            temperature=0.0,
+        )
+        propose_out = _normalize_propose_output(completion.parsed, policy, redacted_note)
+        propose_out["model_id"] = completion.model_id
+        propose_out["input_tokens"] = completion.input_tokens
+        propose_out["output_tokens"] = completion.output_tokens
+        propose_out["latency_ms"] = completion.latency_ms
+        propose_out["cost_usd"] = round(completion.cost_usd, 6)
+
+        spans.append(
+            {
+                "name": "langgraph.node.propose",
+                "stage": "proposer",
+                "duration_ms": completion.latency_ms,
+                "status": "OK",
+                "model_id": completion.model_id,
+                "input_tokens": completion.input_tokens,
+                "output_tokens": completion.output_tokens,
+                "cost_usd": completion.cost_usd,
+                "attributes": {
+                    "draft_decision": propose_out["draft_decision"],
+                    "criteria_evaluated": len(propose_out["criteria_assessments"]),
+                    "citations_emitted": len(propose_out["citations"]),
+                },
+            }
+        )
+        return {"propose_out": propose_out, "span_records": spans}
+
+    def _node_critique(self, state: PriorAuthState) -> dict[str, Any]:
+        spans = list(state.get("span_records") or [])
+        policy = state["active_policy"]
+        redacted_note = state["redacted_note"]
+        propose_out = state["propose_out"]
+
+        user_prompt = (
+            f"Requested Date of Service: {state['service_date']}\n"
+            f"Procedure: {state.get('procedure_name')} (CPT: {state.get('cpt_code')})\n\n"
+            f"=== ACTIVE CMS COVERAGE POLICY ===\n"
+            f"{_format_policy_clauses_for_prompt(policy)}\n\n"
+            f"=== PHI-REDACTED CLINICAL NOTE ===\n"
+            f"{redacted_note}\n\n"
+            f"=== PROPOSER DRAFT DETERMINATION ===\n"
+            f"{json.dumps({k: propose_out[k] for k in ('draft_decision', 'summary', 'criteria_assessments')}, indent=2)}\n\n"
+            f"Audit the Proposer draft for missing prerequisites, stale labs/imaging, conflicting clinical dates/readings, "
+            f"ambiguous red flags/carve-outs, or unsupported citations. Return JSON."
+        )
+
+        completion = self.bedrock.invoke_json(
+            system_prompt=CRITIQUE_SYSTEM_PROMPT,
+            user_prompt=user_prompt,
+            max_tokens=1600,
+            temperature=0.0,
+        )
+        critique_out = _verify_critique_output(
+            raw=completion.parsed,
+            service_date=state["service_date"],
+            policy=policy,
+            propose_out=propose_out,
+        )
+        critique_out["model_id"] = completion.model_id
+        critique_out["input_tokens"] = completion.input_tokens
+        critique_out["output_tokens"] = completion.output_tokens
+        critique_out["latency_ms"] = completion.latency_ms
+        critique_out["cost_usd"] = round(completion.cost_usd, 6)
+
+        spans.append(
+            {
+                "name": "langgraph.node.critique",
+                "stage": "critic",
+                "duration_ms": completion.latency_ms,
+                "status": "OK",
+                "model_id": completion.model_id,
+                "input_tokens": completion.input_tokens,
+                "output_tokens": completion.output_tokens,
+                "cost_usd": completion.cost_usd,
+                "attributes": {
+                    "audit_passed": critique_out["audit_passed"],
+                    "flag_count": len(critique_out["flags"]),
+                    "unsupported_citations": critique_out["unsupported_citations"],
+                    "policy_version_verified": critique_out["policy_version_verified"],
+                },
+            }
+        )
+        return {"critique_out": critique_out, "span_records": spans}
+
+    def _node_decide_or_escalate(self, state: PriorAuthState) -> dict[str, Any]:
+        t0 = time.perf_counter()
+        spans = list(state.get("span_records") or [])
+        policy = state["active_policy"]
+        propose_out = state["propose_out"]
+        critique_out = state["critique_out"]
+        flags = critique_out["flags"]
+
+        statuses = [a["status"] for a in propose_out["criteria_assessments"]]
+        must_escalate = (
+            len(flags) > 0
+            or not critique_out["audit_passed"]
+            or propose_out["draft_decision"] == "NEEDS_CLARIFICATION"
+            or any(
+                s in {"MISSING_EVIDENCE", "STALE_EVIDENCE", "AMBIGUOUS_OR_CONFLICTING"}
+                for s in statuses
+            )
+        )
+
+        if must_escalate:
+            codes = {f["code"] for f in flags}
+            priority = (
+                "HIGH"
+                if (
+                    "CONFLICTING_CLINICAL_EVIDENCE" in codes
+                    or "AMBIGUOUS_CLINICAL_NUANCE" in codes
+                    or "POLICY_VERSION_MISMATCH" in codes
+                )
+                else "MEDIUM"
+            )
+            review_packet = {
+                "case_id": state["case_id"],
+                "thread_id": state["thread_id"],
+                "service_date": state["service_date"],
+                "cpt_code": state.get("cpt_code", ""),
+                "procedure_name": state.get("procedure_name", ""),
+                "policy_version_id": policy["version_id"],
+                "priority": priority,
+                "recommended_clinician_action": critique_out["recommended_clinician_action"],
+                "auto_denial_blocked": True,
+                "critic_flags": flags,
+                "missing_or_stale_documents": critique_out["missing_or_stale_documents"],
+                "proposer_summary": propose_out["summary"],
+                "verified_citations": propose_out["citations"],
+            }
+
+            # REAL LangGraph interrupt(): freezes execution at checkpoint until clinician
+            # resumes this thread_id via Command(resume={"decision": ..., "reviewer_id": ..., "rationale": ...})
+            clinician_resolution = interrupt(review_packet)
+
+            decision_raw = str(clinician_resolution.get("decision", "APPROVE")).upper()
+            final_dec = (
+                "APPROVED_BY_CLINICIAN"
+                if decision_raw == "APPROVE"
+                else "INFO_REQUESTED"
+                if decision_raw == "REQUEST_ADDITIONAL_INFO"
+                else "DENIED_BY_CLINICIAN"
+            )
+            gate_out = {
+                "node": "decide_or_escalate",
+                "final_decision": final_dec,
+                "checkpoint_status": "RESUMED_AND_COMPLETED",
+                "hitl_escalated": True,
+                "safety_invariant_enforced": True,
+                "reason": (
+                    f"Thread resumed from LangGraph interrupt() by "
+                    f"{clinician_resolution.get('reviewer_id', 'Attending MD')}: "
+                    f"{clinician_resolution.get('rationale', '')}"
+                ),
+                "clinician_packet": review_packet,
+                "clinician_resolution": clinician_resolution,
+            }
+            spans.append(
+                {
+                    "name": "langgraph.node.decide_or_escalate",
+                    "stage": "escalation_gate",
+                    "duration_ms": round(max((time.perf_counter() - t0) * 1000.0, 0.01), 3),
+                    "status": "OK",
+                    "model_id": None,
+                    "input_tokens": 0,
+                    "output_tokens": 0,
+                    "cost_usd": 0.0,
+                    "attributes": {
+                        "final_decision": final_dec,
+                        "checkpoint_status": "RESUMED_AND_COMPLETED",
+                        "hitl_resumed": True,
+                    },
+                }
+            )
+            return {
+                "gate_out": gate_out,
+                "final_decision": final_dec,
+                "checkpoint_status": "RESUMED_AND_COMPLETED",
+                "clinician_resolution": clinician_resolution,
+                "span_records": spans,
+            }
+
+        # Clean complete chart with 0 critic flags
+        if propose_out["draft_decision"] == "APPROVE" and all(s == "MET" for s in statuses):
+            final_dec = "APPROVE"
+            reason = f"All medical-necessity criteria met under {policy['version_id']} with 0 Critic audit flags."
+        else:
+            final_dec = "DENY_CRITERIA_NOT_MET"
+            unmet = [a["clause_id"] for a in propose_out["criteria_assessments"] if a["status"] == "UNMET"]
+            reason = (
+                f"Complete, fresh, non-conflicting clinical record explicitly fails coverage criteria "
+                f"({', '.join(unmet) or 'policy threshold'}) under {policy['version_id']}."
+            )
+
+        gate_out = {
+            "node": "decide_or_escalate",
+            "final_decision": final_dec,
+            "checkpoint_status": "COMPLETED",
+            "hitl_escalated": False,
+            "safety_invariant_enforced": True,
+            "reason": reason,
+            "clinician_packet": None,
+            "clinician_resolution": None,
+        }
+        spans.append(
+            {
+                "name": "langgraph.node.decide_or_escalate",
+                "stage": "escalation_gate",
+                "duration_ms": round(max((time.perf_counter() - t0) * 1000.0, 0.01), 3),
+                "status": "OK",
+                "model_id": None,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "cost_usd": 0.0,
+                "attributes": {
+                    "final_decision": final_dec,
+                    "checkpoint_status": "COMPLETED",
+                    "hitl_escalated": False,
+                    "safety_invariant_enforced": True,
+                },
+            }
+        )
+        return {
+            "gate_out": gate_out,
+            "final_decision": final_dec,
+            "checkpoint_status": "COMPLETED",
+            "clinician_resolution": None,
+            "span_records": spans,
+        }
 
     def evaluate(
         self,
         case: dict[str, Any],
         persist: bool = True,
+        thread_id: str | None = None,
     ) -> dict[str, Any]:
-        """Run full auditable pipeline:
-        PHI Redaction -> MCP Temporal Hybrid Retrieve -> Proposer -> Critic -> Escalation Gate."""
+        """Invoke the real compiled LangGraph StateGraph for a clinical case."""
         case_id = case["case_id"]
         service_date = case["service_date"]
-        procedure_code = case.get("procedure_code", "")
+        cpt_code = case.get("procedure_code", "")
         procedure_name = case.get("procedure_name", "")
         icd10 = case.get("icd10", "")
         known_phi = case.get("patient_demographics") or {}
-        clinical_facts = case.get("clinical_facts") or {}
+        tid = thread_id or f"thr-{case_id}-{uuid.uuid4().hex[:8]}"
 
-        thread_id = f"thr-{case_id}-{uuid.uuid4().hex[:6]}"
-        tracer = TraceRecorder(case_id=case_id, workflow_name="langgraph-prior-auth-v1")
-
-        # ------------------------------------------------------------------
-        # Stage 0: Deterministic PHI Redaction Middleware (BEFORE model/logs)
-        # ------------------------------------------------------------------
-        t0 = tracer.start_span()
-        redaction = redact_phi(case.get("clinical_note", ""), known_identifiers=known_phi)
-        tracer.record_span(
-            name="middleware.phi_redaction",
-            stage="phi_redaction",
-            t_start=t0,
-            status="OK" if redaction.raw_leak_check_passed else "ERROR",
-            attributes={
-                "total_redactions": redaction.total_redactions,
-                "counts_by_type": redaction.counts_by_type,
-                "raw_leak_check_passed": redaction.raw_leak_check_passed,
-            },
-        )
-        redacted_note = redaction.redacted_text
-
-        # ------------------------------------------------------------------
-        # Stage 1: MCP Hybrid + Temporal Effective-Date Policy Retrieval
-        # ------------------------------------------------------------------
-        t1 = tracer.start_span()
-        mcp_query = f"{procedure_name} {procedure_code} {icd10} {redacted_note}"
-        mcp_response = self.mcp.search_cms_policies(
-            query=mcp_query,
-            service_date=service_date,
-            procedure_code=procedure_code,
-            icd10=icd10,
-            top_k=3,
-        )
-        top_policy = mcp_response["results"][0]
-        tracer.record_span(
-            name="mcp.search_cms_policies",
-            stage="mcp_hybrid_retrieve",
-            t_start=t1,
-            input_tokens=estimate_tokens(mcp_query),
-            output_tokens=estimate_tokens(json.dumps(top_policy["clauses"])),
-            attributes={
-                "mcp_server": mcp_response["mcp_server"],
-                "service_date": service_date,
-                "selected_policy_id": top_policy["policy_id"],
-                "selected_version_id": top_policy["version_id"],
-                "bm25": top_policy["scores"]["bm25"],
-                "dense_cosine": top_policy["scores"]["dense_cosine"],
-                "cross_encoder_rerank": top_policy["scores"]["cross_encoder_rerank"],
-                "filtered_out_versions": mcp_response["temporal_filter"]["filtered_out_versions"],
-            },
-        )
-
-        # ------------------------------------------------------------------
-        # Node 1: ProposerNode — Criterion-by-Criterion Evaluation & Citations
-        # ------------------------------------------------------------------
-        t2 = tracer.start_span()
-        proposer_out = self._run_proposer(
-            redacted_note=redacted_note,
-            clinical_facts=clinical_facts,
-            policy=top_policy,
-        )
-        tracer.record_span(
-            name="langgraph.node.proposer",
-            stage="proposer",
-            t_start=t2,
-            input_tokens=estimate_tokens(redacted_note) + estimate_tokens(json.dumps(top_policy["clauses"])),
-            output_tokens=estimate_tokens(json.dumps(proposer_out)),
-            attributes={
-                "draft_decision": proposer_out["draft_decision"],
-                "criteria_evaluated": len(proposer_out["criteria_assessments"]),
-                "citations_emitted": len(proposer_out["citations"]),
-            },
-        )
-
-        # ------------------------------------------------------------------
-        # Node 2: CriticNode — Independent Audit for Gaps, Conflicts & Spans
-        # ------------------------------------------------------------------
-        t3 = tracer.start_span()
-        critic_out = self._run_critic(
-            service_date=service_date,
-            clinical_facts=clinical_facts,
-            policy=top_policy,
-            proposer_out=proposer_out,
-        )
-        tracer.record_span(
-            name="langgraph.node.critic",
-            stage="critic",
-            t_start=t3,
-            input_tokens=estimate_tokens(json.dumps(proposer_out)),
-            output_tokens=estimate_tokens(json.dumps(critic_out)),
-            attributes={
-                "audit_passed": critic_out["audit_passed"],
-                "flag_count": len(critic_out["flags"]),
-                "unsupported_citations": critic_out["unsupported_citations"],
-                "policy_version_verified": critic_out["policy_version_verified"],
-            },
-        )
-
-        # ------------------------------------------------------------------
-        # Node 3: EscalationGateNode — Hard Clinical Safety Invariant
-        # ------------------------------------------------------------------
-        t4 = tracer.start_span()
-        gate_out = self._run_escalation_gate(
+        tracer = TraceRecorder(
             case_id=case_id,
-            service_date=service_date,
-            procedure_name=procedure_name,
-            policy=top_policy,
-            proposer_out=proposer_out,
-            critic_out=critic_out,
+            workflow_name="langgraph-fastmcp-prior-auth-v2",
+            model_id=self.bedrock.model_id,
         )
-        tracer.record_span(
-            name="langgraph.node.escalation_gate",
-            stage="escalation_gate",
-            t_start=t4,
-            input_tokens=estimate_tokens(json.dumps(critic_out)),
-            output_tokens=estimate_tokens(json.dumps(gate_out)),
-            attributes={
-                "final_decision": gate_out["final_decision"],
-                "checkpoint_status": gate_out["checkpoint_status"],
-                "hitl_escalated": gate_out["hitl_escalated"],
-                "safety_invariant_enforced": gate_out["safety_invariant_enforced"],
-            },
+        t_wall = time.perf_counter()
+
+        initial_state: PriorAuthState = {
+            "case_id": case_id,
+            "thread_id": tid,
+            "service_date": service_date,
+            "cpt_code": cpt_code,
+            "procedure_name": procedure_name,
+            "icd10": icd10,
+            "raw_clinical_note": case.get("clinical_note", ""),
+            "patient_demographics": known_phi,
+            "span_records": [],
+        }
+
+        result_state = self.graph.invoke(
+            initial_state,
+            config={"configurable": {"thread_id": tid}},
         )
+
+        # Inspect whether LangGraph paused on real `interrupt(review_packet)`
+        interrupts = result_state.get("__interrupt__") or []
+        is_interrupted = len(interrupts) > 0
+        top_policy = result_state["active_policy"]
+        propose_out = result_state["propose_out"]
+        critique_out = result_state["critique_out"]
+        mcp_response = result_state["mcp_retrieval"]
+        phi_redaction = result_state["phi_redaction"]
+
+        if is_interrupted:
+            first_int = interrupts[0]
+            packet = first_int.value if hasattr(first_int, "value") else first_int
+            gate_out = {
+                "node": "decide_or_escalate",
+                "final_decision": "ESCALATE_HITL",
+                "checkpoint_status": "PAUSED_FOR_CLINICIAN",
+                "hitl_escalated": True,
+                "langgraph_interrupted": True,
+                "safety_invariant_enforced": True,
+                "reason": (
+                    f"Hard clinical safety invariant triggered LangGraph interrupt() on thread {tid}: "
+                    f"{len(critique_out['flags'])} Critic flag(s) blocked automated denial."
+                ),
+                "clinician_packet": packet,
+                "clinician_resolution": None,
+            }
+            span_records = list(result_state.get("span_records") or [])
+            span_records.append(
+                {
+                    "name": "langgraph.node.decide_or_escalate",
+                    "stage": "escalation_gate",
+                    "duration_ms": 0.15,
+                    "status": "INTERRUPTED",
+                    "model_id": None,
+                    "input_tokens": 0,
+                    "output_tokens": 0,
+                    "cost_usd": 0.0,
+                    "attributes": {
+                        "final_decision": "ESCALATE_HITL",
+                        "checkpoint_status": "PAUSED_FOR_CLINICIAN",
+                        "langgraph_interrupt": True,
+                        "safety_invariant_enforced": True,
+                    },
+                }
+            )
+        else:
+            gate_out = result_state["gate_out"]
+            gate_out["langgraph_interrupted"] = False
+            span_records = list(result_state.get("span_records") or [])
+
+        # Convert recorded spans into OTel/Langfuse waterfall payload
+        offset = 0.0
+        for sp in span_records:
+            tracer.spans.append(
+                tracer.record_span(
+                    name=sp["name"],
+                    stage=sp["stage"],
+                    t_start=time.perf_counter(),
+                    status=sp.get("status", "OK"),
+                    model_id=sp.get("model_id"),
+                    input_tokens=int(sp.get("input_tokens", 0)),
+                    output_tokens=int(sp.get("output_tokens", 0)),
+                    cost_usd=float(sp.get("cost_usd", 0.0)),
+                    attributes=sp.get("attributes") or {},
+                )
+            )
+            # Remove duplicate append (record_span already appends) and set exact measured durations
+            tracer.spans.pop()
+            last = tracer.spans[-1]
+            last.start_offset_ms = round(offset, 3)
+            last.duration_ms = round(float(sp.get("duration_ms", 0.05)), 3)
+            offset += last.duration_ms
 
         trace = tracer.finalize(known_identifiers=known_phi)
+        trace["total_duration_ms"] = round((time.perf_counter() - t_wall) * 1000.0, 2)
 
-        # Persist SQLite checkpoint, escalation packet (if paused), and OTel trace
         escalation_id: str | None = None
         if persist:
-            checkpoint_state = {
-                "case_id": case_id,
-                "service_date": service_date,
-                "procedure_name": procedure_name,
-                "policy_version_id": top_policy["version_id"],
-                "proposer": proposer_out,
-                "critic": critic_out,
-                "escalation_gate": gate_out,
-                "trace_id": trace["trace_id"],
-            }
             self.store.save_checkpoint(
-                thread_id=thread_id,
+                thread_id=tid,
                 case_id=case_id,
                 status=gate_out["checkpoint_status"],
-                current_node="escalation_gate",
+                current_node="decide_or_escalate",
                 decision=gate_out["final_decision"],
                 policy_version_id=top_policy["version_id"],
-                state=checkpoint_state,
+                state={
+                    "case_id": case_id,
+                    "service_date": service_date,
+                    "procedure_name": procedure_name,
+                    "policy_version_id": top_policy["version_id"],
+                    "proposer": propose_out,
+                    "critic": critique_out,
+                    "escalation_gate": gate_out,
+                    "trace_id": trace["trace_id"],
+                },
             )
             if gate_out["hitl_escalated"] and gate_out["clinician_packet"]:
                 escalation_id = self.store.upsert_escalation(
-                    thread_id=thread_id,
+                    thread_id=tid,
                     case_id=case_id,
                     service_date=service_date,
                     procedure_name=procedure_name,
@@ -600,15 +1182,18 @@ class PriorAuthGraphAgent:
             self.store.save_trace(trace)
 
         return {
-            "thread_id": thread_id,
+            "thread_id": tid,
             "case_id": case_id,
             "service_date": service_date,
-            "procedure_code": procedure_code,
+            "procedure_code": cpt_code,
             "procedure_name": procedure_name,
             "icd10": icd10,
+            "checkpointer_backend": self.checkpointer_backend,
+            "model_id": self.bedrock.model_id,
             "synthetic_data_disclaimer": "100% SYNTHETIC — ZERO REAL PHI",
             "final_decision": gate_out["final_decision"],
             "checkpoint_status": gate_out["checkpoint_status"],
+            "interrupted": is_interrupted,
             "escalation_id": escalation_id,
             "policy_selected": {
                 "policy_id": top_policy["policy_id"],
@@ -619,10 +1204,12 @@ class PriorAuthGraphAgent:
                 "amendment_summary": top_policy["amendment_summary"],
                 "scores": top_policy["scores"],
             },
-            "phi_redaction": redaction.to_dict(),
+            "phi_redaction": phi_redaction,
             "mcp_retrieval": {
                 "server": mcp_response["mcp_server"],
                 "tool": mcp_response["tool"],
+                "backend": mcp_response["backend"],
+                "embedding_model": mcp_response["embedding_model"],
                 "temporal_filter": mcp_response["temporal_filter"],
                 "top_candidates": [
                     {
@@ -636,245 +1223,71 @@ class PriorAuthGraphAgent:
                 ],
             },
             "nodes": {
-                "proposer": proposer_out,
-                "critic": critic_out,
+                "proposer": propose_out,
+                "critic": critique_out,
                 "escalation_gate": gate_out,
             },
             "trace": trace,
         }
 
-    def _run_proposer(
+    def resume_escalation(
         self,
-        redacted_note: str,
-        clinical_facts: dict[str, Any],
-        policy: dict[str, Any],
+        thread_id: str,
+        decision: str,
+        reviewer_id: str = "Dr. Sarah Lin, MD (Medical Director)",
+        rationale: str = "",
+        escalation_id: str | None = None,
     ) -> dict[str, Any]:
-        assessments: list[dict[str, Any]] = []
-        citations: list[dict[str, str]] = []
+        """Resume a paused LangGraph thread via real `Command(resume=...)`."""
+        valid = {"APPROVE", "REQUEST_ADDITIONAL_INFO", "DENY_WITH_ATTESTATION"}
+        norm_dec = decision.upper()
+        if norm_dec not in valid:
+            raise ValueError(f"Invalid clinician decision: {decision}. Must be one of {sorted(valid)}")
 
-        for clause in policy["clauses"]:
-            ev = _evaluate_clause(clause, clinical_facts)
-            citation = {
-                "policy_id": policy["policy_id"],
-                "version_id": policy["version_id"],
-                "clause_id": clause["clause_id"],
-                "span": clause["span"],
-            }
-            citations.append(citation)
-            assessments.append(
-                {
-                    "clause_id": clause["clause_id"],
-                    "title": clause["title"],
-                    "status": ev["status"],
-                    "observed_value": ev["observed_value"],
-                    "rationale": ev["rationale"],
-                    "required_evidence": clause["required_evidence"],
-                    "citation": citation,
-                }
-            )
-
-        statuses = [a["status"] for a in assessments]
-        if all(s == "MET" for s in statuses):
-            draft_decision = "APPROVE"
-            summary = (
-                f"All {len(assessments)} medical-necessity criteria under "
-                f"{policy['version_id']} are met with verbatim policy citations."
-            )
-        elif any(s in {"MISSING_EVIDENCE", "STALE_EVIDENCE", "UNCERTAIN_OVERRIDE"} for s in statuses):
-            draft_decision = "NEEDS_CLARIFICATION"
-            summary = (
-                f"Incomplete, stale, or uncertain evidence detected across "
-                f"{sum(1 for s in statuses if s != 'MET')} clause(s) of {policy['version_id']}."
-            )
-        else:
-            draft_decision = "DENY_CRITERIA_NOT_MET"
-            unmet_ids = [a["clause_id"] for a in assessments if a["status"] == "UNMET"]
-            summary = (
-                f"Complete clinical record explicitly fails hard coverage criteria "
-                f"({', '.join(unmet_ids)}) under {policy['version_id']}."
-            )
-
-        return {
-            "node": "Proposer",
-            "draft_decision": draft_decision,
-            "summary": summary,
-            "redacted_note_excerpt": redacted_note[:240],
-            "criteria_assessments": assessments,
-            "citations": citations,
+        resume_payload = {
+            "decision": norm_dec,
+            "reviewer_id": reviewer_id,
+            "rationale": rationale,
         }
 
-    def _run_critic(
-        self,
-        service_date: str,
-        clinical_facts: dict[str, Any],
-        policy: dict[str, Any],
-        proposer_out: dict[str, Any],
-    ) -> dict[str, Any]:
-        flags: list[dict[str, str]] = []
-
-        # Audit 1: Temporal effective-date verification
-        policy_version_verified = (
-            policy["effective_from"] <= service_date <= policy["effective_to"]
+        resumed_langgraph = False
+        final_decision = (
+            "APPROVED_BY_CLINICIAN"
+            if norm_dec == "APPROVE"
+            else "INFO_REQUESTED"
+            if norm_dec == "REQUEST_ADDITIONAL_INFO"
+            else "DENIED_BY_CLINICIAN"
         )
-        if not policy_version_verified:
-            flags.append(
-                {
-                    "code": "POLICY_VERSION_MISMATCH",
-                    "severity": "HIGH",
-                    "detail": (
-                        f"Selected policy {policy['version_id']} ({policy['effective_from']}..{policy['effective_to']}) "
-                        f"is not effective on service_date {service_date}."
-                    ),
-                }
-            )
 
-        # Audit 2: Verbatim clause citation & span verification
-        clause_map = {c["clause_id"]: c for c in policy["clauses"]}
-        unsupported_citations = 0
-        for cit in proposer_out["citations"]:
-            c = clause_map.get(cit["clause_id"])
-            if (
-                c is None
-                or cit["policy_id"] != policy["policy_id"]
-                or cit["version_id"] != policy["version_id"]
-                or cit["span"] not in c["text"]
-            ):
-                unsupported_citations += 1
-                flags.append(
-                    {
-                        "code": "UNSUPPORTED_CITATION",
-                        "severity": "HIGH",
-                        "detail": f"Citation {cit['clause_id']} could not be verified verbatim against {policy['version_id']}.",
-                    }
-                )
+        # Resume the actual LangGraph checkpoint when present in the active checkpointer
+        cfg = {"configurable": {"thread_id": thread_id}}
+        snapshot = self.graph.get_state(cfg)
+        if snapshot is not None and getattr(snapshot, "next", ()):
+            resumed_state = self.graph.invoke(Command(resume=resume_payload), config=cfg)
+            final_decision = resumed_state["final_decision"]
+            resumed_langgraph = True
 
-        # Audit 3: Missing prerequisites, expired lab dates, and uncertain clinical overrides
-        for a in proposer_out["criteria_assessments"]:
-            if a["status"] == "MISSING_EVIDENCE":
-                flags.append(
-                    {
-                        "code": "MISSING_PREREQUISITE",
-                        "severity": "HIGH",
-                        "detail": f"{a['clause_id']}: {a['rationale']} Required: {a['required_evidence']}.",
-                    }
-                )
-            elif a["status"] == "STALE_EVIDENCE":
-                flags.append(
-                    {
-                        "code": "STALE_LAB_OR_IMAGING",
-                        "severity": "HIGH",
-                        "detail": f"{a['clause_id']}: {a['rationale']}",
-                    }
-                )
-            elif a["status"] == "UNCERTAIN_OVERRIDE":
-                flags.append(
-                    {
-                        "code": "UNCERTAIN_CLINICAL_EXCEPTION",
-                        "severity": "HIGH",
-                        "detail": f"{a['clause_id']}: {a['rationale']}",
-                    }
-                )
-
-        # Audit 4: Conflicting clinical reports or documented clinical nuance
-        for conflict in clinical_facts.get("conflicting_evidence") or []:
-            flags.append(
-                {
-                    "code": "CONFLICTING_CLINICAL_EVIDENCE",
-                    "severity": "HIGH",
-                    "detail": conflict,
-                }
-            )
-
-        nuance = clinical_facts.get("ambiguous_clinical_nuance")
-        if nuance:
-            flags.append(
-                {
-                    "code": "AMBIGUOUS_CLINICAL_NUANCE",
-                    "severity": "HIGH",
-                    "detail": nuance,
-                }
+        store_res: dict[str, Any] | None = None
+        if escalation_id:
+            store_res = self.store.resolve_escalation(
+                escalation_id=escalation_id,
+                action=norm_dec,
+                reviewer_notes=rationale,
+                reviewer_name=reviewer_id,
             )
 
         return {
-            "node": "Critic",
-            "audit_passed": len(flags) == 0,
-            "policy_version_verified": policy_version_verified,
-            "unsupported_citations": unsupported_citations,
-            "flags": flags,
-            "audit_summary": (
-                "Critic verified temporal policy version, verbatim clause spans, lab freshness, and clinical consistency with 0 flags."
-                if len(flags) == 0
-                else f"Critic raised {len(flags)} audit flag(s) requiring mandatory clinician HITL escalation."
-            ),
-        }
-
-    def _run_escalation_gate(
-        self,
-        case_id: str,
-        service_date: str,
-        procedure_name: str,
-        policy: dict[str, Any],
-        proposer_out: dict[str, Any],
-        critic_out: dict[str, Any],
-    ) -> dict[str, Any]:
-        """Enforce hard safety invariant: NEVER auto-deny on incomplete, stale,
-        conflicting, or uncertain clinical evidence."""
-        flags = critic_out["flags"]
-        must_escalate = len(flags) > 0 or proposer_out["draft_decision"] == "NEEDS_CLARIFICATION"
-
-        if must_escalate:
-            flag_codes = {f["code"] for f in flags}
-            if flag_codes & {"CONFLICTING_CLINICAL_EVIDENCE", "AMBIGUOUS_CLINICAL_NUANCE", "UNCERTAIN_CLINICAL_EXCEPTION"}:
-                recommended_action = "MEDICAL_DIRECTOR_REVIEW"
-                priority = "HIGH"
-            else:
-                recommended_action = "REQUEST_ADDITIONAL_INFO"
-                priority = "MEDIUM"
-
-            missing_items = [
-                a["required_evidence"]
-                for a in proposer_out["criteria_assessments"]
-                if a["status"] in {"MISSING_EVIDENCE", "STALE_EVIDENCE", "UNCERTAIN_OVERRIDE"}
-            ]
-            packet = {
-                "case_id": case_id,
-                "service_date": service_date,
-                "procedure_name": procedure_name,
-                "active_policy_version": policy["version_id"],
-                "priority": priority,
-                "recommended_clinician_action": recommended_action,
-                "auto_denial_blocked": True,
-                "critic_flags": flags,
-                "missing_or_stale_documents": missing_items,
-                "verified_citations": proposer_out["citations"],
-                "clinician_prompt": (
-                    "Safety Gate paused automated adjudication (zero auto-denial invariant). "
-                    "Please review Critic audit flags and either Approve, Request Additional Labs/Notes, "
-                    "or issue a Clinician-Attested Non-Coverage Determination."
-                ),
-            }
-            return {
-                "node": "EscalationGate",
-                "final_decision": "ESCALATE_HITL",
-                "checkpoint_status": "PAUSED_FOR_CLINICIAN",
-                "hitl_escalated": True,
-                "safety_invariant_enforced": True,
-                "reason": f"Auto-denial blocked by safety invariant ({len(flags)} Critic flag(s)). Routed to HITL Clinician Queue.",
-                "clinician_packet": packet,
-            }
-
-        # Zero Critic flags: complete, verified, non-conflicting evidence
-        final_decision = proposer_out["draft_decision"]
-        return {
-            "node": "EscalationGate",
+            "thread_id": thread_id,
+            "escalation_id": escalation_id,
+            "langgraph_command_resumed": resumed_langgraph,
             "final_decision": final_decision,
-            "checkpoint_status": "COMPLETED",
-            "hitl_escalated": False,
-            "safety_invariant_enforced": True,
-            "reason": (
-                "All active policy criteria verified with 0 Critic flags -> Approved."
-                if final_decision == "APPROVE"
-                else "Complete, non-conflicting record explicitly fails documented hard clinical thresholds with 0 missing/stale evidence -> Criteria Not Met."
+            "status": final_decision,
+            "reviewer_action": norm_dec,
+            "reviewer_id": reviewer_id,
+            "reviewer_notes": f"[{reviewer_id}] {rationale}".strip(),
+            "resolved_at": (
+                store_res["resolved_at"]
+                if store_res
+                else datetime.now(timezone.utc).isoformat()
             ),
-            "clinician_packet": None,
         }

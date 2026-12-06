@@ -1,8 +1,18 @@
-"""FastAPI application for the Auditable Healthcare Prior-Authorization Agent."""
+"""FastAPI application for the Auditable Clinical Prior-Authorization Agent.
+
+Exposes REST endpoints backed by:
+  - Deterministic HIPAA Safe-Harbor PHI Redaction Middleware
+  - FastMCP Temporal Hybrid CMS Policy Server (SQL-first + Titan Embed V2 + BM25 + RRF + rerank)
+  - Compiled LangGraph StateGraph (retrieve -> propose -> critique -> decide_or_escalate)
+    with PostgresSaver/MemorySaver checkpointing and real `interrupt()` / `Command(resume=...)`
+  - Live AWS Bedrock Claude Haiku 4.5 (or recorded live Bedrock replay when offline)
+  - OpenTelemetry & Langfuse trace waterfall verification
+"""
 
 from __future__ import annotations
 
 import json
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
@@ -11,8 +21,10 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
+from backend.app.bedrock_client import BedrockClient
 from backend.app.graph import CheckpointStore, PriorAuthGraphAgent
-from backend.app.mcp_server import CMSPolicyMCPServer
+from backend.app.mcp_server import CMSPolicyRetriever
+from backend.app.replay_client import RecordedBedrockClient
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CASES_PATH = REPO_ROOT / "data" / "synthetic_cases.json"
@@ -20,26 +32,39 @@ BENCHMARK_PATH = REPO_ROOT / "benchmarks" / "results.json"
 
 
 def _load_cases() -> list[dict[str, Any]]:
-    raw = json.loads(CASES_PATH.read_text(encoding="utf-8"))
-    return raw["cases"]
+    return json.loads(CASES_PATH.read_text(encoding="utf-8"))["cases"]
 
 
-mcp_server = CMSPolicyMCPServer()
+def _build_default_client() -> tuple[BedrockClient, bool]:
+    use_live = os.environ.get("USE_LIVE_BEDROCK", "0") == "1"
+    if use_live:
+        return BedrockClient(), True
+    return RecordedBedrockClient(allow_live_fallback=True), False
+
+
+_bedrock_client, _live_embed = _build_default_client()
+mcp_server = CMSPolicyRetriever(bedrock_client=_bedrock_client)
 store = CheckpointStore()
-agent = PriorAuthGraphAgent(mcp_server=mcp_server, store=store)
+agent = PriorAuthGraphAgent(
+    mcp_server=mcp_server,
+    store=store,
+    bedrock_client=_bedrock_client,
+    use_live_bedrock_embeddings=_live_embed,
+)
 
 
 def _seed_initial_escalations() -> None:
-    """Seed representative escalated cases into SQLite on fresh start so the HITL
-    Clinician Queue is immediately inspectable."""
+    """Seed representative escalated cases on fresh startup so the HITL Clinician Queue
+    contains real LangGraph interrupted threads ready for `Command(resume=...)`."""
     if store.list_escalations():
         return
-    cases = _load_cases()
-    seed_ids = ["PA-SYN-041", "PA-SYN-042", "PA-SYN-037", "PA-SYN-045", "PA-SYN-022"]
-    by_id = {c["case_id"]: c for c in cases}
-    for cid in seed_ids:
+    by_id = {c["case_id"]: c for c in _load_cases()}
+    for cid in ("PA-SYN-044", "PA-SYN-045", "PA-SYN-046", "PA-SYN-047", "PA-SYN-041"):
         if cid in by_id:
-            agent.evaluate(by_id[cid], persist=True)
+            try:
+                agent.evaluate(by_id[cid], persist=True)
+            except Exception:
+                pass
 
 
 @asynccontextmanager
@@ -49,13 +74,14 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="Auditable Healthcare Prior-Authorization Agent",
+    title="Auditable Clinical Prior-Authorization Agent",
     description=(
-        "LangGraph-style 3-node (Proposer -> Critic -> Escalation Gate) clinical prior-auth "
-        "engine with MCP temporal hybrid policy retrieval, HIPAA Safe-Harbor PHI redaction, "
-        "OpenTelemetry trace waterfalls, and SQLite HITL clinician queue. 100% synthetic data."
+        "LangGraph StateGraph (retrieve -> propose -> critique -> decide_or_escalate) with "
+        "FastMCP SQL-first temporal hybrid RAG (pgvector HNSW + Titan Embed V2 + BM25 + RRF), "
+        "AWS Bedrock Claude Haiku 4.5, deterministic HIPAA Safe-Harbor PHI redaction, "
+        "LangGraph interrupt()/Command(resume=...) HITL queue, and Langfuse/OTel telemetry."
     ),
-    version="1.0.0",
+    version="2.0.0",
     lifespan=lifespan,
 )
 
@@ -69,11 +95,11 @@ app.add_middleware(
 
 
 class EvaluateRequest(BaseModel):
-    case_id: str | None = Field(default=None, description="ID of a synthetic case (e.g., PA-SYN-028)")
+    case_id: str | None = Field(default=None, description="Synthetic case ID (e.g. PA-SYN-037)")
     custom_case: dict[str, Any] | None = Field(
         default=None, description="Optional ad-hoc synthetic clinical case payload"
     )
-    persist: bool = Field(default=True, description="Persist checkpoint, trace, and HITL escalation")
+    persist: bool = Field(default=True, description="Persist checkpoint, trace, and HITL queue entry")
 
 
 class EscalationResolutionRequest(BaseModel):
@@ -81,7 +107,7 @@ class EscalationResolutionRequest(BaseModel):
         ...,
         description="Clinician decision: APPROVE, REQUEST_ADDITIONAL_INFO, or DENY_WITH_ATTESTATION",
     )
-    reviewer_notes: str = Field(default="", description="Clinical rationale or requested lab instructions")
+    reviewer_notes: str = Field(default="", description="Clinical rationale or provider RFI details")
     reviewer_name: str = Field(default="Dr. Sarah Lin, MD (Medical Director)")
 
 
@@ -90,6 +116,10 @@ def health() -> dict[str, Any]:
     return {
         "status": "ok",
         "service": "clinical-prior-auth-agent",
+        "runtime": "LangGraph + FastMCP + AWS Bedrock",
+        "checkpointer": agent.checkpointer_backend,
+        "llm_model": agent.bedrock.model_id,
+        "embedding_model": agent.bedrock.embed_model_id,
         "synthetic_data_only": True,
         "phi_redaction_active": True,
         "mcp_server": mcp_server.SERVER_NAME,
@@ -102,6 +132,7 @@ def health() -> dict[str, Any]:
 def list_policies() -> dict[str, Any]:
     return {
         "metadata": mcp_server.metadata,
+        "embedding_metadata": mcp_server.embedding_metadata,
         "mcp_tools": mcp_server.list_tools(),
         "policies": mcp_server.list_policies(),
     }
@@ -158,19 +189,20 @@ def list_escalations(status: str | None = None) -> dict[str, Any]:
 
 @app.post("/api/escalations/{escalation_id}/resolve")
 def resolve_escalation(escalation_id: str, req: EscalationResolutionRequest) -> dict[str, Any]:
+    esc = store.get_escalation(escalation_id)
+    if esc is None:
+        raise HTTPException(status_code=404, detail=f"Escalation {escalation_id} not found")
+
     try:
-        resolved = store.resolve_escalation(
+        return agent.resume_escalation(
+            thread_id=esc["thread_id"],
+            decision=req.action,
+            reviewer_id=req.reviewer_name,
+            rationale=req.reviewer_notes,
             escalation_id=escalation_id,
-            action=req.action,
-            reviewer_notes=req.reviewer_notes,
-            reviewer_name=req.reviewer_name,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-    if resolved is None:
-        raise HTTPException(status_code=404, detail=f"Escalation {escalation_id} not found")
-    return resolved
 
 
 @app.get("/api/benchmark")

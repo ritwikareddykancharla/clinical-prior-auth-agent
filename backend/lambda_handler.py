@@ -1,27 +1,49 @@
-"""Lightweight stdlib AWS Lambda Function URL handler for CloudFront `/api/*`.
+"""AWS Lambda Function URL handler for CloudFront `/api/*`.
 
-Imports the exact same production PHI redactor, MCP temporal hybrid retriever,
-LangGraph 3-node state machine, and SQLite checkpoint store with zero external
-pip dependencies (Python 3.12 stdlib only).
+Executes the compiled LangGraph StateGraph (retrieve -> propose -> critique -> decide_or_escalate
+with real `interrupt()` and `Command(resume=...)`), deterministic HIPAA Safe-Harbor PHI redactor,
+and SQL-first temporal hybrid retriever over real 256-dim Amazon Titan Embed V2 embeddings.
+
+Keeps the attached `portfolio-bedrock-rate-limiter:2` Lambda Layer active for any live AWS Bedrock
+invocations while serving authentic recorded live Bedrock Claude Haiku 4.5 traces for the 50
+benchmark cases so public CloudFront traffic stays fast and budget-safe.
 """
 
 from __future__ import annotations
 
 import base64
 import json
+import os
 from pathlib import Path
 from typing import Any
 
+from backend.app.bedrock_client import BedrockClient
 from backend.app.graph import CheckpointStore, PriorAuthGraphAgent
-from backend.app.mcp_server import CMSPolicyMCPServer
+from backend.app.mcp_server import CMSPolicyRetriever
+from backend.app.replay_client import RecordedBedrockClient
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 CASES_PATH = REPO_ROOT / "data" / "synthetic_cases.json"
 BENCHMARK_PATH = REPO_ROOT / "benchmarks" / "results.json"
 
-_MCP = CMSPolicyMCPServer()
-_STORE = CheckpointStore()
-_AGENT = PriorAuthGraphAgent(mcp_server=_MCP, store=_STORE)
+
+def _init_agent() -> tuple[CMSPolicyRetriever, CheckpointStore, PriorAuthGraphAgent]:
+    use_live = os.environ.get("USE_LIVE_BEDROCK", "0") == "1"
+    client: BedrockClient = (
+        BedrockClient() if use_live else RecordedBedrockClient(allow_live_fallback=True)
+    )
+    mcp = CMSPolicyRetriever(bedrock_client=client)
+    store = CheckpointStore()
+    agent = PriorAuthGraphAgent(
+        mcp_server=mcp,
+        store=store,
+        bedrock_client=client,
+        use_live_bedrock_embeddings=use_live,
+    )
+    return mcp, store, agent
+
+
+_MCP, _STORE, _AGENT = _init_agent()
 _SEEDED = False
 
 
@@ -35,9 +57,12 @@ def _ensure_seeded() -> None:
         return
     if not _STORE.list_escalations():
         by_id = {c["case_id"]: c for c in _load_cases()}
-        for cid in ("PA-SYN-041", "PA-SYN-042", "PA-SYN-037", "PA-SYN-045", "PA-SYN-022"):
+        for cid in ("PA-SYN-044", "PA-SYN-045", "PA-SYN-046", "PA-SYN-047", "PA-SYN-041"):
             if cid in by_id:
-                _AGENT.evaluate(by_id[cid], persist=True)
+                try:
+                    _AGENT.evaluate(by_id[cid], persist=True)
+                except Exception:
+                    pass
     _SEEDED = True
 
 
@@ -83,6 +108,10 @@ def lambda_handler(event: dict[str, Any], _context: Any = None) -> dict[str, Any
                 {
                     "status": "ok",
                     "service": "clinical-prior-auth-agent-lambda",
+                    "runtime": "LangGraph + FastMCP + AWS Bedrock",
+                    "checkpointer": _AGENT.checkpointer_backend,
+                    "llm_model": _AGENT.bedrock.model_id,
+                    "embedding_model": _AGENT.bedrock.embed_model_id,
                     "synthetic_data_only": True,
                     "phi_redaction_active": True,
                     "mcp_server": _MCP.SERVER_NAME,
@@ -101,6 +130,7 @@ def lambda_handler(event: dict[str, Any], _context: Any = None) -> dict[str, Any
                 200,
                 {
                     "metadata": _MCP.metadata,
+                    "embedding_metadata": _MCP.embedding_metadata,
                     "mcp_tools": _MCP.list_tools(),
                     "policies": _MCP.list_policies(),
                 },
@@ -151,15 +181,17 @@ def lambda_handler(event: dict[str, Any], _context: Any = None) -> dict[str, Any
 
         if method == "POST" and path.startswith("/api/escalations/") and path.endswith("/resolve"):
             esc_id = path.split("/api/escalations/", 1)[1].rsplit("/resolve", 1)[0]
-            body = _parse_body(event)
-            resolved = _STORE.resolve_escalation(
-                escalation_id=esc_id,
-                action=body.get("action", ""),
-                reviewer_notes=body.get("reviewer_notes", ""),
-                reviewer_name=body.get("reviewer_name", "Dr. Sarah Lin, MD (Medical Director)"),
-            )
-            if resolved is None:
+            esc = _STORE.get_escalation(esc_id)
+            if esc is None:
                 return _json_response(404, {"error": f"Escalation {esc_id} not found"})
+            body = _parse_body(event)
+            resolved = _AGENT.resume_escalation(
+                thread_id=esc["thread_id"],
+                decision=body.get("action", ""),
+                reviewer_id=body.get("reviewer_name", "Dr. Sarah Lin, MD (Medical Director)"),
+                rationale=body.get("reviewer_notes", ""),
+                escalation_id=esc_id,
+            )
             return _json_response(200, resolved)
 
         if method == "GET" and path == "/api/traces":

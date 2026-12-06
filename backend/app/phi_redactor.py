@@ -1,8 +1,8 @@
 """Deterministic HIPAA Safe-Harbor PHI Redaction Middleware.
 
-Scrubs synthetic patient names, DOBs, MRNs, SSNs, phone numbers, and street
-addresses BEFORE any model/agent call or OpenTelemetry/LangFuse trace logging.
-Verifies zero raw identifier leaks into redacted payloads and trace spans.
+Scrubs synthetic patient names, DOBs, MRNs, SSNs, phone numbers, email addresses,
+and street addresses BEFORE any AWS Bedrock LLM/embedding call or Langfuse /
+OpenTelemetry trace serialization. Verifies zero raw identifier leaks.
 """
 
 from __future__ import annotations
@@ -15,6 +15,11 @@ from typing import Any
 _PATTERNS: list[tuple[str, re.Pattern[str], str]] = [
     ("SSN", re.compile(r"\b\d{3}-\d{2}-\d{4}\b"), "[REDACTED_SSN]"),
     ("MRN", re.compile(r"\bMRN-\d{5,10}\b", re.IGNORECASE), "[REDACTED_MRN]"),
+    (
+        "EMAIL",
+        re.compile(r"\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b"),
+        "[REDACTED_EMAIL]",
+    ),
     (
         "DOB",
         re.compile(
@@ -83,6 +88,7 @@ def redact_phi(
             "mrn": ("MRN", "[REDACTED_MRN]"),
             "ssn": ("SSN", "[REDACTED_SSN]"),
             "phone": ("PHONE", "[REDACTED_PHONE]"),
+            "email": ("EMAIL", "[REDACTED_EMAIL]"),
             "address": ("ADDRESS", "[REDACTED_ADDRESS]"),
         }
         for key, (entity_type, token) in mapping.items():
@@ -91,7 +97,7 @@ def redact_phi(
                 occurrences = working.count(raw_val)
                 working = working.replace(raw_val, token)
                 counts[entity_type] = counts.get(entity_type, 0) + occurrences
-            # Also scrub individual name parts if patient's last name appears in prose
+            # Also scrub individual name parts if patient's surname/first name appears in prose
             if key == "name" and raw_val:
                 for part in raw_val.split():
                     if len(part) >= 4:
@@ -119,19 +125,20 @@ def find_phi_leaks(
     payload_text: str,
     known_identifiers: dict[str, str] | None = None,
 ) -> list[str]:
-    """Scan any outbound prompt or serialized trace for raw synthetic PHI leaks."""
+    """Scan any outbound Bedrock prompt or serialized trace for raw synthetic PHI leaks."""
     leaks: list[str] = []
 
-    # Check high-specificity identifier regexes
     if re.search(r"\b\d{3}-\d{2}-\d{4}\b", payload_text):
         leaks.append("PATTERN:SSN")
     if re.search(r"\bMRN-\d{5,10}\b", payload_text, re.IGNORECASE):
         leaks.append("PATTERN:MRN")
     if re.search(r"\(\d{3}\)\s*\d{3}-\d{4}", payload_text):
         leaks.append("PATTERN:PHONE")
+    if re.search(r"\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b", payload_text):
+        leaks.append("PATTERN:EMAIL")
 
     if known_identifiers:
-        for key in ("name", "dob", "mrn", "ssn", "phone", "address"):
+        for key in ("name", "dob", "mrn", "ssn", "phone", "email", "address"):
             val = (known_identifiers.get(key) or "").strip()
             if val and val in payload_text:
                 leaks.append(f"IDENTIFIER:{key}")
@@ -139,7 +146,7 @@ def find_phi_leaks(
 
 
 def _build_safe_diff(original: str, redacted: str) -> list[dict[str, str]]:
-    """Build line-by-line synthetic preview diff (used only in UI Redaction Diff view)."""
+    """Build line-by-line synthetic preview diff for the Redaction Diff UI."""
     orig_lines = original.splitlines()
     red_lines = redacted.splitlines()
     max_len = max(len(orig_lines), len(red_lines))

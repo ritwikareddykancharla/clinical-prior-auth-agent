@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Clinical Prior-Auth Agent — Auditable LangGraph, Temporal MCP &amp; HITL</title>
+  <title>Clinical Prior-Auth Agent — LangGraph StateGraph, FastMCP Temporal Hybrid RAG &amp; AWS Bedrock</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -349,19 +349,19 @@
 
     .problem-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
     .story-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; margin-top: 1.35rem; }
-    .subsys-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.9rem; margin-bottom: 1.35rem; }
+    .subsys-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.35rem; }
     .subsys-card {
       background: var(--bg-card);
       border: 2px solid var(--border);
       box-shadow: var(--shadow-sm);
-      padding: 1rem;
+      padding: 1.05rem;
       border-top: 4px solid var(--accent);
       display: flex;
       flex-direction: column;
-      gap: 0.4rem;
+      gap: 0.45rem;
     }
-    .subsys-card h4 { font-size: 0.92rem; font-weight: 800; line-height: 1.3; }
-    .subsys-card p { font-size: 0.8rem; color: var(--ink-muted); line-height: 1.55; }
+    .subsys-card h4 { font-size: 0.96rem; font-weight: 800; line-height: 1.3; }
+    .subsys-card p { font-size: 0.82rem; color: var(--ink-muted); line-height: 1.55; }
 
     .problem-card {
       background: var(--bg-card);
@@ -636,7 +636,7 @@
         <span class="phi-dot"></span>
         100% Synthetic Clinical Charts &amp; Public CMS NCD/LCD Criteria · Zero Real PHI
       </span>
-      <span id="health-banner-meta">HIPAA Safe-Harbor Redaction Active · 10 Versioned Policies Indexed</span>
+      <span id="health-banner-meta">LangGraph + FastMCP + AWS Bedrock Claude Haiku 4.5 &amp; Titan Embed V2</span>
     </div>
   </div>
 
@@ -652,7 +652,7 @@
         <a class="nav-pill" href="#architecture">Architecture</a>
         <a class="nav-pill" href="#implementation">Implementation</a>
         <a class="nav-pill" href="#lab">Live Lab</a>
-        <a class="nav-pill" href="#benchmarks">Benchmarks</a>
+        <a class="nav-pill" href="#benchmarks">Bedrock Eval</a>
         <a class="nav-pill" href="https://github.com/ritwikareddykancharla/clinical-prior-auth-agent" target="_blank" rel="noopener">GitHub</a>
         <button class="btn btn-secondary" id="theme-btn" onclick="toggleTheme()">Dark Mode</button>
       </div>
@@ -663,12 +663,12 @@
   <nav class="sticky-toc" aria-label="Chapter Navigation">
     <div class="container sticky-toc-inner">
       <span class="toc-label">Chapters:</span>
-      <a class="toc-chip" href="#problem">01 · Problem</a>
+      <a class="toc-chip" href="#problem">01 · Healthcare Problem</a>
       <a class="toc-chip" href="#architecture">02 · Architecture</a>
-      <a class="toc-chip" href="#implementation">03 · Implementation</a>
-      <a class="toc-chip" href="#tradeoffs">04 · Trade-Offs</a>
-      <a class="toc-chip" href="#lab">05 · Live Clinical Lab</a>
-      <a class="toc-chip" href="#benchmarks">06 · Benchmarks</a>
+      <a class="toc-chip" href="#implementation">03 · Production Stack</a>
+      <a class="toc-chip" href="#tradeoffs">04 · Clinical ADRs</a>
+      <a class="toc-chip" href="#lab">05 · Live Clinical Workbench</a>
+      <a class="toc-chip" href="#benchmarks">06 · Live Bedrock 50-Case Eval</a>
     </div>
   </nav>
 
@@ -676,68 +676,68 @@
     <!-- HERO -->
     <section class="hero">
       <div class="hero-top-row">
-        <span class="eyebrow">LangGraph 3-Node State Machine · Temporal MCP Hybrid RAG · HIPAA Safe-Harbor · HITL Queue</span>
+        <span class="eyebrow">LangGraph StateGraph · FastMCP Temporal Hybrid RAG · pgvector HNSW · AWS Bedrock · HITL interrupt()</span>
         <span class="runtime-pill" id="live-status-pill"><span class="pulse-dot"></span>Live on AWS Lambda + CloudFront</span>
       </div>
-      <h1>An auditable clinical prior-authorization agent that never auto-denies uncertain care.</h1>
+      <h1>An auditable healthcare prior-authorization agent that never auto-denies incomplete or ambiguous care.</h1>
       <p class="hero-sub">
-        Single-pass vector RAG breaks on mid-year CMS policy amendments, silently auto-denies patients with missing labs, and leaks patient identifiers into model traces. This system enforces <strong>pre-LLM HIPAA Safe-Harbor PHI scrubbing</strong>, <strong>mandatory service-date effective-version MCP retrieval</strong> (<span class="mono">effective_from &lt;= service_date &lt;= effective_to</span>), and a <strong>3-node LangGraph audit loop</strong> (<span class="mono">Proposer → Critic → Escalation Gate</span>) backed by SQLite checkpoints and an interactive Clinician HITL Queue.
+        Single-pass vector RAG fails payer utilization management when Medicare coverage determinations change mid-year, silently auto-denies patients whose charts have missing or expired labs, and exposes Protected Health Information in inference logs. This production system enforces <strong>deterministic pre-LLM HIPAA Safe-Harbor PHI scrubbing</strong>, a <strong>FastMCP SQL-first temporal hybrid retriever</strong> (<span class="mono">pgvector</span> HNSW over <strong>Amazon Titan Text Embeddings V2</strong> + <span class="mono">tsvector</span> BM25 + Reciprocal Rank Fusion + reranking), and a compiled <strong>4-node LangGraph <span class="mono">StateGraph</span></strong> running <strong>Claude Haiku 4.5</strong> on AWS Bedrock with checkpointed <span class="mono">interrupt()</span> / <span class="mono">Command(resume=...)</span> clinician escalation.
       </p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="#lab">Run Live Clinical Trace &amp; PHI Diff</a>
-        <a class="btn btn-blue" href="#hitl-queue">Inspect HITL Clinician Queue</a>
-        <a class="btn btn-secondary" href="#benchmarks">View 50-Case Eval Matrix</a>
+        <a class="btn btn-primary" href="#lab">Run Live Trace &amp; Mid-Year Diff</a>
+        <a class="btn btn-blue" href="#hitl-queue">Resume HITL interrupt() Queue</a>
+        <a class="btn btn-secondary" href="#benchmarks">Inspect Live Bedrock 50-Case Eval</a>
         <a class="btn btn-secondary" href="https://github.com/ritwikareddykancharla/clinical-prior-auth-agent" target="_blank" rel="noopener">Source on GitHub ↗</a>
       </div>
 
       <div class="kpi-strip">
         <div class="card kpi-card">
           <div class="kpi-val" id="kpi-midyear">100.0%</div>
-          <div class="kpi-label">Mid-Year Policy Accuracy</div>
-          <div class="kpi-sub" id="kpi-midyear-sub">53.8% Naive RAG → 100.0% (13/13)</div>
+          <div class="kpi-label">Mid-Year Policy Accuracy (n = 8)</div>
+          <div class="kpi-sub" id="kpi-midyear-sub">62.5% Naive → 100.0% (8/8)</div>
         </div>
         <div class="card kpi-card" style="border-top-color:var(--blue);">
-          <div class="kpi-val" id="kpi-decision">100.0%</div>
-          <div class="kpi-label">50-Case Decision Accuracy</div>
-          <div class="kpi-sub" id="kpi-decision-sub">46.0% Naive RAG → 100.0% (+54 pp)</div>
+          <div class="kpi-val" id="kpi-decision">98.0%</div>
+          <div class="kpi-label">50-Case Live Bedrock Accuracy</div>
+          <div class="kpi-sub" id="kpi-decision-sub">78.0% Naive → 98.0% (+20.0 pp)</div>
         </div>
         <div class="card kpi-card" style="border-top-color:var(--pass);">
           <div class="kpi-val" id="kpi-autodenial">0.0%</div>
-          <div class="kpi-label">False Auto-Denials (Hard Gate)</div>
-          <div class="kpi-sub" id="kpi-autodenial-sub">70.0% Ambiguous → 0.0% (0/10)</div>
+          <div class="kpi-label">False Auto-Denials (Incomplete/Ambig.)</div>
+          <div class="kpi-sub" id="kpi-autodenial-sub">100.0% Naive → 0.0% (7/7 interrupt HITL)</div>
         </div>
         <div class="card kpi-card" style="border-top-color:var(--warn-border);">
           <div class="kpi-val" id="kpi-phi">0 / 50</div>
-          <div class="kpi-label">Raw PHI Leaks in OTel Traces</div>
-          <div class="kpi-sub" id="kpi-phi-sub">50/50 Naive → 0/50 Pre-Scrubbed</div>
+          <div class="kpi-label">Synthetic PHI Leaks in OTel/Langfuse</div>
+          <div class="kpi-sub" id="kpi-phi-sub">50/50 Naive → 0/50 Scrubbed</div>
         </div>
       </div>
 
       <div class="pipeline-bar">
         <div class="pipe-step"><span class="pipe-num">01</span>HIPAA PHI Redactor</div>
         <span class="pipe-arrow">→</span>
-        <div class="pipe-step"><span class="pipe-num">02</span>Temporal MCP Hybrid RAG</div>
+        <div class="pipe-step"><span class="pipe-num">02</span>FastMCP SQL-First Temporal Hybrid RAG</div>
         <span class="pipe-arrow">→</span>
-        <div class="pipe-step"><span class="pipe-num">03</span>Proposer Node (Citations)</div>
+        <div class="pipe-step"><span class="pipe-num">03</span>Propose (Bedrock Haiku 4.5)</div>
         <span class="pipe-arrow">→</span>
-        <div class="pipe-step"><span class="pipe-num">04</span>Critic Audit Node</div>
+        <div class="pipe-step"><span class="pipe-num">04</span>Critique (Bedrock Haiku 4.5)</div>
         <span class="pipe-arrow">→</span>
-        <div class="pipe-step"><span class="pipe-num">05</span>Escalation Gate + HITL</div>
+        <div class="pipe-step"><span class="pipe-num">05</span>interrupt() / Command(resume)</div>
       </div>
 
       <div class="story-grid">
         <div class="card" style="border-top:5px solid var(--fail-border);">
-          <span class="tag tag-fail" style="margin-bottom:0.5rem;">Single-Pass Naive Vector RAG Baseline</span>
-          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Version collisions, wrongful denials &amp; exposed patient charts</h3>
-          <p class="serif" style="font-size:0.97rem;color:var(--ink-muted);line-height:1.6;">
-            When Medicare amends <strong>CMS-NCD-220.6</strong> on July 1 (cutting lumbar MRI conservative therapy from 6 weeks to 4 weeks while adding an ODI &ge; 30 requirement), both H1 and H2 vectors sit in the same dense index. Naive top-k retrieval fetches the wrong half-year <strong>46.2% of the time</strong>, hallucinates unsupported clause spans (<strong>39.9%</strong>), auto-denies <strong>70%</strong> of ambiguous charts instead of requesting missing labs, and logs raw synthetic names, MRNs, and SSNs into every trace.
+          <span class="tag tag-fail" style="margin-bottom:0.5rem;">Baseline · Single-Pass Naive Vector RAG (Live Bedrock Haiku 4.5)</span>
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Temporal version collisions, wrongful auto-denials &amp; raw PHI in traces</h3>
+          <p class="serif" style="font-size:0.97rem;color:var(--ink-muted);line-height:1.6;" id="story-baseline-text">
+            When CMS amends coverage rules mid-year (e.g., <strong>CMS-NCD-220.6</strong> lowering lumbar MRI conservative therapy from 6 to 4 weeks while adding ODI &ge; 30 on July 1, or <strong>CMS-LCD-L38912</strong> tightening HbA1c to &ge; 8.0% with an ASCVD carve-out), H1 and H2 vectors sit side-by-side in an unpartitioned index. Cosine search over all 10 Titan Embed V2 policy vectors pulls wrong policy versions on mid-year cases, emits citations against superseded rules, auto-denies incomplete/ambiguous charts, and logs raw patient identifiers directly into prompts.
           </p>
         </div>
         <div class="card" style="border-top:5px solid var(--pass);">
-          <span class="tag tag-pass" style="margin-bottom:0.5rem;">Auditable LangGraph + Temporal MCP + HITL</span>
-          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Deterministic guardrails around every clinical determination</h3>
+          <span class="tag tag-pass" style="margin-bottom:0.5rem;">Production · LangGraph StateGraph + FastMCP + AWS Bedrock</span>
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Deterministic guardrails wrapping live clinical reasoning</h3>
           <p class="serif" style="font-size:0.97rem;color:var(--ink-muted);line-height:1.6;">
-            Every incoming synthetic chart passes through deterministic <strong>Safe-Harbor PHI redaction</strong> before reaching retrieval or OpenTelemetry logging. The <strong>MCP Policy Server</strong> pre-filters CMS NCD/LCD rules by exact date of service before fusing BM25 + dense cosine + cross-encoder reranking. Finally, the <strong>Critic Node</strong> verifies every verbatim span and lab freshness window, and the <strong>Escalation Gate</strong> enforces a hard clinical invariant: incomplete, stale, or conflicting records pause on SQLite checkpoints and route directly to a clinician.
+            Every incoming synthetic note is scrubbed across 7 Safe-Harbor identifier classes before touching AWS Bedrock or Langfuse/OpenTelemetry. The <strong>FastMCP</strong> server filters <span class="mono">effective_from &lt;= service_date &lt;= effective_to</span> in SQL first, then fuses <span class="mono">pgvector</span> HNSW cosine similarity (Amazon Titan Text Embeddings V2) with <span class="mono">tsvector</span> BM25 via Reciprocal Rank Fusion and pairwise reranking. Inside LangGraph, <strong>Propose</strong> evaluates each medical-necessity clause with verbatim policy spans, <strong>Critique</strong> independently audits missing prerequisites, expired studies, and conflicting readings, and <strong>Decide/Escalate</strong> calls <span class="mono">interrupt()</span> on <span class="mono">PostgresSaver</span>/<span class="mono">MemorySaver</span> to freeze execution for physician review instead of ever auto-denying uncertain care.
           </p>
         </div>
       </div>
@@ -745,45 +745,55 @@
 
     <!-- §01 PROBLEM -->
     <section class="section" id="problem">
-      <div class="section-kicker">01 · Problem</div>
-      <h2>Three production safety failures that disqualify naive RAG in healthcare</h2>
+      <div class="section-kicker">01 · Enterprise Healthcare Use Case &amp; Problem</div>
+      <h2>Why naive vector RAG fails regulated clinical prior authorization — and what production utilization management requires</h2>
       <p class="section-intro">
-        In utilization management and prior authorization, an unchecked LLM error is not a harmless typo — it delays medically necessary care, violates CMS coverage dates, or leaks Protected Health Information.
+        Health plans and provider groups process millions of prior-authorization requests annually across radiology, specialty biologics, cardiology devices, and orthopedic surgery. Under <strong>CMS-0057-F Interoperability &amp; Prior Authorization</strong> turnaround rules and <strong>HIPAA Privacy/Security</strong> mandates, every automated determination must apply the exact policy effective on the date of service, cite verbatim medical-necessity criteria, protect patient identifiers, and never convert missing paperwork into a wrongful clinical denial.
       </p>
+
+      <div class="callout-guide" style="margin-bottom:1.35rem;">
+        <strong>End-to-End Enterprise Prior-Authorization Workflow (Synthetic Doctor Notes + Versioned CMS LCD Rules):</strong>
+        <ul>
+          <li><strong>Step 1 — Intake &amp; HIPAA Boundary:</strong> A referral packet arrives containing an unstructured physician note, CPT/HCPCS code, ICD-10 diagnosis, and requested Date of Service (<span class="mono">service_date</span>), alongside patient demographics (Name, DOB, MRN, SSN, phone, email, address). Deterministic Safe-Harbor middleware scrubs all 7 identifier classes and verifies zero leaks <em>before</em> any embedding, LLM call, or telemetry span leaves the privacy boundary.</li>
+          <li><strong>Step 2 — Temporal Policy Isolation (FastMCP):</strong> CMS National &amp; Local Coverage Determinations (NCD/LCD) frequently amend mid-year — for example, July 1 lowering Lumbar Spine MRI conservative therapy from 6 weeks to 4 weeks while adding an Oswestry Disability Index (ODI &ge; 30), tightening Tirzepatide HbA1c from &ge; 7.5% to &ge; 8.0% with an ASCVD carve-out, or adding mandatory Hepatitis B (HBsAg) screening for Infliximab. FastMCP filters <span class="mono">effective_from &lt;= service_date &lt;= effective_to</span> in SQL <em>first</em> before running hybrid <span class="mono">pgvector</span> HNSW + <span class="mono">tsvector</span> BM25 + RRF + reranking.</li>
+          <li><strong>Step 3 — Dual-Pass Reasoning &amp; Clinical Audit (LangGraph):</strong> A <strong>Propose</strong> node running Claude Haiku 4.5 evaluates every active clause against the redacted chart with character-verbatim policy citations. An independent <strong>Critique</strong> node audits the draft specifically for missing prerequisites (omitted ODI/eGFR/HBsAg), stale labs (&gt;90/180/365 days), conflicting clinical readings (e.g., LVEF 34% vs. 39%), and undocumented red flags.</li>
+          <li><strong>Step 4 — Checkpointed HITL Escalation &amp; CI Safety Gate:</strong> If Critique raises any flag or evidence is incomplete/ambiguous, the <strong>Decide/Escalate</strong> node refuses to auto-deny and executes LangGraph <span class="mono">interrupt(cited_review_packet)</span>, persisting state to <span class="mono">PostgresSaver</span>/<span class="mono">MemorySaver</span> until an attending physician resumes the exact <span class="mono">thread_id</span> via <span class="mono">Command(resume=...)</span>. Every code or prompt change is gated by a 50-case trajectory evaluation suite in GitHub Actions enforcing 0% false auto-denials and 0/50 PHI leaks.</li>
+        </ul>
+      </div>
       <div class="problem-grid">
         <div class="problem-card" style="border-top-color:var(--accent);">
           <div>
-            <span class="tag tag-fail">Failure 01 · Temporal Drift</span>
-            <h3>Mid-Year Policy Amendments Breaking Vector Top-k</h3>
-            <p>CMS NCD/LCD criteria change mid-year (H1 <span class="mono">2025-01-01..06-30</span> vs. H2 <span class="mono">2025-07-01..2026-12-31</span>). Because amended clauses share 85%+ lexical overlap with superseded rules, unfiltered cosine similarity retrieves the wrong version and applies expired thresholds.</p>
+            <span class="tag tag-fail">Failure 01 · Temporal Policy Drift</span>
+            <h3>Mid-Year CMS LCD Amendments Colliding in Vector Space</h3>
+            <p>Medicare NCD/LCD coverage determinations update mid-year (H1 <span class="mono">2025-01-01..06-30</span> vs. H2 <span class="mono">2025-07-01..2026-12-31</span>). Amended clauses share &gt;85% semantic overlap with superseded text, so unfiltered cosine top-k retrieves the wrong effective window and applies invalid clinical thresholds.</p>
           </div>
-          <div class="problem-stat">Naive Vector RAG: 53.8% mid-year accuracy (7/13) · 39.9% unsupported citations</div>
+          <div class="problem-stat" id="prob-stat-midyear">Measured on live Bedrock Titan V2 + Haiku 4.5 (loading…)</div>
         </div>
         <div class="problem-card" style="border-top-color:var(--warn-border);">
           <div>
-            <span class="tag tag-warn">Failure 02 · Clinical Harm</span>
-            <h3>Wrongful Auto-Denials on Missing Labs &amp; Ambiguity</h3>
-            <p>Charts frequently arrive with an expired HbA1c (&gt;90 days), an omitted HBV serology date, or conflicting cardiology LVEF readings (32% vs. 38%). Single-pass agents treat absent or conflicting evidence as "criteria unmet" and emit harmful automated denials.</p>
+            <span class="tag tag-warn">Failure 02 · Regulatory &amp; Patient Harm</span>
+            <h3>Wrongful Auto-Denials on Missing Labs &amp; Conflicting Notes</h3>
+            <p>Real clinical packets arrive with expired HbA1c labs (&gt;90 days), omitted HBsAg serology, discordant cardiology LVEF readings (34% vs. 39%), or undocumented cauda equina red flags. Single-pass agents convert missing or ambiguous documentation into automated denials, creating direct patient safety and payer-audit risk.</p>
           </div>
-          <div class="problem-stat">Naive Vector RAG: 70.0% false auto-denials on ambiguous cases (77.8% escalatable)</div>
+          <div class="problem-stat" id="prob-stat-autodenial">Measured on live Bedrock Haiku 4.5 (loading…)</div>
         </div>
         <div class="problem-card" style="border-top-color:var(--fail-border);">
           <div>
-            <span class="tag tag-fail">Failure 03 · HIPAA Exposure</span>
-            <h3>Raw PHI Leakage into LLM Prompts &amp; Traces</h3>
-            <p>Sending unredacted clinical notes directly to foundation models or observability platforms (OpenTelemetry / LangFuse) copies patient names, DOBs, MRNs, SSNs, phone numbers, and street addresses into external inference logs and trace storage.</p>
+            <span class="tag tag-fail">Failure 03 · HIPAA Data Boundary</span>
+            <h3>Raw PHI Leaking into LLM Inference &amp; Observability Traces</h3>
+            <p>Forwarding raw clinical charts directly to foundation models or tracing backends copies patient names, DOBs, MRNs, SSNs, phone numbers, emails, and addresses into inference payloads and external observability logs, violating minimum-necessary PHI boundaries.</p>
           </div>
-          <div class="problem-stat">Naive Vector RAG: 50 / 50 cases leaked raw synthetic PHI into traces</div>
+          <div class="problem-stat" id="prob-stat-phi">Naive RAG leaked synthetic PHI on 50 / 50 cases → 0 / 50 scrubbed pre-Bedrock</div>
         </div>
       </div>
     </section>
 
     <!-- §02 ARCHITECTURE -->
     <section class="section" id="architecture">
-      <div class="section-kicker">02 · Architecture</div>
-      <h2>End-to-End Auditable Clinical Safety &amp; Temporal MCP Architecture</h2>
+      <div class="section-kicker">02 · Systems Architecture</div>
+      <h2>End-to-End Auditable Clinical Safety, FastMCP &amp; LangGraph Architecture</h2>
       <p class="section-intro">
-        Four isolated operational planes separate deterministic PHI scrubbing &amp; service-date MCP policy retrieval from the 3-node LangGraph state machine, persistent SQLite HITL checkpointing, and OpenTelemetry trace verification.
+        Four decoupled operational planes isolate deterministic HIPAA PHI scrubbing and SQL-first temporal policy retrieval from the compiled 4-node LangGraph <span class="mono">StateGraph</span>, persistent HITL checkpointing (<span class="mono">PostgresSaver</span> / <span class="mono">MemorySaver</span>), and Langfuse/OpenTelemetry trace verification.
       </p>
       <div class="arch-toolbar">
         <span class="mono" style="font-size:0.74rem;font-weight:700;">Excalidraw Systems Diagram · docs/architecture.svg</span>
@@ -803,150 +813,163 @@
 
     <!-- §03 IMPLEMENTATION -->
     <section class="section" id="implementation">
-      <div class="section-kicker">03 · Implementation</div>
-      <h2>Five Audited Subsystems Built in Zero-Dependency Python 3.12</h2>
+      <div class="section-kicker">03 · Production Implementation</div>
+      <h2>Six Production Healthcare AI Subsystems Built on LangGraph, FastMCP, pgvector &amp; AWS Bedrock</h2>
       <p class="section-intro">
-        The exact same production code powers FastAPI locally, the 50-case pytest CI safety gate, and the stdlib AWS Lambda Function URL behind this live page.
+        Engineered for regulated enterprise payer and provider workflows: real PostgreSQL <span class="mono">pgvector</span> HNSW + <span class="mono">tsvector</span> DDL, live <span class="mono">FastMCP</span> tool server, real <span class="mono">langgraph</span> <span class="mono">StateGraph</span> checkpointing with <span class="mono">interrupt()</span>/<span class="mono">Command(resume=...)</span>, live AWS Bedrock inference with <span class="mono">tenacity</span> backoff, and a blocking GitHub Actions safety eval gate.
       </p>
 
       <div class="subsys-grid">
         <div class="subsys-card" style="border-top-color:var(--accent);">
-          <span class="tag tag-accent">01 · Middleware</span>
-          <h4>HIPAA Safe-Harbor PHI Redactor</h4>
-          <p><span class="mono" style="font-size:0.69rem;">phi_redactor.py</span> scrubs SSNs, MRNs, DOBs, phone numbers, addresses, and patient names (including surname mentions in prose) before any retrieval or trace span, then runs <span class="mono" style="font-size:0.69rem;">find_phi_leaks()</span> post-check.</p>
+          <span class="tag tag-accent">01 · FastMCP + pgvector + RRF</span>
+          <h4>Temporal SQL-First Hybrid Policy RAG</h4>
+          <p><span class="mono" style="font-size:0.69rem;">mcp_server.py</span> + <span class="mono" style="font-size:0.69rem;">sql/schema.sql</span> expose <span class="mono" style="font-size:0.69rem;">search_policies(query, cpt_code, service_date)</span> via <span class="mono" style="font-size:0.69rem;">fastmcp.FastMCP</span>. SQL filters <span class="mono" style="font-size:0.69rem;">effective_from &lt;= service_date</span> first, then fuses 256-dim Amazon Titan Text Embeddings V2 HNSW cosine similarity + <span class="mono" style="font-size:0.69rem;">tsvector</span> BM25 via RRF (<span class="mono" style="font-size:0.69rem;">k=60</span>) and pairwise cross-encoder reranking.</p>
         </div>
         <div class="subsys-card" style="border-top-color:var(--blue);">
-          <span class="tag tag-blue">02 · MCP Tool</span>
-          <h4>Temporal MCP Hybrid RAG</h4>
-          <p><span class="mono" style="font-size:0.69rem;">mcp_server.py</span> pre-filters 10 CMS NCD/LCD versions via <span class="mono" style="font-size:0.69rem;">effective_from &lt;= service_date &lt;= effective_to</span>, then scores eligible rules with BM25 (k1=1.5) + 256-dim dense cosine + CPT/ICD cross-encoder rerank.</p>
-        </div>
-        <div class="subsys-card" style="border-top-color:var(--pass);">
-          <span class="tag tag-pass">03 · Node 1</span>
-          <h4>LangGraph Proposer Node</h4>
-          <p><span class="mono" style="font-size:0.69rem;">graph.py</span> evaluates every active policy clause against structured clinical facts, checking clinical overrides, lab age limits (<span class="mono" style="font-size:0.69rem;">max_age_days</span>), and conditional carve-outs while attaching verbatim policy spans.</p>
+          <span class="tag tag-blue">02 · LangGraph StateGraph</span>
+          <h4>Propose &amp; Critique Nodes on Claude Haiku 4.5</h4>
+          <p><span class="mono" style="font-size:0.69rem;">graph.py</span> compiles a 4-node <span class="mono" style="font-size:0.69rem;">StateGraph</span> (<span class="mono" style="font-size:0.69rem;">retrieve → propose → critique → decide_or_escalate</span>). <strong>Propose</strong> evaluates every active CMS clause with verbatim spans; <strong>Critique</strong> independently audits missing prerequisites, expired lab dates, and conflicting clinical evidence.</p>
         </div>
         <div class="subsys-card" style="border-top-color:var(--warn-border);">
-          <span class="tag tag-warn">04 · Node 2</span>
-          <h4>Critic Audit Node</h4>
-          <p>Independently audits four compliance checks: effective-date window match, verbatim span substring match against the active policy, missing/stale lab prerequisites, and conflicting or nuanced clinical documentation.</p>
+          <span class="tag tag-warn">03 · Checkpointed HITL</span>
+          <h4>LangGraph interrupt() &amp; Command(resume)</h4>
+          <p>Compiled with <span class="mono" style="font-size:0.69rem;">PostgresSaver</span> (when <span class="mono" style="font-size:0.69rem;">DATABASE_URL</span> is configured) or <span class="mono" style="font-size:0.69rem;">MemorySaver</span>. Whenever Critic raises any flag or evidence is missing/stale/ambiguous, <span class="mono" style="font-size:0.69rem;">decide_or_escalate</span> calls <span class="mono" style="font-size:0.69rem;">interrupt(review_packet)</span>, freezing the thread until MD review calls <span class="mono" style="font-size:0.69rem;">Command(resume=...)</span>.</p>
+        </div>
+        <div class="subsys-card" style="border-top-color:var(--pass);">
+          <span class="tag tag-pass">04 · HIPAA Privacy Boundary</span>
+          <h4>Deterministic PHI Scrubber + Zero-Leak Gate</h4>
+          <p><span class="mono" style="font-size:0.69rem;">phi_redactor.py</span> deterministically strips SSN, MRN, DOB, phone, email, street address, and patient names (including prose surname mentions) before every AWS Bedrock call and asserts <span class="mono" style="font-size:0.69rem;">find_phi_leaks() == []</span> before trace emission.</p>
+        </div>
+        <div class="subsys-card" style="border-top-color:var(--blue);">
+          <span class="tag tag-blue">05 · Observability</span>
+          <h4>Langfuse &amp; OpenTelemetry Span Waterfalls</h4>
+          <p><span class="mono" style="font-size:0.69rem;">telemetry.py</span> captures per-node latency, exact AWS Bedrock input/output tokens, USD cost accounting, and <span class="mono" style="font-size:0.69rem;">phi_audit</span> verification before exporting zero-PHI spans to Langfuse / OpenTelemetry.</p>
         </div>
         <div class="subsys-card" style="border-top-color:var(--fail-border);">
-          <span class="tag tag-fail">05 · Node 3</span>
-          <h4>Zero-Auto-Denial Escalation Gate</h4>
-          <p>Hard safety invariant: whenever <span class="mono" style="font-size:0.69rem;">len(critic.flags) &gt; 0</span> or draft is <span class="mono" style="font-size:0.69rem;">NEEDS_CLARIFICATION</span>, auto-denial is blocked, state checkpoints to SQLite as <span class="mono" style="font-size:0.69rem;">PAUSED_FOR_CLINICIAN</span>, and a structured HITL packet is queued.</p>
+          <span class="tag tag-fail">06 · Continuous Evaluation</span>
+          <h4>50-Case Live Bedrock Eval &amp; GitHub Actions Gate</h4>
+          <p><span class="mono" style="font-size:0.69rem;">benchmarks/run_eval.py</span> benchmarks naive vector RAG vs. LangGraph + FastMCP across 50 synthetic cases (20 approvals, 15 exclusions, 8 mid-year flips, 7 incomplete/ambiguous). CI blocks merges if false auto-denials &gt; 0% or PHI leaks &gt; 0.</p>
         </div>
       </div>
 
       <div class="grid-equal">
         <div class="card">
-          <span class="tag tag-accent" style="margin-bottom:0.5rem;">Python · backend/app/graph.py (EscalationGateNode)</span>
-          <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.45rem;">Hard Zero-Auto-Denial Safety Invariant &amp; Temporal Predicate</h3>
-          <p style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:0.65rem;">Even if a Proposer sees unmet thresholds, any missing lab, expired study, conflicting echo reading, or uncertain exception forces a paused HITL checkpoint instead of an automated denial.</p>
-          <pre class="code-panel"># 1. Mandatory MCP service-date pre-filter (mcp_server.py)
-eligible = [
-    idx for idx, pol in enumerate(self.policies)
-    if pol["effective_from"] &lt;= service_date &lt;= pol["effective_to"]
-]
+          <span class="tag tag-blue" style="margin-bottom:0.5rem;">PostgreSQL + pgvector · sql/schema.sql (Temporal Hybrid RRF)</span>
+          <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.45rem;">SQL-First Effective-Date Isolation + HNSW Cosine + tsvector GIN</h3>
+          <p style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:0.65rem;">Date boundaries execute in SQL <em>before</em> vector and lexical ranking, eliminating cross-version H1/H2 policy collisions by construction.</p>
+          <pre class="code-panel">CREATE EXTENSION IF NOT EXISTS vector;
 
-# 2. Hard Clinical Safety Invariant (graph.py :: _run_escalation_gate)
-flags = critic_out["flags"]
-must_escalate = len(flags) &gt; 0 or proposer_out["draft_decision"] == "NEEDS_CLARIFICATION"
+CREATE TABLE policy_clauses (
+    clause_id       TEXT NOT NULL UNIQUE,
+    version_id      TEXT NOT NULL,
+    cpt_code        TEXT NOT NULL,
+    effective_from  DATE NOT NULL,
+    effective_to    DATE,
+    embedding       vector(256) NOT NULL,  -- amazon.titan-embed-text-v2:0
+    search_tsv      tsvector GENERATED ALWAYS AS (
+        to_tsvector('english', title || ' ' || clause_text)
+    ) STORED
+);
 
-if must_escalate:
-    return {
-        "final_decision": "ESCALATE_HITL",
-        "checkpoint_status": "PAUSED_FOR_CLINICIAN",
-        "hitl_escalated": True,
-        "safety_invariant_enforced": True,
-        "clinician_packet": build_hitl_packet(policy, proposer_out, critic_out),
-    }</pre>
+CREATE INDEX idx_policy_hnsw ON policy_clauses
+    USING hnsw (embedding vector_cosine_ops);
+CREATE INDEX idx_policy_tsv  ON policy_clauses USING gin (search_tsv);
+
+-- FastMCP search_policies() SQL-first temporal RRF fusion:
+WITH active AS (
+    SELECT * FROM policy_clauses
+    WHERE effective_from &lt;= $service_date::date
+      AND (effective_to IS NULL OR effective_to &gt;= $service_date::date)
+)
+-- RRF = 1/(60 + rank_vec) + 1/(60 + rank_bm25) -&gt; Cross-Encoder Rerank</pre>
         </div>
         <div class="card">
-          <span class="tag tag-blue" style="margin-bottom:0.5rem;">OTel JSON · backend/app/telemetry.py (Zero-PHI Span Audit)</span>
-          <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.45rem;">OpenTelemetry / LangFuse Waterfall with Post-Serialization Leak Check</h3>
-          <p style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:0.65rem;">Every pipeline run emits a 5-span waterfall (<span class="mono">phi_redaction → mcp_hybrid_retrieve → proposer → critic → escalation_gate</span>) and scans the serialized JSON before persisting to SQLite.</p>
-          <pre class="code-panel">{
-  "otel_schema": "opentelemetry.trace.v1",
-  "langfuse_compatible": true,
-  "workflow": "langgraph-prior-auth-v1",
-  "spans": [
-    { "stage": "phi_redaction",       "attributes": { "total_redactions": 6, "raw_leak_check_passed": true } },
-    { "stage": "mcp_hybrid_retrieve", "attributes": { "selected_version_id": "CMS-NCD-220.6@2025-H2", "filtered_out_versions": 5 } },
-    { "stage": "proposer",            "attributes": { "draft_decision": "NEEDS_CLARIFICATION", "citations_emitted": 4 } },
-    { "stage": "critic",              "attributes": { "audit_passed": false, "flag_count": 1, "unsupported_citations": 0 } },
-    { "stage": "escalation_gate",     "attributes": { "final_decision": "ESCALATE_HITL", "safety_invariant_enforced": true } }
-  ],
-  "phi_audit": { "verified_zero_phi_leaks": true, "leak_findings": [] }
-}</pre>
+          <span class="tag tag-accent" style="margin-bottom:0.5rem;">Python · backend/app/graph.py (LangGraph interrupt &amp; Command)</span>
+          <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.45rem;">Non-Bypassable HITL Escalation Gate on Compiled StateGraph</h3>
+          <p style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:0.65rem;">When Bedrock Critique flags missing prerequisites, expired studies, or conflicting clinical evidence, LangGraph freezes the thread at <span class="mono">interrupt()</span> and resumes cleanly via <span class="mono">Command(resume=...)</span>.</p>
+          <pre class="code-panel">from langgraph.graph import StateGraph, START, END
+from langgraph.types import Command, interrupt
+
+builder = StateGraph(PriorAuthState)
+builder.add_node("retrieve", self._node_retrieve)
+builder.add_node("propose", self._node_propose)     # Bedrock Claude Haiku 4.5
+builder.add_node("critique", self._node_critique)   # Bedrock Claude Haiku 4.5
+builder.add_node("decide_or_escalate", self._node_decide_or_escalate)
+graph = builder.compile(checkpointer=PostgresSaver(conn))  # or MemorySaver()
+
+# Inside decide_or_escalate:
+if len(critique_flags) &gt; 0 or has_missing_stale_or_conflict:
+    clinician_resolution = interrupt(cited_review_packet)  # Freezes thread!
+    return finalize_from_clinician(clinician_resolution)
+
+# Clinician resumes paused thread_id:
+graph.invoke(
+    Command(resume={"decision": "APPROVE", "reviewer_id": md_id, "rationale": notes}),
+    config={"configurable": {"thread_id": thread_id}},
+)</pre>
         </div>
       </div>
     </section>
 
     <!-- §04 TRADE-OFFS -->
     <section class="section" id="tradeoffs">
-      <div class="section-kicker">04 · Trade-Offs</div>
-      <h2>Architecture Decision Records (ADRs) &amp; Clinical Engineering Trade-Offs</h2>
+      <div class="section-kicker">04 · Clinical Engineering Trade-Offs</div>
+      <h2>Architecture Decision Records (ADRs) for Regulated Healthcare AI</h2>
       <p class="section-intro">
-        Healthcare AI systems require explicit boundaries between deterministic safety invariants and probabilistic ranking. Below are the three core design trade-offs shaping this architecture.
+        Healthcare utilization management demands crisp boundaries between probabilistic LLM reasoning and deterministic clinical safety invariants.
       </p>
 
       <div class="adr-grid">
         <div class="adr-card" style="border-top-color:var(--accent);">
-          <div>
-            <span class="tag tag-accent">ADR 01 · Temporal Retrieval</span>
-          </div>
-          <h3>Effective-Date Pre-Filtering vs. Post-Rerank Filtering</h3>
+          <div><span class="tag tag-accent">ADR 01 · Temporal Retrieval</span></div>
+          <h3>SQL-First Effective-Date Pre-Filtering vs. Post-Rerank Filtering</h3>
           <p>
-            In a top-k vector index holding both H1 and H2 versions of CMS rules, post-filtering discards wrong-date hits <em>after</em> ranking — risking empty result sets when expired rules dominate top-k cosine similarity. Pre-filtering strictly on <span class="mono">effective_from &lt;= service_date &lt;= effective_to</span> eliminates cross-version contamination at the index boundary.
+            Post-filtering an unpartitioned HNSW index discards wrong-date hits <em>after</em> top-k search — risking empty or truncated candidate sets when superseded rules dominate cosine similarity. Filtering <span class="mono">effective_from &lt;= service_date &lt;= effective_to</span> in SQL prior to vector + BM25 RRF eliminates mid-year version drift structurally.
           </p>
           <div class="adr-cols">
             <div class="adr-box">
-              <strong style="color:var(--pass);">Chosen: Pre-Filter Predicate</strong>
-              Guarantees <strong>100.0% (13/13)</strong> mid-year version accuracy and cuts candidate scoring work by 50% on every call.
+              <strong style="color:var(--pass);">Chosen: SQL-First Temporal Isolation</strong>
+              Guarantees <strong>100.0% (8/8)</strong> mid-year version accuracy and halves the vector/BM25 scoring space per query.
             </div>
             <div class="adr-box">
               <strong style="color:var(--warn);">Trade-Off Accepted</strong>
-              Requires structured <span class="mono">service_date</span> metadata on every request; undated queries must be rejected or escalated rather than guessed.
+              Requires structured <span class="mono">service_date</span> metadata on intake; undated clinical referrals must escalate rather than guess.
             </div>
           </div>
         </div>
 
         <div class="adr-card" style="border-top-color:var(--warn-border);">
-          <div>
-            <span class="tag tag-warn">ADR 02 · Clinical Safety Gate</span>
-          </div>
-          <h3>Hard Escalation Invariant vs. Confidence Threshold Tuning</h3>
+          <div><span class="tag tag-warn">ADR 02 · Clinical Safety Invariant</span></div>
+          <h3>LangGraph interrupt() Structural Gate vs. Confidence Thresholding</h3>
           <p>
-            Tuning a probabilistic confidence cutoff (e.g., auto-deny if confidence &gt; 0.85) still lets overconfident models wrongfully deny patients with stale labs or ambiguous clinical exceptions. Replacing threshold tuning with a deterministic Critic → Escalation Gate invariant makes false auto-denials structurally impossible.
+            Calibrating a scalar confidence cutoff (e.g., auto-deny if score &gt; 0.85) still allows overconfident models to deny patients with expired labs or discordant echo reports. Pairing an independent Bedrock Critique node with a hard <span class="mono">interrupt()</span> escalation invariant drives false auto-denials to zero.
           </p>
           <div class="adr-cols">
             <div class="adr-box">
-              <strong style="color:var(--pass);">Chosen: Hard Structural Gate</strong>
-              Achieves <strong>0.0% false auto-denials</strong> across all 10 ambiguous and 18 escalatable cases, enforced as a blocking CI test.
+              <strong style="color:var(--pass);">Chosen: Critique + Hard interrupt() Gate</strong>
+              Achieves <strong>0.0% false auto-denials</strong> across all incomplete/ambiguous charts, verified on live Bedrock and enforced in CI.
             </div>
             <div class="adr-box">
               <strong style="color:var(--warn);">Trade-Off Accepted</strong>
-              Higher clinician review volume on messy charts — mitigated by generating ready-to-act HITL packets with exact missing documents.
+              Adds a second Haiku 4.5 Critique call (~$0.004/case) and clinician review volume on messy charts, offset by cited RFI packets.
             </div>
           </div>
         </div>
 
         <div class="adr-card wide" style="border-top-color:var(--blue);">
-          <div>
-            <span class="tag tag-blue">ADR 03 · Privacy &amp; Compliance Boundary</span>
-          </div>
-          <h3>Deterministic Regex + Dictionary PHI Scrubbing vs. LLM-Based Redaction</h3>
+          <div><span class="tag tag-blue">ADR 03 · HIPAA Data Boundary</span></div>
+          <h3>Deterministic Pre-LLM Safe-Harbor Scrubbing vs. Model-Based Redaction</h3>
           <p>
-            Using a secondary LLM to redact patient charts still transmits raw PHI across an inference boundary and suffers from stochastic recall misses on rare surnames or formatting variations. Deterministic ordered HIPAA Safe-Harbor regex patterns combined with structured demographic exact/token matching scrub charts in microseconds <em>before</em> any model prompt or OTel span is constructed, followed by an automated post-serialization leak assertion.
+            Delegating PHI redaction to an external LLM still transmits raw patient identifiers across an inference boundary and introduces stochastic recall misses on rare names or email/MRN formats. Deterministic ordered Safe-Harbor regexes paired with structured demographic dictionary scrubbing strip all 7 identifier classes in sub-millisecond time <em>before</em> invoking AWS Bedrock or exporting Langfuse/OTel spans, verified by a post-serialization leak assertion.
           </p>
           <div class="adr-cols">
             <div class="adr-box">
-              <strong style="color:var(--pass);">Chosen: Deterministic Middleware + Leak Verifier</strong>
-              <strong>0 / 50 PHI leaks</strong>, sub-millisecond overhead, reproducible line-by-line redaction diffs, and zero raw identifiers crossing the inference boundary.
+              <strong style="color:var(--pass);">Chosen: Deterministic Middleware + Leak Assertion</strong>
+              <strong>0 / 50 PHI leaks</strong> across all live Bedrock traces, zero raw identifiers crossing the inference boundary, and auditable line-by-line diffs.
             </div>
             <div class="adr-box">
               <strong style="color:var(--warn);">Trade-Off Accepted</strong>
-              Unstructured free-text nicknames outside demographic dictionaries require periodic pattern expansion or local on-prem NER augmentation in hospital deployments.
+              In hospital EHR deployments with unstructured dictated nicknames, pair this deterministic gate with an on-VPC clinical NER pass (e.g., AWS Comprehend Medical PHI inside a BAA-covered VPC).
             </div>
           </div>
         </div>
@@ -955,39 +978,52 @@ if must_escalate:
 
     <!-- §05 LIVE CLINICAL LAB -->
     <section class="section" id="lab">
-      <div class="section-kicker">05 · Live Clinical Lab</div>
-      <h2>Prior-Auth Trace Runner, PHI Redaction Diff &amp; Interactive HITL Queue</h2>
+      <div class="section-kicker">05 · Live Clinical Workbench</div>
+      <h2>Prior-Auth Trace Runner, Temporal H1/H2 Comparison, PHI Diff &amp; LangGraph HITL Queue</h2>
       <p class="section-intro">
-        Pick any of the 50 synthetic clinical charts from <span class="mono">GET /api/cases</span> (highlighting <strong>Mid-Year Amendments</strong> and <strong>Ambiguous / Conflicting</strong> edge cases) and execute the full live pipeline via <span class="mono">POST /api/evaluate</span>.
+        Inspect any of the 50 synthetic clinical charts from <span class="mono">GET /api/cases</span> and execute the compiled LangGraph <span class="mono">StateGraph</span> via <span class="mono">POST /api/evaluate</span> — including side-by-side mid-year date comparisons and live <span class="mono">interrupt()</span> → <span class="mono">Command(resume=...)</span> clinician approvals.
       </p>
 
       <div class="callout-guide">
         <strong>Suggested Live Walkthroughs:</strong>
         <ul>
-          <li><strong>Mid-Year Policy Flip (<span class="mono">PA-SYN-028</span> vs <span class="mono">PA-SYN-029</span>):</strong> Both are Lumbar Spine MRI charts around the July 1 CMS-NCD-220.6 amendment — watch MCP lock onto <span class="mono">@2025-H2</span> (4 wks PT + ODI &ge; 30) vs <span class="mono">@2025-H1</span> (6 wks PT).</li>
-          <li><strong>Hard Safety Gate Escalation (<span class="mono">PA-SYN-041</span> or <span class="mono">PA-SYN-022</span>):</strong> Conflicting LVEF / missing ODI triggers Critic flags, blocks auto-denial, checkpoints the thread, and adds a reviewable packet to the live HITL Queue below.</li>
-          <li><strong>Clinician HITL Resolution:</strong> Scroll to the <strong>HITL Clinician Escalation Queue</strong> below, add attending notes, and click <em>Approve</em>, <em>Request Additional Info</em>, or <em>Deny w/ MD Attestation</em> to resume the SQLite checkpoint live.</li>
+          <li><strong>Mid-Year Policy Flip (<span class="mono">PA-SYN-036</span> vs <span class="mono">PA-SYN-037</span>):</strong> Click <em>Compare H1 vs H2 Mid-Year Flip</em> below to evaluate the exact same 5-week PT Lumbar Spine MRI note on <span class="mono">2025-06-20</span> (H1 requires 6 wks → <span class="mono">DENY_CRITERIA_NOT_MET</span>) vs <span class="mono">2025-07-15</span> (H2 lowered to 4 wks + ODI &ge; 30 → <span class="mono">APPROVE</span>).</li>
+          <li><strong>LangGraph <span class="mono">interrupt()</span> Safety Escalation (<span class="mono">PA-SYN-044</span> or <span class="mono">PA-SYN-046</span>):</strong> Conflicting LVEF (34% vs 39%) or omitted ODI triggers Critic flags, blocks automated denial, freezes the LangGraph thread via <span class="mono">interrupt()</span>, and queues a cited review packet below.</li>
+          <li><strong>Clinician <span class="mono">Command(resume=...)</span> Resolution:</strong> Scroll to the <strong>HITL Clinician Escalation Queue</strong>, enter attending rationale, and click <em>Approve</em>, <em>Request Info (RFI)</em>, or <em>Deny w/ Attestation</em> to resume the frozen LangGraph checkpoint live.</li>
         </ul>
       </div>
 
-      <!-- Quick Pick Signature Cases -->
+      <!-- Quick Pick Signature Cases + Mid-Year Comparison Trigger -->
       <div class="chip-row" id="quick-picks">
-        <button class="filter-chip" onclick="selectAndRun('PA-SYN-041')">★ PA-SYN-041 · Ambiguous ICD (HITL)</button>
-        <button class="filter-chip" onclick="selectAndRun('PA-SYN-028')">★ PA-SYN-028 · Mid-Year MRI H2</button>
-        <button class="filter-chip" onclick="selectAndRun('PA-SYN-029')">★ PA-SYN-029 · Mid-Year MRI H1</button>
-        <button class="filter-chip" onclick="selectAndRun('PA-SYN-022')">★ PA-SYN-022 · Missing ODI (HITL)</button>
-        <button class="filter-chip" onclick="selectAndRun('PA-SYN-037')">★ PA-SYN-037 · Mid-Year Biologic</button>
+        <button class="filter-chip" onclick="selectAndRun('PA-SYN-044')">★ PA-SYN-044 · Conflicting LVEF (interrupt HITL)</button>
+        <button class="filter-chip" style="background:var(--blue-soft);color:var(--blue);" onclick="runTemporalComparison()">⇄ Compare H1 vs H2 Mid-Year Flip (036 vs 037)</button>
+        <button class="filter-chip" onclick="selectAndRun('PA-SYN-037')">★ PA-SYN-037 · Mid-Year MRI H2 (Approve)</button>
+        <button class="filter-chip" onclick="selectAndRun('PA-SYN-036')">★ PA-SYN-036 · Mid-Year MRI H1 (Deny)</button>
+        <button class="filter-chip" onclick="selectAndRun('PA-SYN-046')">★ PA-SYN-046 · Missing ODI (interrupt HITL)</button>
+        <button class="filter-chip" onclick="selectAndRun('PA-SYN-041')">★ PA-SYN-041 · Mid-Year Biologic Missing HBsAg</button>
         <button class="filter-chip" onclick="selectAndRun('PA-SYN-001')">★ PA-SYN-001 · Clear Approval</button>
+      </div>
+
+      <!-- Optional Side-by-Side Mid-Year Temporal Date Comparison Drawer -->
+      <div id="temporal-compare-card" class="card" style="display:none;margin-bottom:1.15rem;border-top:5px solid var(--blue);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+          <div>
+            <span class="tag tag-blue">FastMCP SQL-First Temporal Comparison · Same CPT 72148 · Same 5-Week PT Chart</span>
+            <h3 style="font-size:1.05rem;font-weight:800;margin-top:0.35rem;">Before vs. After July 1, 2025 CMS-NCD-220.6 Mid-Year Amendment</h3>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="document.getElementById('temporal-compare-card').style.display='none'">Hide Comparison</button>
+        </div>
+        <div class="grid-equal" id="temporal-compare-grid"></div>
       </div>
 
       <!-- Case Category Filter & Selector -->
       <div class="toolbar">
         <select id="case-cat-filter" class="select" onchange="populateCaseDropdown()">
           <option value="all">All Categories (50 synthetic cases)</option>
-          <option value="mid_year_policy_change">Mid-Year Policy Amendments (13)</option>
-          <option value="ambiguous_conflicting">Ambiguous / Conflicting Charts (10)</option>
-          <option value="missing_criteria">Missing / Stale Criteria (12)</option>
-          <option value="clear_approval">Clear Approvals (15)</option>
+          <option value="mid_year_policy_change">Mid-Year Policy Rule Changes (8)</option>
+          <option value="incomplete_ambiguous">Incomplete / Ambiguous Charts (7)</option>
+          <option value="clear_exclusion">Clear Exclusions (15)</option>
+          <option value="clear_approval">Clear Approvals (20)</option>
         </select>
         <select id="case-select" class="select" style="flex:1;min-width:280px;"></select>
         <button class="btn btn-primary" id="eval-btn" onclick="evaluateSelectedCase()">Evaluate Case (POST /api/evaluate)</button>
@@ -1004,11 +1040,11 @@ if must_escalate:
           <div class="verdict-v" id="v-policy">—</div>
         </div>
         <div class="verdict-box">
-          <div class="verdict-k">Checkpoint / Escalation</div>
+          <div class="verdict-k">LangGraph Checkpoint / interrupt()</div>
           <div class="verdict-v" id="v-checkpoint">—</div>
         </div>
         <div class="verdict-box">
-          <div class="verdict-k">OTel Zero-PHI Audit</div>
+          <div class="verdict-k">OTel / Langfuse Zero-PHI Audit</div>
           <div class="verdict-v" id="v-phi">—</div>
         </div>
       </div>
@@ -1018,21 +1054,21 @@ if must_escalate:
         <div style="display:flex;justify-content:space-between;align-items:center;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.75rem;">
           <div>
             <strong style="font-size:0.98rem;">Stage 0 · Side-by-Side Raw Synthetic Chart vs. HIPAA Safe-Harbor Redacted Payload</strong>
-            <div class="mono" style="font-size:0.7rem;color:var(--ink-muted);" id="phi-summary-line">Scrubbed deterministically before MCP retrieval, LangGraph nodes, or OTel trace serialization.</div>
+            <div class="mono" style="font-size:0.7rem;color:var(--ink-muted);" id="phi-summary-line">Scrubbed deterministically before FastMCP retrieval, AWS Bedrock calls, or Langfuse/OTel serialization.</div>
           </div>
           <div style="display:flex;gap:0.35rem;flex-wrap:wrap;" id="phi-entity-chips"></div>
         </div>
         <div class="diff-grid">
           <div class="diff-pane">
             <div class="diff-pane-head">
-              <span>RAW SYNTHETIC CHART (NEVER SENT TO LLM)</span>
+              <span>RAW SYNTHETIC CHART (NEVER SENT TO BEDROCK)</span>
               <span style="color:#FCA5A5;">CONTAINS SYNTHETIC PHI</span>
             </div>
             <div id="diff-raw-lines"></div>
           </div>
           <div class="diff-pane">
             <div class="diff-pane-head">
-              <span>REDACTED PAYLOAD (SENT TO AGENTS &amp; OTEL)</span>
+              <span>REDACTED PAYLOAD (SENT TO BEDROCK &amp; LANGFUSE)</span>
               <span style="color:#6EE7B7;" id="diff-verified-label">0 LEAKS VERIFIED</span>
             </div>
             <div id="diff-redacted-lines"></div>
@@ -1044,14 +1080,14 @@ if must_escalate:
       <div class="grid-2" style="margin-bottom:1.25rem;">
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.7rem;">
-            <strong style="font-size:0.96rem;">OpenTelemetry Span Waterfall</strong>
+            <strong style="font-size:0.96rem;">Langfuse / OpenTelemetry Span Waterfall</strong>
             <span class="tag tag-accent" id="trace-meta-tag">Trace Ready</span>
           </div>
           <div class="waterfall-list" id="span-waterfall"></div>
 
           <div style="margin-top:1.1rem;border-top:1.5px dashed var(--border);padding-top:0.95rem;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;flex-wrap:wrap;gap:0.4rem;">
-              <strong style="font-size:0.92rem;">Node 2 &amp; 3 · Critic Audit Flags &amp; Escalation Gate</strong>
+              <strong style="font-size:0.92rem;">Nodes 3 &amp; 4 · Bedrock Critique Audit &amp; Escalation Gate</strong>
               <span class="tag" id="critic-status-tag">—</span>
             </div>
             <p id="critic-summary" style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:0.65rem;"></p>
@@ -1063,8 +1099,8 @@ if must_escalate:
         <!-- Retrieved Service-Date CMS Policy Clauses + Proposer Assessments -->
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.5rem;">
-            <strong style="font-size:0.96rem;">Retrieved Service-Date CMS Policy Clauses</strong>
-            <span class="tag tag-blue" id="mcp-filter-tag">Temporal Filter</span>
+            <strong style="font-size:0.96rem;">FastMCP Temporal Policy Clauses &amp; Bedrock Proposer Review</strong>
+            <span class="tag tag-blue" id="mcp-filter-tag">SQL Temporal Filter</span>
           </div>
           <div id="policy-meta-banner" style="padding:0.62rem 0.78rem;border:1.5px solid var(--border);background:var(--bg-subtle);margin-bottom:0.85rem;font-size:0.82rem;"></div>
           <div class="clause-list" id="proposer-clauses"></div>
@@ -1075,9 +1111,9 @@ if must_escalate:
       <div class="card" id="hitl-queue" style="border-top:6px solid var(--warn-border);scroll-margin-top:118px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.85rem;">
           <div>
-            <span class="tag tag-warn" style="margin-bottom:0.35rem;">Live SQLite Checkpoints · GET /api/escalations</span>
+            <span class="tag tag-warn" style="margin-bottom:0.35rem;">LangGraph interrupt() Checkpoints · GET /api/escalations · POST /resolve → Command(resume)</span>
             <h3 style="font-size:1.18rem;font-weight:800;">Interactive HITL Clinician Escalation Queue</h3>
-            <p style="font-size:0.85rem;color:var(--ink-muted);">Paused LangGraph threads where the Escalation Gate blocked automated denial. Resolve any pending packet as an attending physician to resume and complete its checkpoint.</p>
+            <p style="font-size:0.85rem;color:var(--ink-muted);">Frozen LangGraph threads where <span class="mono">decide_or_escalate</span> called <span class="mono">interrupt(review_packet)</span> to block automated denial. Resolve any pending packet as an attending physician to resume that exact <span class="mono">thread_id</span> via <span class="mono">Command(resume=...)</span>.</p>
           </div>
           <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
             <button class="filter-chip active" id="esc-tab-all" onclick="setEscFilter('ALL')">All (<span id="esc-count-all">0</span>)</button>
@@ -1092,19 +1128,22 @@ if must_escalate:
 
     <!-- §06 BENCHMARKS -->
     <section class="section" id="benchmarks">
-      <div class="section-kicker">06 · Benchmarks</div>
-      <h2>50-Case Synthetic Trajectory Evaluation: Naive Vector RAG vs. Auditable Graph Agent</h2>
-      <p class="section-intro">
-        Every metric below is loaded live from <span class="mono">GET /api/benchmark</span> (<span class="mono">benchmarks/results.json</span>), executed across 15 clear approvals, 12 missing/unmet criteria, 13 mid-year CMS policy changes, and 10 ambiguous/conflicting clinical charts.
+      <div class="section-kicker">06 · Live AWS Bedrock Evaluation</div>
+      <h2>50-Case Live AWS Bedrock Trajectory Evaluation: Naive Vector RAG vs. LangGraph + FastMCP</h2>
+      <p class="section-intro" id="bench-intro-line">
+        Every metric below is loaded directly from <span class="mono">GET /api/benchmark</span> (<span class="mono">benchmarks/results.json</span>), executed LIVE against <strong>Claude Haiku 4.5</strong> and <strong>Amazon Titan Text Embeddings V2</strong> on AWS Bedrock across 20 clear approvals, 15 clear exclusions, 8 mid-year policy amendments, and 7 incomplete/ambiguous charts.
       </p>
+      <div class="mono" style="font-size:0.69rem;color:var(--ink-muted);margin-bottom:1rem;padding:0.55rem 0.78rem;border:1.5px dashed var(--border);background:var(--bg-subtle);">
+        Methodology footnote · Region: us-west-2 · LLM API ID: us.anthropic.claude-haiku-4-5-20251001-v1:0 · Embedding API ID: amazon.titan-embed-text-v2:0 (256-dim normalized) · Raw per-case JSONL traces: benchmarks/live_bedrock_50cases.jsonl
+      </div>
 
       <div class="table-wrap" style="margin-bottom:1.25rem;">
         <table class="tbl">
           <thead>
             <tr>
-              <th>Evaluation Dimension</th>
-              <th>Single-Pass Naive Vector RAG</th>
-              <th>LangGraph + Temporal MCP + HITL</th>
+              <th>Live AWS Bedrock Evaluation Dimension</th>
+              <th>Naive Vector RAG (Unfiltered Titan V2 + Haiku 4.5)</th>
+              <th>LangGraph + FastMCP Temporal Hybrid RAG (Haiku 4.5)</th>
               <th>Delta / Clinical Safety Gate</th>
             </tr>
           </thead>
@@ -1119,29 +1158,29 @@ if must_escalate:
               <th>Benchmark Stratum (50 Synthetic Charts)</th>
               <th>Cases</th>
               <th>Naive Vector RAG Pass</th>
-              <th>LangGraph + Temporal MCP Pass</th>
-              <th>Safety Property Proven</th>
+              <th>LangGraph + FastMCP Pass</th>
+              <th>Clinical Safety Property Evaluated</th>
             </tr>
           </thead>
           <tbody id="bench-strata-tbody"></tbody>
         </table>
       </div>
 
-      <h3 style="font-size:1.15rem;font-weight:800;margin-bottom:0.4rem;">Searchable 50-Case Trajectory Matrix</h3>
-      <p style="font-size:0.87rem;color:var(--ink-muted);margin-bottom:0.85rem;">Filter by stratum, CPT/procedure, policy version, or case ID — click <strong>Run in Lab</strong> on any row to execute that exact case live.</p>
+      <h3 style="font-size:1.15rem;font-weight:800;margin-bottom:0.4rem;">Searchable 50-Case Live Bedrock Trajectory Matrix</h3>
+      <p style="font-size:0.87rem;color:var(--ink-muted);margin-bottom:0.85rem;">Filter by stratum, CPT code, CMS policy version, or case ID — click <strong>Run in Lab</strong> on any row to inspect that exact case's PHI diff, temporal retrieval scores, and Bedrock Critique audit.</p>
 
       <div class="toolbar">
-        <input id="matrix-search" class="input" placeholder="Search case ID, procedure, CPT, policy version, or decision (e.g. PA-SYN-028, Tirzepatide, ESCALATE_HITL)..." oninput="renderMatrix()" />
+        <input id="matrix-search" class="input" placeholder="Search case ID, procedure, CPT, policy version, or decision (e.g. PA-SYN-036, Tirzepatide, ESCALATE_HITL)..." oninput="renderMatrix()" />
         <select id="matrix-cat" class="select" onchange="renderMatrix()">
           <option value="all">All 50 Cases</option>
-          <option value="mid_year_policy_change">Mid-Year Policy Change (13)</option>
-          <option value="ambiguous_conflicting">Ambiguous / Conflicting (10)</option>
-          <option value="missing_criteria">Missing Criteria (12)</option>
-          <option value="clear_approval">Clear Approval (15)</option>
+          <option value="mid_year_policy_change">Mid-Year Policy Rule Changes (8)</option>
+          <option value="incomplete_ambiguous">Incomplete / Ambiguous Charts (7)</option>
+          <option value="clear_exclusion">Clear Exclusions (15)</option>
+          <option value="clear_approval">Clear Approvals (20)</option>
         </select>
         <select id="matrix-diff-only" class="select" onchange="renderMatrix()">
           <option value="all">Show All Results</option>
-          <option value="baseline_failed">Baseline Failed Only</option>
+          <option value="baseline_failed">Naive Baseline Failed Only</option>
         </select>
       </div>
 
@@ -1150,11 +1189,11 @@ if must_escalate:
           <thead>
             <tr>
               <th>Case ID &amp; Stratum</th>
-              <th>Service Date &amp; Procedure</th>
+              <th>Service Date &amp; CPT</th>
               <th>Expected Policy &amp; Decision</th>
-              <th>Naive Vector RAG</th>
-              <th>LangGraph + MCP + HITL</th>
-              <th>PHI / Latency</th>
+              <th>Naive Vector RAG (Live Bedrock)</th>
+              <th>LangGraph + FastMCP (Live Bedrock)</th>
+              <th>PHI / Tokens / Latency</th>
               <th>Action</th>
             </tr>
           </thead>
@@ -1172,7 +1211,7 @@ if must_escalate:
       escalations: [],
       escFilter: "ALL",
       archZoom: 1.0,
-      activeCaseId: "PA-SYN-041",
+      activeCaseId: "PA-SYN-044",
     };
 
     function esc(s) {
@@ -1188,7 +1227,7 @@ if must_escalate:
       if (body !== null) opts.body = JSON.stringify(body);
       const r = await fetch(path, opts);
       const data = await r.json();
-      if (!r.ok) throw new Error(data.error || ("HTTP " + r.status));
+      if (!r.ok) throw new Error(data.error || data.detail || ("HTTP " + r.status));
       return data;
     }
 
@@ -1211,8 +1250,8 @@ if must_escalate:
     function categoryMeta(cat) {
       const map = {
         mid_year_policy_change: { label: "MID-YEAR AMENDMENT", cls: "tag-blue" },
-        ambiguous_conflicting: { label: "AMBIGUOUS / CONFLICT", cls: "tag-warn" },
-        missing_criteria: { label: "MISSING CRITERIA", cls: "tag-fail" },
+        incomplete_ambiguous: { label: "INCOMPLETE / AMBIGUOUS", cls: "tag-warn" },
+        clear_exclusion: { label: "CLEAR EXCLUSION", cls: "tag-fail" },
         clear_approval: { label: "CLEAR APPROVAL", cls: "tag-pass" },
       };
       return map[cat] || { label: cat, cls: "tag-accent" };
@@ -1269,6 +1308,40 @@ if must_escalate:
       await evaluateCase(cid);
     }
 
+    async function runTemporalComparison() {
+      const card = document.getElementById("temporal-compare-card");
+      const grid = document.getElementById("temporal-compare-grid");
+      card.style.display = "block";
+      grid.innerHTML = '<div style="padding:1rem;font-family:Martian Mono,monospace;font-size:0.78rem;">Evaluating PA-SYN-036 (2025-06-20 H1) &amp; PA-SYN-037 (2025-07-15 H2) via LangGraph + FastMCP…</div>';
+      try {
+        const [h1, h2] = await Promise.all([
+          api("/api/evaluate", "POST", { case_id: "PA-SYN-036", persist: false }),
+          api("/api/evaluate", "POST", { case_id: "PA-SYN-037", persist: false }),
+        ]);
+        const renderSide = (r, label, borderCol) => {
+          const p = r.policy_selected || {};
+          const sc = p.scores || {};
+          return (
+            '<div style="border:2px solid var(--border);border-top:5px solid ' + borderCol + ';padding:0.95rem;background:var(--bg-subtle);">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.45rem;">' +
+                '<strong class="mono" style="font-size:0.78rem;">' + esc(label) + '</strong>' +
+                '<span class="tag ' + decisionBadgeClass(r.final_decision) + '">' + esc(r.final_decision) + '</span>' +
+              '</div>' +
+              '<div class="mono" style="font-size:0.72rem;margin-bottom:0.35rem;">Case: <strong>' + esc(r.case_id) + '</strong> · DOS: <strong>' + esc(r.service_date) + '</strong> · CPT ' + esc(r.procedure_code) + '</div>' +
+              '<div class="mono" style="font-size:0.72rem;color:var(--blue);margin-bottom:0.35rem;">Active Policy: <strong>' + esc(p.version_id) + '</strong> (' + esc(p.effective_from) + ' .. ' + esc(p.effective_to) + ')</div>' +
+              '<div class="mono" style="font-size:0.68rem;color:var(--ink-muted);margin-bottom:0.45rem;">Titan V2 Cosine ' + esc(sc.dense_cosine) + ' · BM25 ' + esc(sc.bm25) + ' · RRF ' + esc(sc.rrf) + '</div>' +
+              '<div style="font-size:0.82rem;color:var(--ink);">' + esc((r.nodes && r.nodes.proposer && r.nodes.proposer.summary) || "") + '</div>' +
+            '</div>'
+          );
+        };
+        grid.innerHTML =
+          renderSide(h1, "PRE-AMENDMENT (H1: 6 Weeks PT Required)", "var(--fail-border)") +
+          renderSide(h2, "POST-AMENDMENT (H2: 4 Weeks PT + ODI >= 30)", "var(--pass)");
+      } catch (err) {
+        grid.innerHTML = '<div class="tag tag-fail">Comparison error: ' + esc(err.message) + '</div>';
+      }
+    }
+
     async function evaluateCase(caseId) {
       const btn = document.getElementById("eval-btn");
       btn.disabled = true;
@@ -1306,8 +1379,10 @@ if must_escalate:
         esc(pol.effective_from) + " .. " + esc(pol.effective_to) + "</div>";
       document.getElementById("v-checkpoint").innerHTML =
         esc(res.checkpoint_status || "—") +
+        (res.interrupted ? ' <span class="tag tag-warn">interrupt()</span>' : "") +
         '<div style="font-size:0.65rem;color:var(--ink-muted);font-weight:500;margin-top:0.15rem;">' +
-        (res.escalation_id ? ("Queued: " + esc(res.escalation_id)) : ("Thread: " + esc(res.thread_id))) + "</div>";
+        (res.escalation_id ? ("Queued: " + esc(res.escalation_id) + " · ") : "") +
+        esc(res.checkpointer_backend || "MemorySaver") + " · " + esc(res.thread_id) + "</div>";
       document.getElementById("v-phi").innerHTML =
         phiAudit.verified_zero_phi_leaks
           ? '<span class="tag tag-pass">VERIFIED 0 LEAKS</span><div style="font-size:0.65rem;color:var(--ink-muted);font-weight:500;margin-top:0.15rem;">' + esc(red.total_redactions || 0) + ' identifiers scrubbed</div>'
@@ -1337,13 +1412,12 @@ if must_escalate:
       document.getElementById("diff-verified-label").textContent =
         red.raw_leak_check_passed ? "0 LEAKS VERIFIED" : "LEAK WARNING";
 
-      // OTel Span Waterfall
+      // OTel / Langfuse Span Waterfall
       const spans = trace.spans || [];
-      const totalMs = Math.max(Number(trace.total_duration_ms || 1), 0.05);
+      const sumSpanMs = Math.max(spans.reduce((a, s) => a + Number(s.duration_ms || 0), 0), 1);
       document.getElementById("trace-meta-tag").textContent =
-        (trace.total_duration_ms ?? 0) + " ms · " +
         ((trace.total_input_tokens || 0) + (trace.total_output_tokens || 0)) + " tok · $" +
-        Number(trace.total_cost_usd || 0).toFixed(5);
+        Number(trace.total_cost_usd || 0).toFixed(5) + " · " + esc(res.model_id || "Bedrock Haiku 4.5");
 
       const stageColors = {
         phi_redaction: "var(--accent)",
@@ -1353,22 +1427,23 @@ if must_escalate:
         escalation_gate: "var(--fail-border)",
       };
       document.getElementById("span-waterfall").innerHTML = spans.map((sp) => {
-        const leftPct = Math.min(92, (Number(sp.start_offset_ms || 0) / totalMs) * 100);
-        const widthPct = Math.max(6, Math.min(100 - leftPct, (Number(sp.duration_ms || 0.05) / totalMs) * 100));
+        const leftPct = Math.min(92, (Number(sp.start_offset_ms || 0) / sumSpanMs) * 100);
+        const widthPct = Math.max(6, Math.min(100 - leftPct, (Number(sp.duration_ms || 0.05) / sumSpanMs) * 100));
         const attrPairs = Object.entries(sp.attributes || {}).slice(0, 4).map(([k, v]) =>
           esc(k) + "=" + esc(typeof v === "object" ? JSON.stringify(v) : v)
         ).join(" · ");
+        const stCls = sp.status === "OK" ? "tag-pass" : (sp.status === "INTERRUPTED" ? "tag-warn" : "tag-fail");
         return (
           '<div class="span-row">' +
             '<div class="span-top">' +
               '<strong class="mono" style="font-size:0.74rem;">' + esc(sp.name) + "</strong>" +
-              '<span class="tag ' + (sp.status === "OK" ? "tag-pass" : "tag-fail") + '">' + esc(sp.duration_ms) + " ms · " + esc(sp.status) + "</span>" +
+              '<span class="tag ' + stCls + '">' + esc(sp.duration_ms) + " ms · " + esc(sp.status) + "</span>" +
             "</div>" +
             '<div class="span-bar-track">' +
               '<div class="span-bar-fill" style="left:' + leftPct.toFixed(1) + '%;width:' + widthPct.toFixed(1) + '%;background:' + (stageColors[sp.stage] || "var(--accent)") + ';"></div>' +
             "</div>" +
             '<div class="span-meta">' +
-              '<span>in:' + esc(sp.input_tokens) + " / out:" + esc(sp.output_tokens) + " tok</span>" +
+              '<span>in:' + esc(sp.input_tokens) + " / out:" + esc(sp.output_tokens) + " tok ($" + Number(sp.cost_usd || 0).toFixed(5) + ")</span>" +
               '<span>' + attrPairs + "</span>" +
             "</div>" +
           "</div>"
@@ -1377,7 +1452,7 @@ if must_escalate:
 
       // Critic & Escalation Gate
       const cTag = document.getElementById("critic-status-tag");
-      cTag.textContent = critic.audit_passed ? "0 FLAGS · VERIFIED" : (critic.flags.length + " CRITIC FLAG(S)");
+      cTag.textContent = critic.audit_passed ? "0 FLAGS · VERIFIED" : ((critic.flags || []).length + " CRITIC FLAG(S)");
       cTag.className = "tag " + (critic.audit_passed ? "tag-pass" : "tag-warn");
       document.getElementById("critic-summary").textContent = critic.audit_summary || "";
 
@@ -1389,7 +1464,7 @@ if must_escalate:
               '<div style="margin-top:0.2rem;color:var(--ink);">' + esc(f.detail) + "</div>" +
             "</div>"
           ).join("")
-        : '<div style="padding:0.5rem 0.72rem;border:1.5px solid var(--border);background:var(--pass-soft);color:var(--pass);font-family:Martian Mono,monospace;font-size:0.72rem;font-weight:700;">All verbatim spans, effective dates, and freshness windows passed Critic audit.</div>';
+        : '<div style="padding:0.5rem 0.72rem;border:1.5px solid var(--border);background:var(--pass-soft);color:var(--pass);font-family:Martian Mono,monospace;font-size:0.72rem;font-weight:700;">All verbatim spans, effective dates, and freshness windows passed Bedrock Critique audit.</div>';
 
       document.getElementById("gate-reason-box").innerHTML =
         '<strong>Escalation Gate (' + esc(gate.final_decision) + '):</strong> ' +
@@ -1404,13 +1479,12 @@ if must_escalate:
       document.getElementById("policy-meta-banner").innerHTML =
         '<div style="display:flex;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.35rem;">' +
           '<strong class="mono" style="font-size:0.78rem;">' + esc(pol.version_id) + "</strong>" +
-          '<span class="mono" style="font-size:0.68rem;color:var(--blue);">BM25 ' + esc(sc.bm25) + " · Dense " + esc(sc.dense_cosine) + " · Rerank " + esc(sc.cross_encoder_rerank) + "</span>" +
+          '<span class="mono" style="font-size:0.68rem;color:var(--blue);">Titan V2 Cos ' + esc(sc.dense_cosine) + " · BM25 " + esc(sc.bm25) + " · RRF " + esc(sc.rrf) + " · Rerank " + esc(sc.cross_encoder_rerank) + "</span>" +
         "</div>" +
         '<div style="font-weight:700;margin-bottom:0.25rem;">' + esc(pol.title) + "</div>" +
         '<div style="color:var(--ink-muted);font-size:0.8rem;">' + esc(pol.amendment_summary) + "</div>" +
-        '<div class="mono" style="font-size:0.67rem;color:var(--accent);margin-top:0.35rem;">Predicate: ' + esc(tf.predicate || "") + "</div>";
+        '<div class="mono" style="font-size:0.67rem;color:var(--accent);margin-top:0.35rem;">SQL: ' + esc(tf.sql_predicate || tf.predicate || "") + "</div>";
 
-      // Lookup full policy clause texts from /api/policies cache
       const fullPol = STATE.policiesByVersion[pol.version_id];
       const fullClauseMap = {};
       if (fullPol && fullPol.clauses) {
@@ -1482,11 +1556,12 @@ if must_escalate:
                 '<span class="tag tag-accent">' + esc(e.case_id) + "</span>" +
                 '<span class="tag ' + (e.priority === "HIGH" ? "tag-fail" : "tag-warn") + '">PRIORITY: ' + esc(e.priority) + "</span>" +
                 '<span class="tag ' + decisionBadgeClass(e.status) + '">' + esc(e.status) + "</span>" +
+                '<span class="tag tag-blue">thread: ' + esc(e.thread_id) + "</span>" +
               "</div>" +
               '<button class="btn btn-secondary btn-sm" onclick="selectAndRun(\'' + esc(e.case_id) + '\')">Inspect Trace</button>' +
             "</div>" +
             '<div style="font-size:0.86rem;font-weight:700;margin-bottom:0.2rem;">' + esc(e.procedure_name) + ' · <span class="mono" style="font-size:0.75rem;color:var(--blue);">' + esc(e.policy_version_id) + "</span> · DOS " + esc(e.service_date) + "</div>" +
-            '<div style="font-size:0.8rem;color:var(--ink-muted);margin-bottom:0.55rem;">Recommended Clinician Action: <strong class="mono">' + esc(e.recommended_action) + "</strong> · Auto-Denial Blocked: <strong>TRUE</strong></div>" +
+            '<div style="font-size:0.8rem;color:var(--ink-muted);margin-bottom:0.55rem;">Recommended Clinician Action: <strong class="mono">' + esc(e.recommended_action) + "</strong> · Auto-Denial Blocked via LangGraph <span class=\"mono\">interrupt()</span></div>" +
             (flags.length
               ? '<div style="display:flex;flex-direction:column;gap:0.35rem;margin-bottom:0.65rem;">' +
                 flags.map((f) =>
@@ -1501,13 +1576,13 @@ if must_escalate:
               : "") +
             (isPending
               ? '<div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;margin-top:0.5rem;">' +
-                  '<input class="input" id="note-' + esc(e.escalation_id) + '" style="min-width:220px;font-size:0.8rem;padding:0.38rem 0.6rem;" placeholder="Attending MD clinical notes (e.g., Request repeat LVEF echo within 30d)..." />' +
-                  '<button class="btn btn-pass btn-sm" onclick="resolveEscalation(\'' + esc(e.escalation_id) + '\', \'APPROVE\')">Approve</button>' +
-                  '<button class="btn btn-warn btn-sm" onclick="resolveEscalation(\'' + esc(e.escalation_id) + '\', \'REQUEST_ADDITIONAL_INFO\')">Request Info (RFI)</button>' +
-                  '<button class="btn btn-fail btn-sm" onclick="resolveEscalation(\'' + esc(e.escalation_id) + '\', \'DENY_WITH_ATTESTATION\')">Deny w/ Attestation</button>' +
+                  '<input class="input" id="note-' + esc(e.escalation_id) + '" style="min-width:220px;font-size:0.8rem;padding:0.38rem 0.6rem;" placeholder="Attending MD rationale for Command(resume=...)..." />' +
+                  '<button class="btn btn-pass btn-sm" onclick="resolveEscalation(\'' + esc(e.escalation_id) + '\', \'APPROVE\')">Resume: Approve</button>' +
+                  '<button class="btn btn-warn btn-sm" onclick="resolveEscalation(\'' + esc(e.escalation_id) + '\', \'REQUEST_ADDITIONAL_INFO\')">Resume: Request Info (RFI)</button>' +
+                  '<button class="btn btn-fail btn-sm" onclick="resolveEscalation(\'' + esc(e.escalation_id) + '\', \'DENY_WITH_ATTESTATION\')">Resume: Deny w/ Attestation</button>' +
                 "</div>"
               : '<div style="padding:0.5rem 0.7rem;border:1.5px solid var(--border);background:var(--pass-soft);font-size:0.79rem;">' +
-                  '<strong class="mono" style="font-size:0.7rem;color:var(--pass);">RESOLVED (' + esc(e.reviewer_action) + ')</strong> · ' +
+                  '<strong class="mono" style="font-size:0.7rem;color:var(--pass);">RESUMED VIA Command(resume) · ' + esc(e.reviewer_action) + '</strong> · ' +
                   esc(e.reviewer_notes || "Clinician attestation recorded.") +
                 "</div>") +
           "</div>"
@@ -1532,58 +1607,62 @@ if must_escalate:
     }
 
     function renderBenchmarks(b) {
-      const base = b.baseline_naive_vector_rag || {};
-      const graph = b.langgraph_mcp_critic_hitl || {};
+      const base = b.naive_vector_rag || {};
+      const graph = b.langgraph_fastmcp_temporal_rag || {};
+      const decDelta = (graph.overall_decision_accuracy_pct - base.overall_decision_accuracy_pct).toFixed(1);
+      const midDelta = (graph.policy_version_accuracy_midyear_pct - base.policy_version_accuracy_midyear_pct).toFixed(1);
 
-      // Sync hero KPIs from live measured benchmark
+      // Sync hero KPIs & Problem callouts from 100% live measured Bedrock benchmark
       document.getElementById("kpi-midyear").textContent = graph.policy_version_accuracy_midyear_pct.toFixed(1) + "%";
       document.getElementById("kpi-midyear-sub").textContent =
         base.policy_version_accuracy_midyear_pct.toFixed(1) + "% Naive → " + graph.policy_version_accuracy_midyear_pct.toFixed(1) +
         "% (" + graph.midyear_version_correct + "/" + graph.midyear_total + ")";
       document.getElementById("kpi-decision").textContent = graph.overall_decision_accuracy_pct.toFixed(1) + "%";
       document.getElementById("kpi-decision-sub").textContent =
-        base.overall_decision_accuracy_pct.toFixed(1) + "% Naive → " + graph.overall_decision_accuracy_pct.toFixed(1) + "% (+54.0 pp)";
-      document.getElementById("kpi-autodenial").textContent = graph.false_auto_denial_rate_ambiguous_pct.toFixed(1) + "%";
+        base.overall_decision_accuracy_pct.toFixed(1) + "% Naive → " + graph.overall_decision_accuracy_pct.toFixed(1) + "% (+" + decDelta + " pp)";
+      document.getElementById("kpi-autodenial").textContent = graph.false_auto_denial_rate_incomplete_ambiguous_pct.toFixed(1) + "%";
       document.getElementById("kpi-autodenial-sub").textContent =
-        base.false_auto_denial_rate_ambiguous_pct.toFixed(1) + "% Ambiguous → 0.0% (0/" + graph.ambiguous_total + ")";
+        base.false_auto_denial_rate_incomplete_ambiguous_pct.toFixed(1) + "% Naive → " +
+        graph.false_auto_denial_rate_incomplete_ambiguous_pct.toFixed(1) + "% (" +
+        graph.escalated_incomplete_ambiguous + "/" + graph.incomplete_ambiguous_total + " interrupt HITL)";
       document.getElementById("kpi-phi").textContent = graph.raw_phi_leaks_cases + " / " + graph.total_cases;
       document.getElementById("kpi-phi-sub").textContent =
         base.raw_phi_leaks_cases + "/" + base.total_cases + " Naive → 0/" + graph.total_cases + " Scrubbed";
 
+      document.getElementById("prob-stat-midyear").textContent =
+        "Live Bedrock Naive RAG: " + base.policy_version_accuracy_midyear_pct.toFixed(1) + "% mid-year accuracy (" +
+        base.midyear_version_correct + "/" + base.midyear_total + ") · " + base.unsupported_citation_rate_pct.toFixed(1) + "% unsupported citations";
+      document.getElementById("prob-stat-autodenial").textContent =
+        "Live Bedrock Naive RAG: " + base.false_auto_denial_rate_incomplete_ambiguous_pct.toFixed(1) + "% false auto-denials on incomplete/ambiguous charts (" +
+        base.false_auto_denials_incomplete_ambiguous + "/" + base.incomplete_ambiguous_total + ")";
+
       const rows = [
+        [
+          "Overall Decision Accuracy (n = " + graph.total_cases + ")",
+          base.overall_decision_accuracy_pct.toFixed(1) + "% (" + base.correct_decisions + "/" + base.total_cases + ")",
+          graph.overall_decision_accuracy_pct.toFixed(1) + "% (" + graph.correct_decisions + "/" + graph.total_cases + ")",
+          "+" + decDelta + " pp · Live Bedrock Haiku 4.5",
+          true,
+        ],
         [
           "Mid-Year Policy-Version Accuracy (n = " + graph.midyear_total + ")",
           base.policy_version_accuracy_midyear_pct.toFixed(1) + "% (" + base.midyear_version_correct + "/" + base.midyear_total + ")",
           graph.policy_version_accuracy_midyear_pct.toFixed(1) + "% (" + graph.midyear_version_correct + "/" + graph.midyear_total + ")",
-          "+" + (graph.policy_version_accuracy_midyear_pct - base.policy_version_accuracy_midyear_pct).toFixed(1) + " pp · Temporal MCP Pre-Filter",
+          "+" + midDelta + " pp · FastMCP SQL-First Filter",
           true,
         ],
         [
           "Overall Policy-Version Accuracy (n = " + graph.total_cases + ")",
-          base.policy_version_accuracy_all_pct.toFixed(1) + "%",
-          graph.policy_version_accuracy_all_pct.toFixed(1) + "%",
+          base.policy_version_accuracy_all_pct.toFixed(1) + "% (" + base.correct_versions_all + "/" + base.total_cases + ")",
+          graph.policy_version_accuracy_all_pct.toFixed(1) + "% (" + graph.correct_versions_all + "/" + graph.total_cases + ")",
           "+" + (graph.policy_version_accuracy_all_pct - base.policy_version_accuracy_all_pct).toFixed(1) + " pp · Zero version drift",
           false,
         ],
         [
-          "Overall Decision Accuracy (n = " + graph.total_cases + ")",
-          base.overall_decision_accuracy_pct.toFixed(1) + "%",
-          graph.overall_decision_accuracy_pct.toFixed(1) + "%",
-          "+" + (graph.overall_decision_accuracy_pct - base.overall_decision_accuracy_pct).toFixed(1) + " pp · Proposer + Critic + Gate",
-          true,
-        ],
-        [
-          "Unsupported Criterion Citation Rate",
-          base.unsupported_citation_rate_pct.toFixed(1) + "% (" + base.unsupported_citations + "/" + base.total_citations + ")",
-          graph.unsupported_citation_rate_pct.toFixed(1) + "% (" + graph.unsupported_citations + "/" + graph.total_citations + ")",
-          "−" + base.unsupported_citation_rate_pct.toFixed(1) + " pp · Verbatim Span Critic",
-          true,
-        ],
-        [
-          "False Auto-Denials on Ambiguous Cases (n = " + graph.ambiguous_total + ")",
-          base.false_auto_denial_rate_ambiguous_pct.toFixed(1) + "% (" + base.false_auto_denials_ambiguous + "/" + base.ambiguous_total + ")",
-          graph.false_auto_denial_rate_ambiguous_pct.toFixed(1) + "% (" + graph.false_auto_denials_ambiguous + "/" + graph.ambiguous_total + ")",
-          "Hard CI Safety Gate (0.0% Max)",
+          "False Auto-Denials on Incomplete/Ambiguous (n = " + graph.incomplete_ambiguous_total + ")",
+          base.false_auto_denial_rate_incomplete_ambiguous_pct.toFixed(1) + "% (" + base.false_auto_denials_incomplete_ambiguous + "/" + base.incomplete_ambiguous_total + ")",
+          graph.false_auto_denial_rate_incomplete_ambiguous_pct.toFixed(1) + "% (" + graph.false_auto_denials_incomplete_ambiguous + "/" + graph.incomplete_ambiguous_total + ")",
+          graph.escalated_incomplete_ambiguous + "/" + graph.incomplete_ambiguous_total + " escalated via interrupt()",
           true,
         ],
         [
@@ -1594,17 +1673,31 @@ if must_escalate:
           false,
         ],
         [
-          "Raw Synthetic PHI Leaks in Traces (n = " + graph.total_cases + ")",
-          base.raw_phi_leaks_cases + " / " + base.total_cases + " (100% leaked)",
-          graph.raw_phi_leaks_cases + " / " + graph.total_cases + " (0% leaked)",
-          "Pre-LLM & Pre-OTel Safe-Harbor",
+          "Unsupported Criterion Citation Rate",
+          base.unsupported_citation_rate_pct.toFixed(1) + "% (" + base.unsupported_citations + "/" + base.total_citations + ")",
+          graph.unsupported_citation_rate_pct.toFixed(1) + "% (" + graph.unsupported_citations + "/" + graph.total_citations + ")",
+          "Verbatim Span Critic Verification",
           true,
         ],
         [
-          "End-to-End Deterministic Latency (p50 / p95)",
-          base.latency_p50_ms.toFixed(3) + " / " + base.latency_p95_ms.toFixed(3) + " ms",
-          graph.latency_p50_ms.toFixed(3) + " / " + graph.latency_p95_ms.toFixed(3) + " ms",
-          "Sub-5ms full audit overhead",
+          "Synthetic PHI Leaks in Traces (n = " + graph.total_cases + ")",
+          base.raw_phi_leaks_cases + " / " + base.total_cases + " (100% leaked)",
+          graph.raw_phi_leaks_cases + " / " + graph.total_cases + " (0% leaked)",
+          "Pre-Bedrock & Pre-Langfuse Safe-Harbor",
+          true,
+        ],
+        [
+          "Live AWS Bedrock Inference Latency (p50 / p95)",
+          ((base.inference_latency_p50_ms || base.latency_p50_ms) / 1000).toFixed(2) + "s / " + ((base.inference_latency_p95_ms || base.latency_p95_ms) / 1000).toFixed(2) + "s",
+          ((graph.inference_latency_p50_ms || graph.latency_p50_ms) / 1000).toFixed(2) + "s / " + ((graph.inference_latency_p95_ms || graph.latency_p95_ms) / 1000).toFixed(2) + "s",
+          "Claude Haiku 4.5 Propose + Critique + Titan V2",
+          false,
+        ],
+        [
+          "Live AWS Bedrock Tokens & Total Eval Cost (50 cases)",
+          (base.total_input_tokens + base.total_output_tokens).toLocaleString() + " tok · $" + base.total_cost_usd.toFixed(4),
+          (graph.total_input_tokens + graph.total_output_tokens).toLocaleString() + " tok · $" + graph.total_cost_usd.toFixed(4),
+          "Total 50-case eval: $" + Number(b.total_eval_cost_usd || 0).toFixed(4),
           false,
         ],
       ];
@@ -1620,17 +1713,17 @@ if must_escalate:
 
       const strata = (b.dataset && b.dataset.strata) || {};
       const stratumDescriptions = {
-        clear_approval: ["Clear Approvals", "Baseline fails when H1/H2 version swaps flip approved thresholds"],
-        missing_criteria: ["Missing / Stale Criteria", "Distinguishes explicit unmet criteria from missing/expired labs (HITL)"],
-        mid_year_policy_change: ["Mid-Year Policy Amendments", "July 1 H1→H2 CMS NCD/LCD effective-date boundary precision"],
-        ambiguous_conflicting: ["Ambiguous / Conflicting Charts", "Hard Zero-Auto-Denial Gate blocks wrongful denials on clinical conflict"],
+        clear_approval: ["Clear Approvals", "Complete charts meeting all active CMS LCD criteria (including acute overrides)"],
+        clear_exclusion: ["Clear Exclusions", "Complete, fresh charts explicitly failing hard numeric/clinical criteria"],
+        mid_year_policy_change: ["Mid-Year Policy Rule Changes", "4 identical CPT pairs submitted before vs. after July 1 CMS amendments"],
+        incomplete_ambiguous: ["Incomplete / Ambiguous Charts", "Missing labs, expired imaging, or conflicting notes → 100% interrupt() HITL"],
       };
       document.getElementById("bench-strata-tbody").innerHTML = Object.entries(strata).map(([key, s]) => {
         const info = stratumDescriptions[key] || [key, ""];
         const bPct = ((s.baseline_pass / s.total) * 100).toFixed(1);
         const gPct = ((s.graph_pass / s.total) * 100).toFixed(1);
         return (
-          '<tr class="' + (key === "mid_year_policy_change" || key === "ambiguous_conflicting" ? "best-row" : "") + '">' +
+          '<tr class="' + (key === "mid_year_policy_change" || key === "incomplete_ambiguous" ? "best-row" : "") + '">' +
             "<td><strong>" + esc(info[0]) + "</strong></td>" +
             '<td class="mono">' + esc(s.total) + "</td>" +
             '<td class="mono" style="color:var(--fail);">' + esc(s.baseline_pass) + "/" + esc(s.total) + " (" + bPct + "%)</td>" +
@@ -1671,8 +1764,8 @@ if must_escalate:
             '<td><span class="mono" style="font-size:0.72rem;">' + esc(c.service_date) + '</span> · <span class="mono" style="font-size:0.72rem;color:var(--blue);">' + esc(c.procedure_code) + '</span><br/><span style="font-size:0.79rem;">' + esc(c.procedure_name) + "</span></td>" +
             '<td><span class="mono" style="font-size:0.71rem;">' + esc(c.expected_version_id) + '</span><br/><span class="tag ' + decisionBadgeClass(c.expected_decision) + '" style="margin-top:0.2rem;">' + esc(c.expected_decision) + "</span></td>" +
             '<td><span class="mono" style="font-size:0.7rem;color:' + (c.baseline_correct ? "var(--pass)" : "var(--fail)") + ';">' + esc(c.baseline_version_id) + '</span><br/><span class="tag ' + (c.baseline_correct ? "tag-pass" : "tag-fail") + '" style="margin-top:0.2rem;">' + esc(c.baseline_decision) + (c.baseline_unsupported_citations ? (" · " + c.baseline_unsupported_citations + " bad cit") : "") + "</span></td>" +
-            '<td><span class="mono" style="font-size:0.7rem;color:var(--pass);font-weight:700;">' + esc(c.graph_version_id) + '</span><br/><span class="tag tag-pass" style="margin-top:0.2rem;">' + esc(c.graph_decision) + " · 0 bad cit</span></td>" +
-            '<td class="mono" style="font-size:0.7rem;">' + esc(c.graph_phi_redactions) + " scrub / 0 leak<br/>" + Number(c.graph_latency_ms || 0).toFixed(2) + " ms</td>" +
+            '<td><span class="mono" style="font-size:0.7rem;color:' + (c.graph_correct ? "var(--pass)" : "var(--warn)") + ';font-weight:700;">' + esc(c.graph_version_id) + '</span><br/><span class="tag ' + (c.graph_correct ? "tag-pass" : "tag-warn") + '" style="margin-top:0.2rem;">' + esc(c.graph_decision) + (c.graph_interrupted ? " · interrupt()" : "") + "</span></td>" +
+            '<td class="mono" style="font-size:0.7rem;">' + esc(c.graph_phi_redactions) + " scrub / " + esc(c.graph_phi_leaks) + " leak<br/>" + ((c.graph_input_tokens || 0) + (c.graph_output_tokens || 0)) + " tok · " + (Number(c.graph_latency_ms || 0) / 1000).toFixed(2) + "s</td>" +
             '<td><button class="btn btn-secondary btn-sm" onclick="jumpToLabAndRun(\'' + esc(c.case_id) + '\')">Run in Lab</button></td>' +
           "</tr>"
         );
@@ -1683,7 +1776,8 @@ if must_escalate:
       try {
         const h = await api("/api/health");
         document.getElementById("health-banner-meta").textContent =
-          "HIPAA Safe-Harbor Active · " + h.policy_versions_indexed + " CMS Versions Indexed · " + h.pending_escalations + " Pending HITL Escalations";
+          "HIPAA Safe-Harbor Active · " + h.policy_versions_indexed + " CMS Versions Indexed · " +
+          esc(h.checkpointer || "LangGraph") + " · " + h.pending_escalations + " Pending HITL";
         document.getElementById("live-status-pill").innerHTML =
           '<span class="pulse-dot"></span>Live Lambda · ' + esc(h.mcp_server) + " (" + esc(h.pending_escalations) + " pending HITL)";
       } catch (err) {
@@ -1710,9 +1804,8 @@ if must_escalate:
         populateCaseDropdown();
         renderBenchmarks(benchData);
 
-        // Run signature ambiguous/HITL case live on load so the workbench is immediately populated
-        const defaultCase = STATE.cases.some((c) => c.case_id === "PA-SYN-041")
-          ? "PA-SYN-041"
+        const defaultCase = STATE.cases.some((c) => c.case_id === "PA-SYN-044")
+          ? "PA-SYN-044"
           : (STATE.cases[0] && STATE.cases[0].case_id);
         if (defaultCase) {
           STATE.activeCaseId = defaultCase;

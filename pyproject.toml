@@ -1,0 +1,28 @@
+[project]
+name = "clinical-prior-auth-agent"
+version = "2.0.0"
+description = "Auditable Clinical Prior-Authorization Agent — LangGraph StateGraph + FastMCP Temporal Hybrid RAG (pgvector HNSW + tsvector + RRF) + AWS Bedrock + Deterministic HIPAA PHI Redaction + HITL interrupt/Command(resume)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "langgraph>=1.0.0",
+    "langgraph-checkpoint-postgres>=3.0.0",
+    "psycopg[binary]>=3.2.0",
+    "fastmcp>=2.0.0",
+    "langfuse>=3.0.0",
+    "boto3>=1.35.0",
+    "fastapi>=0.115.0",
+    "uvicorn>=0.32.0",
+    "pydantic>=2.9.0",
+    "tenacity>=9.0.0",
+    "httpx>=0.27.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
