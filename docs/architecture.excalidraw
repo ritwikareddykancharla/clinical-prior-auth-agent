@@ -1,0 +1,242 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "clinical-prior-auth-agent",
+  "elements": [
+    {
+      "id": "phi",
+      "type": "rectangle",
+      "x": 36,
+      "y": 115,
+      "width": 236,
+      "height": 116,
+      "strokeColor": "#047857",
+      "backgroundColor": "#D1FAE5",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 5000
+    },
+    {
+      "id": "phi_t",
+      "type": "text",
+      "x": 48,
+      "y": 127,
+      "width": 212,
+      "height": 96,
+      "text": "HIPAA PHI Redactor\nDeterministic middleware\nScrubs synthetic Name, DOB,\nMRN, SSN, Phone, Address\n0 / 50 leaks into model traces",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "strokeColor": "#141413"
+    },
+    {
+      "id": "mcp",
+      "type": "rectangle",
+      "x": 36,
+      "y": 262,
+      "width": 236,
+      "height": 95,
+      "strokeColor": "#0E7490",
+      "backgroundColor": "#CFFAFE",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 5001
+    },
+    {
+      "id": "mcp_t",
+      "type": "text",
+      "x": 48,
+      "y": 274,
+      "width": 212,
+      "height": 75,
+      "text": "Temporal MCP Hybrid RAG\nBM25 + dense + reranker\nFilters effective_from <= dos\n13/13 mid-year amendments",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "strokeColor": "#141413"
+    },
+    {
+      "id": "prp",
+      "type": "rectangle",
+      "x": 340,
+      "y": 115,
+      "width": 264,
+      "height": 116,
+      "strokeColor": "#4338CA",
+      "backgroundColor": "#E0E7FF",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 5002
+    },
+    {
+      "id": "prp_t",
+      "type": "text",
+      "x": 352,
+      "y": 127,
+      "width": 240,
+      "height": 96,
+      "text": "Node 1: Proposer Agent\nEvaluates every CMS criterion\nagainst active service-date\npolicy + redacted chart notes\nEmits verbatim span citations",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "strokeColor": "#141413"
+    },
+    {
+      "id": "crt",
+      "type": "rectangle",
+      "x": 340,
+      "y": 262,
+      "width": 264,
+      "height": 95,
+      "strokeColor": "#B45309",
+      "backgroundColor": "#FEF3C7",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 5003
+    },
+    {
+      "id": "crt_t",
+      "type": "text",
+      "x": 352,
+      "y": 274,
+      "width": 240,
+      "height": 75,
+      "text": "Node 2: Critic Auditor\nAudits missing labs, date\nconflicts & unsupported leaps\n0.0% unsupported citations",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "strokeColor": "#141413"
+    },
+    {
+      "id": "esc",
+      "type": "rectangle",
+      "x": 674,
+      "y": 115,
+      "width": 266,
+      "height": 116,
+      "strokeColor": "#DC2626",
+      "backgroundColor": "#FEE2E2",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 5004
+    },
+    {
+      "id": "esc_t",
+      "type": "text",
+      "x": 686,
+      "y": 127,
+      "width": 242,
+      "height": 96,
+      "text": "Node 3: Escalation Gate\nHARD SAFETY INVARIANT:\nAmbiguous or missing evidence\nNEVER auto-denies -> pauses\nfor human clinician review",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "strokeColor": "#141413"
+    },
+    {
+      "id": "db",
+      "type": "rectangle",
+      "x": 674,
+      "y": 262,
+      "width": 266,
+      "height": 95,
+      "strokeColor": "#047857",
+      "backgroundColor": "#D1FAE5",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 5005
+    },
+    {
+      "id": "db_t",
+      "type": "text",
+      "x": 686,
+      "y": 274,
+      "width": 242,
+      "height": 75,
+      "text": "SQLite Checkpoints & OTel\nPersistent LangGraph state\nClinician approve/info queue\nFull LangFuse span waterfall",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "strokeColor": "#141413"
+    },
+    {
+      "id": "ui",
+      "type": "rectangle",
+      "x": 1010,
+      "y": 115,
+      "width": 252,
+      "height": 116,
+      "strokeColor": "#0E7490",
+      "backgroundColor": "#CFFAFE",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 5006
+    },
+    {
+      "id": "ui_t",
+      "type": "text",
+      "x": 1022,
+      "y": 127,
+      "width": 228,
+      "height": 96,
+      "text": "Create UI Pro (Aurora)\nSafety Overview & Sparklines\nLive Trace Lab + PHI Diff\nHITL Clinician Review Queue\n50-Case CI Eval Matrix",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "strokeColor": "#141413"
+    },
+    {
+      "id": "ci",
+      "type": "rectangle",
+      "x": 1010,
+      "y": 262,
+      "width": 252,
+      "height": 95,
+      "strokeColor": "#18181B",
+      "backgroundColor": "#F4F4F5",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 5007
+    },
+    {
+      "id": "ci_t",
+      "type": "text",
+      "x": 1022,
+      "y": 274,
+      "width": 228,
+      "height": 75,
+      "text": "CI Eval Gate & AWS\n8/8 Pytest + 50-case CI gate\nS3 OAC + CloudFront + Lambda\n0.822ms p95 deterministic",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "strokeColor": "#141413"
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#F6FEF9"
+  }
+}

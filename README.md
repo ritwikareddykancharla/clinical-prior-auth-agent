@@ -6,6 +6,13 @@
 
 ---
 
+
+## System Architecture (Excalidraw)
+
+![Architecture Diagram](./docs/architecture.svg)
+
+> Editable Excalidraw source: [`docs/architecture.excalidraw`](./docs/architecture.excalidraw)
+
 ## Why This Matters in Healthcare AI
 
 Single-pass RAG prototypes fail clinical compliance in three predictable ways:
