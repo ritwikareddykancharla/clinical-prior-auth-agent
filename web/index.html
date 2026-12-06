@@ -676,13 +676,14 @@
     <!-- HERO -->
     <section class="hero">
       <div class="hero-top-row">
-        <span class="eyebrow">LangGraph StateGraph · FastMCP Temporal Hybrid RAG · pgvector HNSW · AWS Bedrock · HITL interrupt()</span>
+        <span class="eyebrow">Healthcare Agentic AI · LangGraph · MCP · Hybrid RAG · Human-in-the-Loop</span>
         <span class="runtime-pill" id="live-status-pill"><span class="pulse-dot"></span>Live on AWS Lambda + CloudFront</span>
       </div>
-      <h1>Clinical prior-auth review that never auto-denies missing care.</h1>
+      <h1 style="max-width:30ch;">A healthcare prior-authorization agent that lifted decision accuracy from 78% to 98% on live AWS Bedrock.</h1>
       <p class="hero-sub">
-        Scrubs patient identifiers before calling an LLM, pulls the exact Medicare rule active on the service date, and pauses incomplete charts for a physician instead of issuing an automatic denial. Every decision carries verbatim policy citations and a zero-PHI audit trail.
+        Retrieves the Medicare policy version in force on the date of service, has a second model pass audit every proposed decision, and routes incomplete or ambiguous charts to a clinician through a checkpointed human-in-the-loop pause. Across 50 synthetic cases it applied the correct policy version on <strong>8/8 mid-year rule changes</strong>, issued <strong>zero false auto-denials</strong>, and leaked <strong>zero patient identifiers</strong> into traces.
       </p>
+      <div class="hero-caps" style="display:flex;flex-wrap:wrap;gap:0.4rem;margin:-0.35rem 0 1.25rem;"><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">LangGraph StateGraph + PostgresSaver</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">interrupt() / Command(resume) HITL</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">FastMCP policy server</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">pgvector + BM25 + RRF + reranking</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">Date-versioned policy retrieval</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">HIPAA/PHI redaction</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">Langfuse + OpenTelemetry</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">50-case CI eval gate</span></div>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#lab">Run Live Trace &amp; Mid-Year Diff</a>
         <a class="btn btn-blue" href="#hitl-queue">Resume HITL interrupt() Queue</a>
