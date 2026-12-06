@@ -1,0 +1,536 @@
+{
+  "metadata": {
+    "corpus_name": "Public-Style Medicare CMS NCD/LCD Prior-Authorization Coverage Policy Corpus",
+    "disclaimer": "Educational / synthetic clinical coverage criteria modeled after public CMS National & Local Coverage Determinations (NCD/LCD) with explicit mid-year effective-date versioning for temporal RAG evaluation.",
+    "schema_version": "2025.2",
+    "policy_count": 5,
+    "version_count": 10
+  },
+  "policies": [
+    {
+      "policy_id": "CMS-NCD-220.6",
+      "version_id": "CMS-NCD-220.6@2025-H1",
+      "title": "Lumbar Spine MRI for Chronic Radiculopathy & Low Back Pain",
+      "specialty": "Radiology & Spine",
+      "procedure_codes": ["72148", "72149", "72158"],
+      "icd10_examples": ["M54.16", "M51.16", "M48.061"],
+      "effective_from": "2025-01-01",
+      "effective_to": "2025-06-30",
+      "amendment_summary": "Baseline H1 2025 coverage rule requiring 6 weeks conservative therapy and recent plain radiograph.",
+      "clauses": [
+        {
+          "clause_id": "NCD-220.6.1-C1",
+          "title": "Conservative Therapy Requirement (H1: 6 Weeks)",
+          "text": "For dates of service between 2025-01-01 and 2025-06-30, lumbar MRI requires at least 6 weeks of documented physician-supervised conservative therapy (physical therapy, NSAIDs, or structured home exercise), unless acute red-flag myelopathy or cauda equina syndrome is documented.",
+          "span": "at least 6 weeks of documented physician-supervised conservative therapy",
+          "field": "conservative_therapy_weeks",
+          "operator": ">=",
+          "threshold": 6,
+          "override_field": "red_flag_symptoms",
+          "required_evidence": "Physical therapy or primary care conservative treatment log"
+        },
+        {
+          "clause_id": "NCD-220.6.1-C2",
+          "title": "Focal Neurologic Deficit or Radicular Exam",
+          "text": "Clinical notes must document objective radicular findings (positive straight-leg raise, dermatomal sensory loss, or motor weakness) or acute red-flag neurological symptoms.",
+          "span": "objective radicular findings (positive straight-leg raise, dermatomal sensory loss, or motor weakness)",
+          "field": "focal_neuro_deficit",
+          "operator": "==",
+          "threshold": true,
+          "override_field": "red_flag_symptoms",
+          "required_evidence": "Neurologic physical examination note"
+        },
+        {
+          "clause_id": "NCD-220.6.1-C3",
+          "title": "Prerequisite Lumbar X-Ray Freshness",
+          "text": "A plain lumbar spine radiograph must be completed within 180 days prior to the MRI service date to exclude gross structural instability or fracture.",
+          "span": "plain lumbar spine radiograph must be completed within 180 days prior to the MRI service date",
+          "field": "xray_completed",
+          "operator": "==",
+          "threshold": true,
+          "age_field": "xray_days_ago",
+          "max_age_days": 180,
+          "override_field": "red_flag_symptoms",
+          "required_evidence": "Lumbar spine X-ray report within 180 days"
+        }
+      ]
+    },
+    {
+      "policy_id": "CMS-NCD-220.6",
+      "version_id": "CMS-NCD-220.6@2025-H2",
+      "title": "Lumbar Spine MRI for Chronic Radiculopathy & Low Back Pain (Mid-Year Amendment)",
+      "specialty": "Radiology & Spine",
+      "procedure_codes": ["72148", "72149", "72158"],
+      "icd10_examples": ["M54.16", "M51.16", "M48.061"],
+      "effective_from": "2025-07-01",
+      "effective_to": "2026-12-31",
+      "amendment_summary": "Mid-year amendment effective 2025-07-01: reduced conservative therapy threshold from 6 weeks to 4 weeks, and added mandatory Oswestry Disability Index (ODI >= 30) functional scoring.",
+      "clauses": [
+        {
+          "clause_id": "NCD-220.6.2-C1",
+          "title": "Conservative Therapy Requirement (H2 Amended: 4 Weeks)",
+          "text": "Effective 2025-07-01, lumbar MRI requires at least 4 weeks of documented physician-supervised conservative therapy (reduced from 6 weeks in H1 2025), unless acute red-flag myelopathy or cauda equina syndrome is documented.",
+          "span": "Effective 2025-07-01, lumbar MRI requires at least 4 weeks of documented physician-supervised conservative therapy",
+          "field": "conservative_therapy_weeks",
+          "operator": ">=",
+          "threshold": 4,
+          "override_field": "red_flag_symptoms",
+          "required_evidence": "Physical therapy or primary care conservative treatment log (>= 4 weeks)"
+        },
+        {
+          "clause_id": "NCD-220.6.2-C2",
+          "title": "Oswestry Disability Index (ODI) Functional Threshold (New in H2)",
+          "text": "Effective 2025-07-01, non-emergent lumbar MRI requests must document a validated Oswestry Disability Index (ODI) score of 30 or higher within 90 days.",
+          "span": "validated Oswestry Disability Index (ODI) score of 30 or higher within 90 days",
+          "field": "odi_score",
+          "operator": ">=",
+          "threshold": 30,
+          "override_field": "red_flag_symptoms",
+          "required_evidence": "Documented Oswestry Disability Index (ODI) assessment"
+        },
+        {
+          "clause_id": "NCD-220.6.2-C3",
+          "title": "Focal Neurologic Deficit or Radicular Exam",
+          "text": "Clinical notes must document objective radicular findings (positive straight-leg raise, dermatomal sensory loss, or motor weakness) or acute red-flag neurological symptoms.",
+          "span": "objective radicular findings (positive straight-leg raise, dermatomal sensory loss, or motor weakness)",
+          "field": "focal_neuro_deficit",
+          "operator": "==",
+          "threshold": true,
+          "override_field": "red_flag_symptoms",
+          "required_evidence": "Neurologic physical examination note"
+        },
+        {
+          "clause_id": "NCD-220.6.2-C4",
+          "title": "Prerequisite Lumbar X-Ray Freshness",
+          "text": "A plain lumbar spine radiograph must be completed within 180 days prior to the MRI service date to exclude gross structural instability or fracture.",
+          "span": "plain lumbar spine radiograph must be completed within 180 days prior to the MRI service date",
+          "field": "xray_completed",
+          "operator": "==",
+          "threshold": true,
+          "age_field": "xray_days_ago",
+          "max_age_days": 180,
+          "override_field": "red_flag_symptoms",
+          "required_evidence": "Lumbar spine X-ray report within 180 days"
+        }
+      ]
+    },
+    {
+      "policy_id": "CMS-LCD-L38912",
+      "version_id": "CMS-LCD-L38912@2025-H1",
+      "title": "GLP-1 / GIP Receptor Agonist (Tirzepatide) for Type 2 Diabetes Mellitus",
+      "specialty": "Endocrinology",
+      "procedure_codes": ["J3490-TZP", "HCPCS-GLP1"],
+      "icd10_examples": ["E11.65", "E11.9", "E11.22"],
+      "effective_from": "2025-01-01",
+      "effective_to": "2025-06-30",
+      "amendment_summary": "Baseline H1 2025 coverage rule requiring HbA1c >= 7.5% within 90 days, 90-day metformin step therapy, and BMI >= 27.",
+      "clauses": [
+        {
+          "clause_id": "LCD-L38912.1-C1",
+          "title": "Glycemic Control Threshold (H1: HbA1c >= 7.5%)",
+          "text": "For dates of service between 2025-01-01 and 2025-06-30, confirmed Type 2 Diabetes Mellitus must be supported by a laboratory HbA1c >= 7.5% collected within 90 days of the request.",
+          "span": "laboratory HbA1c >= 7.5% collected within 90 days of the request",
+          "field": "hba1c",
+          "operator": ">=",
+          "threshold": 7.5,
+          "age_field": "hba1c_days_ago",
+          "max_age_days": 90,
+          "required_evidence": "Laboratory HbA1c result within 90 days"
+        },
+        {
+          "clause_id": "LCD-L38912.1-C2",
+          "title": "Metformin First-Line Step Therapy",
+          "text": "Patient must have completed at least 90 days of maximally tolerated metformin therapy, unless documented metformin intolerance or renal contraindication is recorded.",
+          "span": "completed at least 90 days of maximally tolerated metformin therapy, unless documented metformin intolerance",
+          "field": "metformin_trial_days",
+          "operator": ">=",
+          "threshold": 90,
+          "override_field": "metformin_intolerant",
+          "required_evidence": "Pharmacy fill history or intolerance documentation"
+        },
+        {
+          "clause_id": "LCD-L38912.1-C3",
+          "title": "Baseline Body Mass Index Threshold",
+          "text": "Documented baseline BMI must be >= 27.0 kg/m2 at the most recent office visit.",
+          "span": "Documented baseline BMI must be >= 27.0 kg/m2",
+          "field": "bmi",
+          "operator": ">=",
+          "threshold": 27.0,
+          "required_evidence": "Recent vitals sheet with height, weight, and BMI"
+        }
+      ]
+    },
+    {
+      "policy_id": "CMS-LCD-L38912",
+      "version_id": "CMS-LCD-L38912@2025-H2",
+      "title": "GLP-1 / GIP Receptor Agonist (Tirzepatide) for Type 2 Diabetes Mellitus (Mid-Year Amendment)",
+      "specialty": "Endocrinology",
+      "procedure_codes": ["J3490-TZP", "HCPCS-GLP1"],
+      "icd10_examples": ["E11.65", "E11.9", "E11.22"],
+      "effective_from": "2025-07-01",
+      "effective_to": "2026-12-31",
+      "amendment_summary": "Mid-year amendment effective 2025-07-01: raised HbA1c threshold to >= 8.0% (or >= 7.0% with established ASCVD) and added mandatory eGFR >= 30 within 90 days.",
+      "clauses": [
+        {
+          "clause_id": "LCD-L38912.2-C1",
+          "title": "Glycemic Control Threshold (H2 Amended: HbA1c >= 8.0%, or >= 7.0% with ASCVD)",
+          "text": "Effective 2025-07-01, initiation requires laboratory HbA1c >= 8.0% within 90 days, OR HbA1c >= 7.0% for patients with established atherosclerotic cardiovascular disease (ASCVD).",
+          "span": "Effective 2025-07-01, initiation requires laboratory HbA1c >= 8.0% within 90 days, OR HbA1c >= 7.0% for patients with established atherosclerotic cardiovascular disease",
+          "field": "hba1c",
+          "operator": ">=",
+          "threshold": 8.0,
+          "conditional_override": {"field": "ascvd", "equals": true, "alt_threshold": 7.0},
+          "age_field": "hba1c_days_ago",
+          "max_age_days": 90,
+          "required_evidence": "Laboratory HbA1c within 90 days and ASCVD problem list if < 8.0%"
+        },
+        {
+          "clause_id": "LCD-L38912.2-C2",
+          "title": "Renal Function Screening (New in H2: eGFR >= 30)",
+          "text": "Effective 2025-07-01, a baseline comprehensive metabolic panel demonstrating eGFR >= 30 mL/min/1.73m2 within 90 days is mandatory prior to authorization.",
+          "span": "baseline comprehensive metabolic panel demonstrating eGFR >= 30 mL/min/1.73m2 within 90 days",
+          "field": "egfr",
+          "operator": ">=",
+          "threshold": 30,
+          "age_field": "egfr_days_ago",
+          "max_age_days": 90,
+          "required_evidence": "CMP / eGFR laboratory result within 90 days"
+        },
+        {
+          "clause_id": "LCD-L38912.2-C3",
+          "title": "Metformin First-Line Step Therapy",
+          "text": "Patient must have completed at least 90 days of maximally tolerated metformin therapy, unless documented metformin intolerance or renal contraindication is recorded.",
+          "span": "completed at least 90 days of maximally tolerated metformin therapy, unless documented metformin intolerance",
+          "field": "metformin_trial_days",
+          "operator": ">=",
+          "threshold": 90,
+          "override_field": "metformin_intolerant",
+          "required_evidence": "Pharmacy fill history or intolerance documentation"
+        },
+        {
+          "clause_id": "LCD-L38912.2-C4",
+          "title": "Baseline Body Mass Index Threshold",
+          "text": "Documented baseline BMI must be >= 27.0 kg/m2 at the most recent office visit.",
+          "span": "Documented baseline BMI must be >= 27.0 kg/m2",
+          "field": "bmi",
+          "operator": ">=",
+          "threshold": 27.0,
+          "required_evidence": "Recent vitals sheet with height, weight, and BMI"
+        }
+      ]
+    },
+    {
+      "policy_id": "CMS-NCD-20.4",
+      "version_id": "CMS-NCD-20.4@2025-H1",
+      "title": "Implantable Cardioverter Defibrillator (ICD) — Primary Prevention",
+      "specialty": "Cardiology",
+      "procedure_codes": ["33249", "33230"],
+      "icd10_examples": ["I50.22", "I25.5", "I42.0"],
+      "effective_from": "2025-01-01",
+      "effective_to": "2025-06-30",
+      "amendment_summary": "Baseline H1 2025 primary prevention ICD criteria: LVEF <= 35% within 90 days, NYHA II-III, and >= 90 days GDMT.",
+      "clauses": [
+        {
+          "clause_id": "NCD-20.4.1-C1",
+          "title": "Left Ventricular Ejection Fraction (LVEF <= 35%)",
+          "text": "Transthoracic echocardiogram or cardiac MRI performed within 90 days must confirm LVEF <= 35%.",
+          "span": "Transthoracic echocardiogram or cardiac MRI performed within 90 days must confirm LVEF <= 35%",
+          "field": "lvef",
+          "operator": "<=",
+          "threshold": 35,
+          "age_field": "echo_days_ago",
+          "max_age_days": 90,
+          "required_evidence": "Echocardiogram or cardiac MRI report within 90 days"
+        },
+        {
+          "clause_id": "NCD-20.4.1-C2",
+          "title": "NYHA Functional Classification",
+          "text": "Patient must be classified as NYHA Class II or Class III symptomatic heart failure.",
+          "span": "classified as NYHA Class II or Class III symptomatic heart failure",
+          "field": "nyha_class",
+          "operator": "in",
+          "threshold": ["II", "III"],
+          "required_evidence": "Cardiology clinic note documenting NYHA class"
+        },
+        {
+          "clause_id": "NCD-20.4.1-C3",
+          "title": "Guideline-Directed Medical Therapy (GDMT >= 90 Days)",
+          "text": "Patient must have received at least 90 days of optimal guideline-directed medical therapy (GDMT) prior to LVEF reassessment.",
+          "span": "at least 90 days of optimal guideline-directed medical therapy (GDMT)",
+          "field": "gdmt_days",
+          "operator": ">=",
+          "threshold": 90,
+          "required_evidence": "Medication reconciliation confirming >= 90 days GDMT"
+        }
+      ]
+    },
+    {
+      "policy_id": "CMS-NCD-20.4",
+      "version_id": "CMS-NCD-20.4@2025-H2",
+      "title": "Implantable Cardioverter Defibrillator (ICD) — Primary Prevention (Mid-Year Amendment)",
+      "specialty": "Cardiology",
+      "procedure_codes": ["33249", "33230"],
+      "icd10_examples": ["I50.22", "I25.5", "I42.0"],
+      "effective_from": "2025-07-01",
+      "effective_to": "2026-12-31",
+      "amendment_summary": "Mid-year amendment effective 2025-07-01: added mandatory documented Shared Decision-Making (SDM) encounter and >= 12-month life expectancy attestation.",
+      "clauses": [
+        {
+          "clause_id": "NCD-20.4.2-C1",
+          "title": "Left Ventricular Ejection Fraction (LVEF <= 35%)",
+          "text": "Transthoracic echocardiogram or cardiac MRI performed within 90 days must confirm LVEF <= 35%.",
+          "span": "Transthoracic echocardiogram or cardiac MRI performed within 90 days must confirm LVEF <= 35%",
+          "field": "lvef",
+          "operator": "<=",
+          "threshold": 35,
+          "age_field": "echo_days_ago",
+          "max_age_days": 90,
+          "required_evidence": "Echocardiogram or cardiac MRI report within 90 days"
+        },
+        {
+          "clause_id": "NCD-20.4.2-C2",
+          "title": "NYHA Functional Classification",
+          "text": "Patient must be classified as NYHA Class II or Class III symptomatic heart failure.",
+          "span": "classified as NYHA Class II or Class III symptomatic heart failure",
+          "field": "nyha_class",
+          "operator": "in",
+          "threshold": ["II", "III"],
+          "required_evidence": "Cardiology clinic note documenting NYHA class"
+        },
+        {
+          "clause_id": "NCD-20.4.2-C3",
+          "title": "Guideline-Directed Medical Therapy (GDMT >= 90 Days)",
+          "text": "Patient must have received at least 90 days of optimal guideline-directed medical therapy (GDMT) prior to LVEF reassessment.",
+          "span": "at least 90 days of optimal guideline-directed medical therapy (GDMT)",
+          "field": "gdmt_days",
+          "operator": ">=",
+          "threshold": 90,
+          "required_evidence": "Medication reconciliation confirming >= 90 days GDMT"
+        },
+        {
+          "clause_id": "NCD-20.4.2-C4",
+          "title": "Shared Decision-Making Encounter (New in H2)",
+          "text": "Effective 2025-07-01, a formal Shared Decision-Making (SDM) encounter using an evidence-based decision tool must be documented in the medical record prior to primary prevention ICD implantation.",
+          "span": "formal Shared Decision-Making (SDM) encounter using an evidence-based decision tool must be documented",
+          "field": "sdm_documented",
+          "operator": "==",
+          "threshold": true,
+          "required_evidence": "Signed Shared Decision-Making (SDM) encounter note"
+        },
+        {
+          "clause_id": "NCD-20.4.2-C5",
+          "title": "Life Expectancy Attestation (New in H2: >= 12 Months)",
+          "text": "Effective 2025-07-01, the implanting or referring cardiologist must attest to a reasonable life expectancy of at least 12 months with good functional status.",
+          "span": "reasonable life expectancy of at least 12 months with good functional status",
+          "field": "life_expectancy_months",
+          "operator": ">=",
+          "threshold": 12,
+          "required_evidence": "Physician prognosis attestation (>= 12 months)"
+        }
+      ]
+    },
+    {
+      "policy_id": "CMS-LCD-L35008",
+      "version_id": "CMS-LCD-L35008@2025-H1",
+      "title": "Infliximab Biologic Infusion for Moderate-to-Severe Crohn's Disease",
+      "specialty": "Gastroenterology",
+      "procedure_codes": ["J1745", "96413"],
+      "icd10_examples": ["K50.00", "K50.119", "K50.90"],
+      "effective_from": "2025-01-01",
+      "effective_to": "2025-06-30",
+      "amendment_summary": "Baseline H1 2025 Crohn's biologic rule requiring endoscopic diagnosis, CDAI >= 220, step therapy failure, and negative TB screen within 365 days.",
+      "clauses": [
+        {
+          "clause_id": "LCD-L35008.1-C1",
+          "title": "Endoscopic or Histologic Diagnosis of Crohn's Disease",
+          "text": "Active moderate-to-severe Crohn's disease must be confirmed by colonoscopy/endoscopy with biopsy and CDAI score >= 220.",
+          "span": "confirmed by colonoscopy/endoscopy with biopsy and CDAI score >= 220",
+          "field": "cdai_score",
+          "operator": ">=",
+          "threshold": 220,
+          "required_evidence": "Colonoscopy pathology report and CDAI calculation"
+        },
+        {
+          "clause_id": "LCD-L35008.1-C2",
+          "title": "Conventional Step Therapy Failure or Intolerance",
+          "text": "Patient must have documented inadequate response or intolerance to corticosteroids or immunomodulators (azathioprine, 6-MP, or methotrexate).",
+          "span": "inadequate response or intolerance to corticosteroids or immunomodulators",
+          "field": "step_therapy_failed",
+          "operator": "==",
+          "threshold": true,
+          "required_evidence": "Gastroenterology medication trial history"
+        },
+        {
+          "clause_id": "LCD-L35008.1-C3",
+          "title": "Latent Tuberculosis Screening (Within 365 Days)",
+          "text": "A negative latent tuberculosis test (QuantiFERON-TB Gold or PPD) completed within 365 days prior to biologic initiation is mandatory.",
+          "span": "negative latent tuberculosis test (QuantiFERON-TB Gold or PPD) completed within 365 days",
+          "field": "tb_screen_negative",
+          "operator": "==",
+          "threshold": true,
+          "age_field": "tb_days_ago",
+          "max_age_days": 365,
+          "required_evidence": "QuantiFERON-TB Gold lab report within 365 days"
+        }
+      ]
+    },
+    {
+      "policy_id": "CMS-LCD-L35008",
+      "version_id": "CMS-LCD-L35008@2025-H2",
+      "title": "Infliximab Biologic Infusion for Moderate-to-Severe Crohn's Disease (Mid-Year Amendment)",
+      "specialty": "Gastroenterology",
+      "procedure_codes": ["J1745", "96413"],
+      "icd10_examples": ["K50.00", "K50.119", "K50.90"],
+      "effective_from": "2025-07-01",
+      "effective_to": "2026-12-31",
+      "amendment_summary": "Mid-year amendment effective 2025-07-01: added mandatory Hepatitis B (HBsAg) reactivation screening within 365 days prior to anti-TNF initiation.",
+      "clauses": [
+        {
+          "clause_id": "LCD-L35008.2-C1",
+          "title": "Endoscopic or Histologic Diagnosis of Crohn's Disease",
+          "text": "Active moderate-to-severe Crohn's disease must be confirmed by colonoscopy/endoscopy with biopsy and CDAI score >= 220.",
+          "span": "confirmed by colonoscopy/endoscopy with biopsy and CDAI score >= 220",
+          "field": "cdai_score",
+          "operator": ">=",
+          "threshold": 220,
+          "required_evidence": "Colonoscopy pathology report and CDAI calculation"
+        },
+        {
+          "clause_id": "LCD-L35008.2-C2",
+          "title": "Conventional Step Therapy Failure or Intolerance",
+          "text": "Patient must have documented inadequate response or intolerance to corticosteroids or immunomodulators (azathioprine, 6-MP, or methotrexate).",
+          "span": "inadequate response or intolerance to corticosteroids or immunomodulators",
+          "field": "step_therapy_failed",
+          "operator": "==",
+          "threshold": true,
+          "required_evidence": "Gastroenterology medication trial history"
+        },
+        {
+          "clause_id": "LCD-L35008.2-C3",
+          "title": "Latent Tuberculosis Screening (Within 365 Days)",
+          "text": "A negative latent tuberculosis test (QuantiFERON-TB Gold or PPD) completed within 365 days prior to biologic initiation is mandatory.",
+          "span": "negative latent tuberculosis test (QuantiFERON-TB Gold or PPD) completed within 365 days",
+          "field": "tb_screen_negative",
+          "operator": "==",
+          "threshold": true,
+          "age_field": "tb_days_ago",
+          "max_age_days": 365,
+          "required_evidence": "QuantiFERON-TB Gold lab report within 365 days"
+        },
+        {
+          "clause_id": "LCD-L35008.2-C4",
+          "title": "Hepatitis B Surface Antigen Screening (New in H2)",
+          "text": "Effective 2025-07-01, negative Hepatitis B surface antigen (HBsAg) serology completed within 365 days is required prior to anti-TNF biologic therapy to prevent viral reactivation.",
+          "span": "Effective 2025-07-01, negative Hepatitis B surface antigen (HBsAg) serology completed within 365 days",
+          "field": "hbv_screen_negative",
+          "operator": "==",
+          "threshold": true,
+          "age_field": "hbv_days_ago",
+          "max_age_days": 365,
+          "required_evidence": "Hepatitis B surface antigen (HBsAg) lab report within 365 days"
+        }
+      ]
+    },
+    {
+      "policy_id": "CMS-NCD-150.13",
+      "version_id": "CMS-NCD-150.13@2025-H1",
+      "title": "Total Knee Arthroplasty (TKA) for End-Stage Osteoarthritis",
+      "specialty": "Orthopedic Surgery",
+      "procedure_codes": ["27447"],
+      "icd10_examples": ["M17.11", "M17.12", "M17.0"],
+      "effective_from": "2025-01-01",
+      "effective_to": "2025-06-30",
+      "amendment_summary": "Baseline H1 2025 TKA coverage rule requiring Kellgren-Lawrence Grade >= 3 within 180 days, >= 12 weeks conservative therapy, and documented functional limitation.",
+      "clauses": [
+        {
+          "clause_id": "NCD-150.13.1-C1",
+          "title": "Radiographic Osteoarthritis Severity (KL Grade >= 3)",
+          "text": "Weight-bearing knee radiographs performed within 180 days must demonstrate Kellgren-Lawrence Grade 3 or Grade 4 osteoarthritis.",
+          "span": "Weight-bearing knee radiographs performed within 180 days must demonstrate Kellgren-Lawrence Grade 3 or Grade 4",
+          "field": "kl_grade",
+          "operator": ">=",
+          "threshold": 3,
+          "age_field": "xray_days_ago",
+          "max_age_days": 180,
+          "required_evidence": "Weight-bearing knee radiograph report within 180 days"
+        },
+        {
+          "clause_id": "NCD-150.13.1-C2",
+          "title": "Conservative Therapy Trial (>= 12 Weeks)",
+          "text": "Patient must have completed at least 12 weeks of multi-modal non-surgical management (physical therapy, NSAIDs, and/or intra-articular corticosteroid injections).",
+          "span": "at least 12 weeks of multi-modal non-surgical management",
+          "field": "conservative_therapy_weeks",
+          "operator": ">=",
+          "threshold": 12,
+          "required_evidence": "Orthopedic & physical therapy conservative care notes"
+        },
+        {
+          "clause_id": "NCD-150.13.1-C3",
+          "title": "Activities of Daily Living (ADL) Functional Limitation",
+          "text": "Medical record must document significant persistent knee pain impairing activities of daily living (walking, stairs, or sleep).",
+          "span": "persistent knee pain impairing activities of daily living",
+          "field": "functional_limitation",
+          "operator": "==",
+          "threshold": true,
+          "required_evidence": "Orthopedic clinic assessment of ADL impairment"
+        }
+      ]
+    },
+    {
+      "policy_id": "CMS-NCD-150.13",
+      "version_id": "CMS-NCD-150.13@2025-H2",
+      "title": "Total Knee Arthroplasty (TKA) for End-Stage Osteoarthritis (Mid-Year Amendment)",
+      "specialty": "Orthopedic Surgery",
+      "procedure_codes": ["27447"],
+      "icd10_examples": ["M17.11", "M17.12", "M17.0"],
+      "effective_from": "2025-07-01",
+      "effective_to": "2026-12-31",
+      "amendment_summary": "Mid-year amendment effective 2025-07-01: added perioperative optimization criteria requiring BMI <= 40.0 (or documented weight-management counseling if 40.1-45.0).",
+      "clauses": [
+        {
+          "clause_id": "NCD-150.13.2-C1",
+          "title": "Radiographic Osteoarthritis Severity (KL Grade >= 3)",
+          "text": "Weight-bearing knee radiographs performed within 180 days must demonstrate Kellgren-Lawrence Grade 3 or Grade 4 osteoarthritis.",
+          "span": "Weight-bearing knee radiographs performed within 180 days must demonstrate Kellgren-Lawrence Grade 3 or Grade 4",
+          "field": "kl_grade",
+          "operator": ">=",
+          "threshold": 3,
+          "age_field": "xray_days_ago",
+          "max_age_days": 180,
+          "required_evidence": "Weight-bearing knee radiograph report within 180 days"
+        },
+        {
+          "clause_id": "NCD-150.13.2-C2",
+          "title": "Conservative Therapy Trial (>= 12 Weeks)",
+          "text": "Patient must have completed at least 12 weeks of multi-modal non-surgical management (physical therapy, NSAIDs, and/or intra-articular corticosteroid injections).",
+          "span": "at least 12 weeks of multi-modal non-surgical management",
+          "field": "conservative_therapy_weeks",
+          "operator": ">=",
+          "threshold": 12,
+          "required_evidence": "Orthopedic & physical therapy conservative care notes"
+        },
+        {
+          "clause_id": "NCD-150.13.2-C3",
+          "title": "Activities of Daily Living (ADL) Functional Limitation",
+          "text": "Medical record must document significant persistent knee pain impairing activities of daily living (walking, stairs, or sleep).",
+          "span": "persistent knee pain impairing activities of daily living",
+          "field": "functional_limitation",
+          "operator": "==",
+          "threshold": true,
+          "required_evidence": "Orthopedic clinic assessment of ADL impairment"
+        },
+        {
+          "clause_id": "NCD-150.13.2-C4",
+          "title": "Perioperative BMI Optimization (New in H2: BMI <= 40.0)",
+          "text": "Effective 2025-07-01, elective TKA requires preoperative BMI <= 40.0 kg/m2, or documented structured weight-management counseling if BMI is between 40.1 and 45.0.",
+          "span": "Effective 2025-07-01, elective TKA requires preoperative BMI <= 40.0 kg/m2",
+          "field": "bmi",
+          "operator": "<=",
+          "threshold": 40.0,
+          "conditional_override": {"field": "weight_counseling_documented", "equals": true, "alt_threshold": 45.0},
+          "required_evidence": "Preoperative vitals sheet and weight-management note if BMI > 40"
+        }
+      ]
+    }
+  ]
+}

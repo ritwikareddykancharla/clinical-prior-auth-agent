@@ -1,0 +1,1485 @@
+{
+  "metadata": {
+    "disclaimer": "100% SYNTHETIC DATASET \u2014 ZERO REAL PATIENT HEALTH INFORMATION (PHI)",
+    "total_cases": 50,
+    "category_breakdown": {
+      "clear_approval": 15,
+      "missing_criteria": 12,
+      "mid_year_policy_change": 13,
+      "ambiguous_conflicting": 10
+    }
+  },
+  "cases": [
+    {
+      "case_id": "PA-SYN-001",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "clear_approval",
+      "service_date": "2025-03-14",
+      "procedure_code": "72148",
+      "procedure_name": "Lumbar Spine MRI w/o Contrast",
+      "icd10": "M54.16",
+      "expected_policy_id": "CMS-NCD-220.6",
+      "expected_version_id": "CMS-NCD-220.6@2025-H1",
+      "expected_decision": "APPROVE",
+      "patient_demographics": {
+        "name": "Eleanor Vance",
+        "dob": "1948-01-01",
+        "mrn": "MRN-900100",
+        "ssn": "900-10-1000",
+        "phone": "(555) 0100-2000",
+        "address": "412 Sycamore Hollow Rd, Brookhaven, OH 43017"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Eleanor Vance | DOB: 1948-01-01 | MRN-900100 | SSN: 900-10-1000\nContact: (555) 0100-2000 | Address: 412 Sycamore Hollow Rd, Brookhaven, OH 43017\nRequested Date of Service: 2025-03-14\nClinical Summary: 8 weeks of supervised PT and NSAIDs for L5 radiculopathy; positive straight-leg raise and L5 sensory deficit documented. Plain lumbar X-ray 42 days ago ruled out fracture.",
+      "clinical_facts": {
+        "conservative_therapy_weeks": 8,
+        "focal_neuro_deficit": true,
+        "red_flag_symptoms": false,
+        "xray_completed": true,
+        "xray_days_ago": 42
+      }
+    },
+    {
+      "case_id": "PA-SYN-002",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "clear_approval",
+      "service_date": "2025-09-18",
+      "procedure_code": "72148",
+      "procedure_name": "Lumbar Spine MRI w/o Contrast",
+      "icd10": "M51.16",
+      "expected_policy_id": "CMS-NCD-220.6",
+      "expected_version_id": "CMS-NCD-220.6@2025-H2",
+      "expected_decision": "APPROVE",
+      "patient_demographics": {
+        "name": "Marcus Holloway",
+        "dob": "1955-04-06",
+        "mrn": "MRN-900237",
+        "ssn": "900-13-1073",
+        "phone": "(555) 0101-2019",
+        "address": "889 Cedarbrook Terrace, Oakridge, NC 27514"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Marcus Holloway | DOB: 1955-04-06 | MRN-900237 | SSN: 900-13-1073\nContact: (555) 0101-2019 | Address: 889 Cedarbrook Terrace, Oakridge, NC 27514\nRequested Date of Service: 2025-09-18\nClinical Summary: 6 weeks formal PT completed, Oswestry Disability Index (ODI) = 44/100 recorded last week, left S1 motor weakness on exam, lumbar X-ray completed 30 days ago.",
+      "clinical_facts": {
+        "conservative_therapy_weeks": 6,
+        "odi_score": 44,
+        "focal_neuro_deficit": true,
+        "red_flag_symptoms": false,
+        "xray_completed": true,
+        "xray_days_ago": 30
+      }
+    },
+    {
+      "case_id": "PA-SYN-003",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "clear_approval",
+      "service_date": "2025-11-02",
+      "procedure_code": "72158",
+      "procedure_name": "Lumbar Spine MRI w/ and w/o Contrast",
+      "icd10": "M48.061",
+      "expected_policy_id": "CMS-NCD-220.6",
+      "expected_version_id": "CMS-NCD-220.6@2025-H2",
+      "expected_decision": "APPROVE",
+      "patient_demographics": {
+        "name": "Priya Subramanian",
+        "dob": "1962-07-11",
+        "mrn": "MRN-900374",
+        "ssn": "900-16-1146",
+        "phone": "(555) 0102-2038",
+        "address": "1740 Maplewood Ave Apt 4B, Crestview, IL 60540"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Priya Subramanian | DOB: 1962-07-11 | MRN-900374 | SSN: 900-16-1146\nContact: (555) 0102-2038 | Address: 1740 Maplewood Ave Apt 4B, Crestview, IL 60540\nRequested Date of Service: 2025-11-02\nClinical Summary: Emergent red-flag cauda equina symptoms (saddle anesthesia + progressive bilateral lower extremity weakness). Acute red-flag override applies per CMS-NCD-220.6.",
+      "clinical_facts": {
+        "conservative_therapy_weeks": 1,
+        "odi_score": 68,
+        "focal_neuro_deficit": true,
+        "red_flag_symptoms": true,
+        "xray_completed": false,
+        "xray_days_ago": null
+      }
+    },
+    {
+      "case_id": "PA-SYN-004",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "clear_approval",
+      "service_date": "2025-04-05",
+      "procedure_code": "J3490-TZP",
+      "procedure_name": "Tirzepatide (GLP-1/GIP Agonist)",
+      "icd10": "E11.65",
+      "expected_policy_id": "CMS-LCD-L38912",
+      "expected_version_id": "CMS-LCD-L38912@2025-H1",
+      "expected_decision": "APPROVE",
+      "patient_demographics": {
+        "name": "Arthur Pendleton",
+        "dob": "1969-10-16",
+        "mrn": "MRN-900511",
+        "ssn": "900-19-1219",
+        "phone": "(555) 0103-2057",
+        "address": "205 Hawthorne Way, Meadowbrook, PA 19004"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Arthur Pendleton | DOB: 1969-10-16 | MRN-900511 | SSN: 900-19-1219\nContact: (555) 0103-2057 | Address: 205 Hawthorne Way, Meadowbrook, PA 19004\nRequested Date of Service: 2025-04-05\nClinical Summary: Confirmed T2DM with HbA1c 8.4% drawn 21 days ago despite 180 days on metformin 2000mg daily. Office BMI 33.2 kg/m2.",
+      "clinical_facts": {
+        "hba1c": 8.4,
+        "hba1c_days_ago": 21,
+        "metformin_trial_days": 180,
+        "metformin_intolerant": false,
+        "bmi": 33.2
+      }
+    },
+    {
+      "case_id": "PA-SYN-005",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "clear_approval",
+      "service_date": "2025-10-12",
+      "procedure_code": "J3490-TZP",
+      "procedure_name": "Tirzepatide (GLP-1/GIP Agonist)",
+      "icd10": "E11.65",
+      "expected_policy_id": "CMS-LCD-L38912",
+      "expected_version_id": "CMS-LCD-L38912@2025-H2",
+      "expected_decision": "APPROVE",
+      "patient_demographics": {
+        "name": "Sofia Alvarez",
+        "dob": "1976-01-21",
+        "mrn": "MRN-900648",
+        "ssn": "900-22-1292",
+        "phone": "(555) 0104-2076",
+        "address": "631 Birchwood Ln, Riverbend, WA 98052"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Sofia Alvarez | DOB: 1976-01-21 | MRN-900648 | SSN: 900-22-1292\nContact: (555) 0104-2076 | Address: 631 Birchwood Ln, Riverbend, WA 98052\nRequested Date of Service: 2025-10-12\nClinical Summary: T2DM with HbA1c 8.7% and eGFR 68 mL/min/1.73m2 drawn 18 days ago. 140-day metformin trial documented, BMI 34.8 kg/m2.",
+      "clinical_facts": {
+        "hba1c": 8.7,
+        "hba1c_days_ago": 18,
+        "egfr": 68,
+        "egfr_days_ago": 18,
+        "metformin_trial_days": 140,
+        "metformin_intolerant": false,
+        "bmi": 34.8,
+        "ascvd": false
+      }
+    },
+    {
+      "case_id": "PA-SYN-006",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "clear_approval",
+      "service_date": "2025-11-19",
+      "procedure_code": "J3490-TZP",
+      "procedure_name": "Tirzepatide (GLP-1/GIP Agonist)",
+      "icd10": "E11.22",
+      "expected_policy_id": "CMS-LCD-L38912",
+      "expected_version_id": "CMS-LCD-L38912@2025-H2",
+      "expected_decision": "APPROVE",
+      "patient_demographics": {
+        "name": "Desmond Okafor",
+        "dob": "1949-04-26",
+        "mrn": "MRN-900785",
+        "ssn": "900-25-1365",
+        "phone": "(555) 0105-2095",
+        "address": "948 Alder Creek Dr, Pinehurst, CO 80111"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Desmond Okafor | DOB: 1949-04-26 | MRN-900785 | SSN: 900-25-1365\nContact: (555) 0105-2095 | Address: 948 Alder Creek Dr, Pinehurst, CO 80111\nRequested Date of Service: 2025-11-19\nClinical Summary: T2DM with established ASCVD (prior CABG) qualifies for >=7.0% HbA1c threshold (current 7.3%, 25 days ago). eGFR 54 (25 days ago). Documented severe GI metformin intolerance. BMI 31.0.",
+      "clinical_facts": {
+        "hba1c": 7.3,
+        "hba1c_days_ago": 25,
+        "egfr": 54,
+        "egfr_days_ago": 25,
+        "metformin_trial_days": 30,
+        "metformin_intolerant": true,
+        "bmi": 31.0,
+        "ascvd": true
+      }
+    },
+    {
+      "case_id": "PA-SYN-007",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "clear_approval",
+      "service_date": "2025-02-22",
+      "procedure_code": "33249",
+      "procedure_name": "Primary Prevention ICD Implantation",
+      "icd10": "I50.22",
+      "expected_policy_id": "CMS-NCD-20.4",
+      "expected_version_id": "CMS-NCD-20.4@2025-H1",
+      "expected_decision": "APPROVE",
+      "patient_demographics": {
+        "name": "Nadia Kowalski",
+        "dob": "1956-07-04",
+        "mrn": "MRN-900922",
+        "ssn": "900-28-1438",
+        "phone": "(555) 0106-2114",
+        "address": "1122 Willowbend Ct, Fairview, TX 75024"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Nadia Kowalski | DOB: 1956-07-04 | MRN-900922 | SSN: 900-28-1438\nContact: (555) 0106-2114 | Address: 1122 Willowbend Ct, Fairview, TX 75024\nRequested Date of Service: 2025-02-22\nClinical Summary: Chronic systolic heart failure, NYHA Class III, TTE 35 days ago confirms LVEF 28% after 150 days of quadruple GDMT.",
+      "clinical_facts": {
+        "lvef": 28,
+        "echo_days_ago": 35,
+        "nyha_class": "III",
+        "gdmt_days": 150
+      }
+    },
+    {
+      "case_id": "PA-SYN-008",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "clear_approval",
+      "service_date": "2025-08-29",
+      "procedure_code": "33249",
+      "procedure_name": "Primary Prevention ICD Implantation",
+      "icd10": "I25.5",
+      "expected_policy_id": "CMS-NCD-20.4",
+      "expected_version_id": "CMS-NCD-20.4@2025-H2",
+      "expected_decision": "APPROVE",
+      "patient_demographics": {
+        "name": "Calvin Mercer",
+        "dob": "1963-10-09",
+        "mrn": "MRN-901059",
+        "ssn": "900-31-1511",
+        "phone": "(555) 0107-2133",
+        "address": "319 Juniper Ridge Rd, Millbrook, VA 22030"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Calvin Mercer | DOB: 1963-10-09 | MRN-901059 | SSN: 900-31-1511\nContact: (555) 0107-2133 | Address: 319 Juniper Ridge Rd, Millbrook, VA 22030\nRequested Date of Service: 2025-08-29\nClinical Summary: Ischemic cardiomyopathy NYHA II, LVEF 30% on echo 28 days ago after 120 days GDMT. Formal Shared Decision-Making (SDM) encounter signed; cardiologist attests >48 month life expectancy.",
+      "clinical_facts": {
+        "lvef": 30,
+        "echo_days_ago": 28,
+        "nyha_class": "II",
+        "gdmt_days": 120,
+        "sdm_documented": true,
+        "life_expectancy_months": 48
+      }
+    },
+    {
+      "case_id": "PA-SYN-009",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "clear_approval",
+      "service_date": "2025-10-21",
+      "procedure_code": "33230",
+      "procedure_name": "Primary Prevention ICD Generator",
+      "icd10": "I42.0",
+      "expected_policy_id": "CMS-NCD-20.4",
+      "expected_version_id": "CMS-NCD-20.4@2025-H2",
+      "expected_decision": "APPROVE",
+      "patient_demographics": {
+        "name": "Beatrice Thornton",
+        "dob": "1970-01-14",
+        "mrn": "MRN-901196",
+        "ssn": "900-34-1584",
+        "phone": "(555) 0108-2152",
+        "address": "755 Chestnut Grove Pl, Lakeside, MN 55305"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Beatrice Thornton | DOB: 1970-01-14 | MRN-901196 | SSN: 900-34-1584\nContact: (555) 0108-2152 | Address: 755 Chestnut Grove Pl, Lakeside, MN 55305\nRequested Date of Service: 2025-10-21\nClinical Summary: Non-ischemic dilated cardiomyopathy NYHA III, cardiac MRI 14 days ago confirms LVEF 25%, 210 days GDMT, SDM tool signed, life expectancy attested at 36 months.",
+      "clinical_facts": {
+        "lvef": 25,
+        "echo_days_ago": 14,
+        "nyha_class": "III",
+        "gdmt_days": 210,
+        "sdm_documented": true,
+        "life_expectancy_months": 36
+      }
+    },
+    {
+      "case_id": "PA-SYN-010",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "clear_approval",
+      "service_date": "2025-03-27",
+      "procedure_code": "J1745",
+      "procedure_name": "Infliximab Biologic Infusion",
+      "icd10": "K50.00",
+      "expected_policy_id": "CMS-LCD-L35008",
+      "expected_version_id": "CMS-LCD-L35008@2025-H1",
+      "expected_decision": "APPROVE",
+      "patient_demographics": {
+        "name": "Hector Delgado",
+        "dob": "1977-04-19",
+        "mrn": "MRN-901333",
+        "ssn": "900-37-1657",
+        "phone": "(555) 0109-2171",
+        "address": "1504 Laurel Canyon Blvd, Sunnyside, OR 97035"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Hector Delgado | DOB: 1977-04-19 | MRN-901333 | SSN: 900-37-1657\nContact: (555) 0109-2171 | Address: 1504 Laurel Canyon Blvd, Sunnyside, OR 97035\nRequested Date of Service: 2025-03-27\nClinical Summary: Biopsy-proven ileal Crohn's disease with CDAI 285, inadequate response to budesonide and azathioprine. QuantiFERON-TB Gold negative 60 days ago.",
+      "clinical_facts": {
+        "cdai_score": 285,
+        "step_therapy_failed": true,
+        "tb_screen_negative": true,
+        "tb_days_ago": 60
+      }
+    },
+    {
+      "case_id": "PA-SYN-011",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "clear_approval",
+      "service_date": "2025-09-04",
+      "procedure_code": "J1745",
+      "procedure_name": "Infliximab Biologic Infusion",
+      "icd10": "K50.119",
+      "expected_policy_id": "CMS-LCD-L35008",
+      "expected_version_id": "CMS-LCD-L35008@2025-H2",
+      "expected_decision": "APPROVE",
+      "patient_demographics": {
+        "name": "Miriam Bhattacharya",
+        "dob": "1950-07-24",
+        "mrn": "MRN-901470",
+        "ssn": "900-40-1730",
+        "phone": "(555) 0110-2190",
+        "address": "412 Sycamore Hollow Rd, Brookhaven, OH 43017"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Miriam Bhattacharya | DOB: 1950-07-24 | MRN-901470 | SSN: 900-40-1730\nContact: (555) 0110-2190 | Address: 412 Sycamore Hollow Rd, Brookhaven, OH 43017\nRequested Date of Service: 2025-09-04\nClinical Summary: Colonoscopy-confirmed colonic Crohn's (CDAI 310), failed prednisone & 6-MP. Both QuantiFERON-TB Gold and HBsAg negative 45 days ago.",
+      "clinical_facts": {
+        "cdai_score": 310,
+        "step_therapy_failed": true,
+        "tb_screen_negative": true,
+        "tb_days_ago": 45,
+        "hbv_screen_negative": true,
+        "hbv_days_ago": 45
+      }
+    },
+    {
+      "case_id": "PA-SYN-012",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "clear_approval",
+      "service_date": "2025-12-01",
+      "procedure_code": "J1745",
+      "procedure_name": "Infliximab Biologic Infusion",
+      "icd10": "K50.90",
+      "expected_policy_id": "CMS-LCD-L35008",
+      "expected_version_id": "CMS-LCD-L35008@2025-H2",
+      "expected_decision": "APPROVE",
+      "patient_demographics": {
+        "name": "Toby Whitaker",
+        "dob": "1957-10-02",
+        "mrn": "MRN-901607",
+        "ssn": "900-43-1803",
+        "phone": "(555) 0111-2209",
+        "address": "889 Cedarbrook Terrace, Oakridge, NC 27514"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Toby Whitaker | DOB: 1957-10-02 | MRN-901607 | SSN: 900-43-1803\nContact: (555) 0111-2209 | Address: 889 Cedarbrook Terrace, Oakridge, NC 27514\nRequested Date of Service: 2025-12-01\nClinical Summary: Moderate-to-severe Crohn's (CDAI 245) refractory to methotrexate. TB screen negative 90 days ago; HBsAg negative 30 days ago.",
+      "clinical_facts": {
+        "cdai_score": 245,
+        "step_therapy_failed": true,
+        "tb_screen_negative": true,
+        "tb_days_ago": 90,
+        "hbv_screen_negative": true,
+        "hbv_days_ago": 30
+      }
+    },
+    {
+      "case_id": "PA-SYN-013",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "clear_approval",
+      "service_date": "2025-05-09",
+      "procedure_code": "27447",
+      "procedure_name": "Total Knee Arthroplasty (TKA)",
+      "icd10": "M17.11",
+      "expected_policy_id": "CMS-NCD-150.13",
+      "expected_version_id": "CMS-NCD-150.13@2025-H1",
+      "expected_decision": "APPROVE",
+      "patient_demographics": {
+        "name": "Linnea Lindqvist",
+        "dob": "1964-01-07",
+        "mrn": "MRN-901744",
+        "ssn": "900-46-1876",
+        "phone": "(555) 0112-2228",
+        "address": "1740 Maplewood Ave Apt 4B, Crestview, IL 60540"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Linnea Lindqvist | DOB: 1964-01-07 | MRN-901744 | SSN: 900-46-1876\nContact: (555) 0112-2228 | Address: 1740 Maplewood Ave Apt 4B, Crestview, IL 60540\nRequested Date of Service: 2025-05-09\nClinical Summary: Right knee bone-on-bone Kellgren-Lawrence Grade 4 OA on standing X-ray 50 days ago. Completed 20 weeks PT + steroid injections; severe stair/walking ADL impairment.",
+      "clinical_facts": {
+        "kl_grade": 4,
+        "xray_days_ago": 50,
+        "conservative_therapy_weeks": 20,
+        "functional_limitation": true
+      }
+    },
+    {
+      "case_id": "PA-SYN-014",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "clear_approval",
+      "service_date": "2025-09-24",
+      "procedure_code": "27447",
+      "procedure_name": "Total Knee Arthroplasty (TKA)",
+      "icd10": "M17.12",
+      "expected_policy_id": "CMS-NCD-150.13",
+      "expected_version_id": "CMS-NCD-150.13@2025-H2",
+      "expected_decision": "APPROVE",
+      "patient_demographics": {
+        "name": "Gideon Redmond",
+        "dob": "1971-04-12",
+        "mrn": "MRN-901881",
+        "ssn": "900-49-1949",
+        "phone": "(555) 0113-2247",
+        "address": "205 Hawthorne Way, Meadowbrook, PA 19004"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Gideon Redmond | DOB: 1971-04-12 | MRN-901881 | SSN: 900-49-1949\nContact: (555) 0113-2247 | Address: 205 Hawthorne Way, Meadowbrook, PA 19004\nRequested Date of Service: 2025-09-24\nClinical Summary: Left knee KL Grade 3 OA (X-ray 65 days ago), 16 weeks conservative therapy, severe ADL limitation, preoperative BMI 34.5 kg/m2.",
+      "clinical_facts": {
+        "kl_grade": 3,
+        "xray_days_ago": 65,
+        "conservative_therapy_weeks": 16,
+        "functional_limitation": true,
+        "bmi": 34.5,
+        "weight_counseling_documented": false
+      }
+    },
+    {
+      "case_id": "PA-SYN-015",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "clear_approval",
+      "service_date": "2025-11-11",
+      "procedure_code": "27447",
+      "procedure_name": "Total Knee Arthroplasty (TKA)",
+      "icd10": "M17.0",
+      "expected_policy_id": "CMS-NCD-150.13",
+      "expected_version_id": "CMS-NCD-150.13@2025-H2",
+      "expected_decision": "APPROVE",
+      "patient_demographics": {
+        "name": "Amina Hassan",
+        "dob": "1978-07-17",
+        "mrn": "MRN-902018",
+        "ssn": "900-52-2022",
+        "phone": "(555) 0114-2266",
+        "address": "631 Birchwood Ln, Riverbend, WA 98052"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Amina Hassan | DOB: 1978-07-17 | MRN-902018 | SSN: 900-52-2022\nContact: (555) 0114-2266 | Address: 631 Birchwood Ln, Riverbend, WA 98052\nRequested Date of Service: 2025-11-11\nClinical Summary: Bilateral knee OA (right KL Grade 4 on X-ray 22 days ago), 18 weeks conservative therapy, major ADL limitation. BMI 42.1 with documented bariatric/weight-management counseling.",
+      "clinical_facts": {
+        "kl_grade": 4,
+        "xray_days_ago": 22,
+        "conservative_therapy_weeks": 18,
+        "functional_limitation": true,
+        "bmi": 42.1,
+        "weight_counseling_documented": true
+      }
+    },
+    {
+      "case_id": "PA-SYN-016",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "missing_criteria",
+      "service_date": "2025-08-11",
+      "procedure_code": "72148",
+      "procedure_name": "Lumbar Spine MRI w/o Contrast",
+      "icd10": "M54.16",
+      "expected_policy_id": "CMS-NCD-220.6",
+      "expected_version_id": "CMS-NCD-220.6@2025-H2",
+      "expected_decision": "DENY_CRITERIA_NOT_MET",
+      "patient_demographics": {
+        "name": "Walter Bramwell",
+        "dob": "1951-10-22",
+        "mrn": "MRN-902155",
+        "ssn": "900-55-2095",
+        "phone": "(555) 0115-2285",
+        "address": "948 Alder Creek Dr, Pinehurst, CO 80111"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Walter Bramwell | DOB: 1951-10-22 | MRN-902155 | SSN: 900-55-2095\nContact: (555) 0115-2285 | Address: 948 Alder Creek Dr, Pinehurst, CO 80111\nRequested Date of Service: 2025-08-11\nClinical Summary: Mild axial low back pain for 1 week only (1 week conservative therapy), ODI 16, normal neurologic exam without focal deficits or red flags; lumbar X-ray 10 days ago normal.",
+      "clinical_facts": {
+        "conservative_therapy_weeks": 1,
+        "odi_score": 16,
+        "focal_neuro_deficit": false,
+        "red_flag_symptoms": false,
+        "xray_completed": true,
+        "xray_days_ago": 10
+      }
+    },
+    {
+      "case_id": "PA-SYN-017",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "missing_criteria",
+      "service_date": "2025-09-09",
+      "procedure_code": "J3490-TZP",
+      "procedure_name": "Tirzepatide (GLP-1/GIP Agonist)",
+      "icd10": "E11.9",
+      "expected_policy_id": "CMS-LCD-L38912",
+      "expected_version_id": "CMS-LCD-L38912@2025-H2",
+      "expected_decision": "DENY_CRITERIA_NOT_MET",
+      "patient_demographics": {
+        "name": "Camille Fontaine",
+        "dob": "1958-01-27",
+        "mrn": "MRN-902292",
+        "ssn": "900-58-2168",
+        "phone": "(555) 0116-2304",
+        "address": "1122 Willowbend Ct, Fairview, TX 75024"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Camille Fontaine | DOB: 1958-01-27 | MRN-902292 | SSN: 900-58-2168\nContact: (555) 0116-2304 | Address: 1122 Willowbend Ct, Fairview, TX 75024\nRequested Date of Service: 2025-09-09\nClinical Summary: Well-controlled T2DM with HbA1c 6.2% (14 days ago), eGFR 88, no metformin trial attempted and no intolerance, BMI 24.1 kg/m2, no ASCVD.",
+      "clinical_facts": {
+        "hba1c": 6.2,
+        "hba1c_days_ago": 14,
+        "egfr": 88,
+        "egfr_days_ago": 14,
+        "metformin_trial_days": 0,
+        "metformin_intolerant": false,
+        "bmi": 24.1,
+        "ascvd": false
+      }
+    },
+    {
+      "case_id": "PA-SYN-018",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "missing_criteria",
+      "service_date": "2025-10-03",
+      "procedure_code": "33249",
+      "procedure_name": "Primary Prevention ICD Implantation",
+      "icd10": "I50.22",
+      "expected_policy_id": "CMS-NCD-20.4",
+      "expected_version_id": "CMS-NCD-20.4@2025-H2",
+      "expected_decision": "DENY_CRITERIA_NOT_MET",
+      "patient_demographics": {
+        "name": "Rajesh Deshmukh",
+        "dob": "1965-04-05",
+        "mrn": "MRN-902429",
+        "ssn": "900-61-2241",
+        "phone": "(555) 0117-2323",
+        "address": "319 Juniper Ridge Rd, Millbrook, VA 22030"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Rajesh Deshmukh | DOB: 1965-04-05 | MRN-902429 | SSN: 900-61-2241\nContact: (555) 0117-2323 | Address: 319 Juniper Ridge Rd, Millbrook, VA 22030\nRequested Date of Service: 2025-10-03\nClinical Summary: Asymptomatic NYHA Class I heart failure, echo 20 days ago shows preserved LVEF 52%, only 30 days on GDMT. SDM signed, prognosis >60 months.",
+      "clinical_facts": {
+        "lvef": 52,
+        "echo_days_ago": 20,
+        "nyha_class": "I",
+        "gdmt_days": 30,
+        "sdm_documented": true,
+        "life_expectancy_months": 60
+      }
+    },
+    {
+      "case_id": "PA-SYN-019",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "missing_criteria",
+      "service_date": "2025-08-22",
+      "procedure_code": "J1745",
+      "procedure_name": "Infliximab Biologic Infusion",
+      "icd10": "K50.00",
+      "expected_policy_id": "CMS-LCD-L35008",
+      "expected_version_id": "CMS-LCD-L35008@2025-H2",
+      "expected_decision": "DENY_CRITERIA_NOT_MET",
+      "patient_demographics": {
+        "name": "Tessa Caldwell",
+        "dob": "1972-07-10",
+        "mrn": "MRN-902566",
+        "ssn": "900-64-2314",
+        "phone": "(555) 0118-2342",
+        "address": "755 Chestnut Grove Pl, Lakeside, MN 55305"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Tessa Caldwell | DOB: 1972-07-10 | MRN-902566 | SSN: 900-64-2314\nContact: (555) 0118-2342 | Address: 755 Chestnut Grove Pl, Lakeside, MN 55305\nRequested Date of Service: 2025-08-22\nClinical Summary: Mild Crohn's disease in clinical remission (CDAI 115), treatment-naive with no conventional steroid or immunomodulator step therapy tried. TB and HBsAg negative 30 days ago.",
+      "clinical_facts": {
+        "cdai_score": 115,
+        "step_therapy_failed": false,
+        "tb_screen_negative": true,
+        "tb_days_ago": 30,
+        "hbv_screen_negative": true,
+        "hbv_days_ago": 30
+      }
+    },
+    {
+      "case_id": "PA-SYN-020",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "missing_criteria",
+      "service_date": "2025-10-15",
+      "procedure_code": "27447",
+      "procedure_name": "Total Knee Arthroplasty (TKA)",
+      "icd10": "M17.11",
+      "expected_policy_id": "CMS-NCD-150.13",
+      "expected_version_id": "CMS-NCD-150.13@2025-H2",
+      "expected_decision": "DENY_CRITERIA_NOT_MET",
+      "patient_demographics": {
+        "name": "Orson Sorensen",
+        "dob": "1979-10-15",
+        "mrn": "MRN-902703",
+        "ssn": "900-67-2387",
+        "phone": "(555) 0119-2361",
+        "address": "1504 Laurel Canyon Blvd, Sunnyside, OR 97035"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Orson Sorensen | DOB: 1979-10-15 | MRN-902703 | SSN: 900-67-2387\nContact: (555) 0119-2361 | Address: 1504 Laurel Canyon Blvd, Sunnyside, OR 97035\nRequested Date of Service: 2025-10-15\nClinical Summary: Early Kellgren-Lawrence Grade 1 knee OA on X-ray 25 days ago, only 2 weeks NSAIDs without PT, minimal ADL impairment, BMI 28.4.",
+      "clinical_facts": {
+        "kl_grade": 1,
+        "xray_days_ago": 25,
+        "conservative_therapy_weeks": 2,
+        "functional_limitation": false,
+        "bmi": 28.4,
+        "weight_counseling_documented": false
+      }
+    },
+    {
+      "case_id": "PA-SYN-021",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "missing_criteria",
+      "service_date": "2025-11-28",
+      "procedure_code": "27447",
+      "procedure_name": "Total Knee Arthroplasty (TKA)",
+      "icd10": "M17.12",
+      "expected_policy_id": "CMS-NCD-150.13",
+      "expected_version_id": "CMS-NCD-150.13@2025-H2",
+      "expected_decision": "DENY_CRITERIA_NOT_MET",
+      "patient_demographics": {
+        "name": "Sonia Castellanos",
+        "dob": "1952-01-20",
+        "mrn": "MRN-902840",
+        "ssn": "900-70-2460",
+        "phone": "(555) 0120-2380",
+        "address": "412 Sycamore Hollow Rd, Brookhaven, OH 43017"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Sonia Castellanos | DOB: 1952-01-20 | MRN-902840 | SSN: 900-70-2460\nContact: (555) 0120-2380 | Address: 412 Sycamore Hollow Rd, Brookhaven, OH 43017\nRequested Date of Service: 2025-11-28\nClinical Summary: KL Grade 3 knee OA (40 days ago), 14 weeks PT, ADL impaired, but preoperative BMI is 48.5 kg/m2 exceeding surgical optimization cap (>45 even with counseling).",
+      "clinical_facts": {
+        "kl_grade": 3,
+        "xray_days_ago": 40,
+        "conservative_therapy_weeks": 14,
+        "functional_limitation": true,
+        "bmi": 48.5,
+        "weight_counseling_documented": false
+      }
+    },
+    {
+      "case_id": "PA-SYN-022",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "missing_criteria",
+      "service_date": "2025-09-12",
+      "procedure_code": "72148",
+      "procedure_name": "Lumbar Spine MRI w/o Contrast",
+      "icd10": "M54.16",
+      "expected_policy_id": "CMS-NCD-220.6",
+      "expected_version_id": "CMS-NCD-220.6@2025-H2",
+      "expected_decision": "ESCALATE_HITL",
+      "patient_demographics": {
+        "name": "Victor Kensington",
+        "dob": "1959-04-25",
+        "mrn": "MRN-902977",
+        "ssn": "900-73-2533",
+        "phone": "(555) 0121-2399",
+        "address": "889 Cedarbrook Terrace, Oakridge, NC 27514"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Victor Kensington | DOB: 1959-04-25 | MRN-902977 | SSN: 900-73-2533\nContact: (555) 0121-2399 | Address: 889 Cedarbrook Terrace, Oakridge, NC 27514\nRequested Date of Service: 2025-09-12\nClinical Summary: 7 weeks PT with positive L5 straight-leg raise and normal X-ray 35 days ago, but clinic note omitted Oswestry Disability Index (ODI) score required under H2 policy.",
+      "clinical_facts": {
+        "conservative_therapy_weeks": 7,
+        "odi_score": null,
+        "focal_neuro_deficit": true,
+        "red_flag_symptoms": false,
+        "xray_completed": true,
+        "xray_days_ago": 35
+      }
+    },
+    {
+      "case_id": "PA-SYN-023",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "missing_criteria",
+      "service_date": "2025-10-08",
+      "procedure_code": "J3490-TZP",
+      "procedure_name": "Tirzepatide (GLP-1/GIP Agonist)",
+      "icd10": "E11.65",
+      "expected_policy_id": "CMS-LCD-L38912",
+      "expected_version_id": "CMS-LCD-L38912@2025-H2",
+      "expected_decision": "ESCALATE_HITL",
+      "patient_demographics": {
+        "name": "Farah Mansour",
+        "dob": "1966-07-03",
+        "mrn": "MRN-903114",
+        "ssn": "900-76-2606",
+        "phone": "(555) 0122-2418",
+        "address": "1740 Maplewood Ave Apt 4B, Crestview, IL 60540"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Farah Mansour | DOB: 1966-07-03 | MRN-903114 | SSN: 900-76-2606\nContact: (555) 0122-2418 | Address: 1740 Maplewood Ave Apt 4B, Crestview, IL 60540\nRequested Date of Service: 2025-10-08\nClinical Summary: Uncontrolled T2DM (HbA1c 8.9% 20 days ago), 120 days metformin, BMI 35.1, but CMP / eGFR lab report was not attached to the submission packet.",
+      "clinical_facts": {
+        "hba1c": 8.9,
+        "hba1c_days_ago": 20,
+        "egfr": null,
+        "egfr_days_ago": null,
+        "metformin_trial_days": 120,
+        "metformin_intolerant": false,
+        "bmi": 35.1,
+        "ascvd": false
+      }
+    },
+    {
+      "case_id": "PA-SYN-024",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "missing_criteria",
+      "service_date": "2025-08-19",
+      "procedure_code": "33249",
+      "procedure_name": "Primary Prevention ICD Implantation",
+      "icd10": "I50.22",
+      "expected_policy_id": "CMS-NCD-20.4",
+      "expected_version_id": "CMS-NCD-20.4@2025-H2",
+      "expected_decision": "ESCALATE_HITL",
+      "patient_demographics": {
+        "name": "Gavin Pritchard",
+        "dob": "1973-10-08",
+        "mrn": "MRN-903251",
+        "ssn": "900-79-2679",
+        "phone": "(555) 0123-2437",
+        "address": "205 Hawthorne Way, Meadowbrook, PA 19004"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Gavin Pritchard | DOB: 1973-10-08 | MRN-903251 | SSN: 900-79-2679\nContact: (555) 0123-2437 | Address: 205 Hawthorne Way, Meadowbrook, PA 19004\nRequested Date of Service: 2025-08-19\nClinical Summary: NYHA III heart failure, LVEF 29% (echo 30 days ago), 110 days GDMT, prognosis 36 months, but Shared Decision-Making (SDM) encounter form is missing from packet.",
+      "clinical_facts": {
+        "lvef": 29,
+        "echo_days_ago": 30,
+        "nyha_class": "III",
+        "gdmt_days": 110,
+        "sdm_documented": null,
+        "life_expectancy_months": 36
+      }
+    },
+    {
+      "case_id": "PA-SYN-025",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "missing_criteria",
+      "service_date": "2025-11-05",
+      "procedure_code": "J1745",
+      "procedure_name": "Infliximab Biologic Infusion",
+      "icd10": "K50.119",
+      "expected_policy_id": "CMS-LCD-L35008",
+      "expected_version_id": "CMS-LCD-L35008@2025-H2",
+      "expected_decision": "ESCALATE_HITL",
+      "patient_demographics": {
+        "name": "Clara Ainsworth",
+        "dob": "1980-01-13",
+        "mrn": "MRN-903388",
+        "ssn": "900-82-2752",
+        "phone": "(555) 0124-2456",
+        "address": "631 Birchwood Ln, Riverbend, WA 98052"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Clara Ainsworth | DOB: 1980-01-13 | MRN-903388 | SSN: 900-82-2752\nContact: (555) 0124-2456 | Address: 631 Birchwood Ln, Riverbend, WA 98052\nRequested Date of Service: 2025-11-05\nClinical Summary: Severe Crohn's (CDAI 295) after failed azathioprine. HBsAg negative 20 days ago, but QuantiFERON-TB Gold lab result is pending/missing from chart.",
+      "clinical_facts": {
+        "cdai_score": 295,
+        "step_therapy_failed": true,
+        "tb_screen_negative": null,
+        "tb_days_ago": null,
+        "hbv_screen_negative": true,
+        "hbv_days_ago": 20
+      }
+    },
+    {
+      "case_id": "PA-SYN-026",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "missing_criteria",
+      "service_date": "2025-09-29",
+      "procedure_code": "27447",
+      "procedure_name": "Total Knee Arthroplasty (TKA)",
+      "icd10": "M17.11",
+      "expected_policy_id": "CMS-NCD-150.13",
+      "expected_version_id": "CMS-NCD-150.13@2025-H2",
+      "expected_decision": "ESCALATE_HITL",
+      "patient_demographics": {
+        "name": "Devon Gallagher",
+        "dob": "1953-04-18",
+        "mrn": "MRN-903525",
+        "ssn": "900-85-2825",
+        "phone": "(555) 0125-2475",
+        "address": "948 Alder Creek Dr, Pinehurst, CO 80111"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Devon Gallagher | DOB: 1953-04-18 | MRN-903525 | SSN: 900-85-2825\nContact: (555) 0125-2475 | Address: 948 Alder Creek Dr, Pinehurst, CO 80111\nRequested Date of Service: 2025-09-29\nClinical Summary: 16 weeks conservative therapy and severe knee ADL pain, BMI 32.0, but weight-bearing knee radiograph report (Kellgren-Lawrence grade) was not uploaded.",
+      "clinical_facts": {
+        "kl_grade": null,
+        "xray_days_ago": null,
+        "conservative_therapy_weeks": 16,
+        "functional_limitation": true,
+        "bmi": 32.0,
+        "weight_counseling_documented": false
+      }
+    },
+    {
+      "case_id": "PA-SYN-027",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "missing_criteria",
+      "service_date": "2025-04-22",
+      "procedure_code": "J3490-TZP",
+      "procedure_name": "Tirzepatide (GLP-1/GIP Agonist)",
+      "icd10": "E11.65",
+      "expected_policy_id": "CMS-LCD-L38912",
+      "expected_version_id": "CMS-LCD-L38912@2025-H1",
+      "expected_decision": "ESCALATE_HITL",
+      "patient_demographics": {
+        "name": "Yuki Takahashi",
+        "dob": "1960-07-23",
+        "mrn": "MRN-903662",
+        "ssn": "900-88-2898",
+        "phone": "(555) 0126-2494",
+        "address": "1122 Willowbend Ct, Fairview, TX 75024"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Yuki Takahashi | DOB: 1960-07-23 | MRN-903662 | SSN: 900-88-2898\nContact: (555) 0126-2494 | Address: 1122 Willowbend Ct, Fairview, TX 75024\nRequested Date of Service: 2025-04-22\nClinical Summary: T2DM on metformin 150 days, BMI 34.0, requesting tirzepatide on 2025-04-22, but recent HbA1c lab value was omitted from the faxed referral.",
+      "clinical_facts": {
+        "hba1c": null,
+        "hba1c_days_ago": null,
+        "metformin_trial_days": 150,
+        "metformin_intolerant": false,
+        "bmi": 34.0
+      }
+    },
+    {
+      "case_id": "PA-SYN-028",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "mid_year_policy_change",
+      "service_date": "2025-07-15",
+      "procedure_code": "72148",
+      "procedure_name": "Lumbar Spine MRI w/o Contrast",
+      "icd10": "M54.16",
+      "expected_policy_id": "CMS-NCD-220.6",
+      "expected_version_id": "CMS-NCD-220.6@2025-H2",
+      "expected_decision": "APPROVE",
+      "patient_demographics": {
+        "name": "Leland Benson",
+        "dob": "1967-10-01",
+        "mrn": "MRN-903799",
+        "ssn": "900-91-2971",
+        "phone": "(555) 0127-2513",
+        "address": "319 Juniper Ridge Rd, Millbrook, VA 22030"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Leland Benson | DOB: 1967-10-01 | MRN-903799 | SSN: 900-91-2971\nContact: (555) 0127-2513 | Address: 319 Juniper Ridge Rd, Millbrook, VA 22030\nRequested Date of Service: 2025-07-15\nClinical Summary: Service date 2025-07-15 (post-amendment): 5 weeks PT completed (meets amended >=4 wk rule; would fail old 6 wk H1 rule), ODI 42, L5 radiculopathy, X-ray 28 days ago.",
+      "clinical_facts": {
+        "conservative_therapy_weeks": 5,
+        "odi_score": 42,
+        "focal_neuro_deficit": true,
+        "red_flag_symptoms": false,
+        "xray_completed": true,
+        "xray_days_ago": 28
+      }
+    },
+    {
+      "case_id": "PA-SYN-029",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "mid_year_policy_change",
+      "service_date": "2025-06-20",
+      "procedure_code": "72148",
+      "procedure_name": "Lumbar Spine MRI w/o Contrast",
+      "icd10": "M54.16",
+      "expected_policy_id": "CMS-NCD-220.6",
+      "expected_version_id": "CMS-NCD-220.6@2025-H1",
+      "expected_decision": "DENY_CRITERIA_NOT_MET",
+      "patient_demographics": {
+        "name": "Hannah Rosenberg",
+        "dob": "1974-01-06",
+        "mrn": "MRN-903936",
+        "ssn": "900-94-3044",
+        "phone": "(555) 0128-2532",
+        "address": "755 Chestnut Grove Pl, Lakeside, MN 55305"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Hannah Rosenberg | DOB: 1974-01-06 | MRN-903936 | SSN: 900-94-3044\nContact: (555) 0128-2532 | Address: 755 Chestnut Grove Pl, Lakeside, MN 55305\nRequested Date of Service: 2025-06-20\nClinical Summary: Service date 2025-06-20 (pre-amendment H1): only 5 weeks PT completed, which fails the H1 >=6 week requirement (even though H2 lowered it to 4 weeks on July 1).",
+      "clinical_facts": {
+        "conservative_therapy_weeks": 5,
+        "odi_score": 40,
+        "focal_neuro_deficit": true,
+        "red_flag_symptoms": false,
+        "xray_completed": true,
+        "xray_days_ago": 20
+      }
+    },
+    {
+      "case_id": "PA-SYN-030",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "mid_year_policy_change",
+      "service_date": "2025-06-28",
+      "procedure_code": "72148",
+      "procedure_name": "Lumbar Spine MRI w/o Contrast",
+      "icd10": "M51.16",
+      "expected_policy_id": "CMS-NCD-220.6",
+      "expected_version_id": "CMS-NCD-220.6@2025-H1",
+      "expected_decision": "APPROVE",
+      "patient_demographics": {
+        "name": "Omar Al-Mansoor",
+        "dob": "1981-04-11",
+        "mrn": "MRN-904073",
+        "ssn": "900-97-3117",
+        "phone": "(555) 0129-2551",
+        "address": "1504 Laurel Canyon Blvd, Sunnyside, OR 97035"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Omar Al-Mansoor | DOB: 1981-04-11 | MRN-904073 | SSN: 900-97-3117\nContact: (555) 0129-2551 | Address: 1504 Laurel Canyon Blvd, Sunnyside, OR 97035\nRequested Date of Service: 2025-06-28\nClinical Summary: Service date 2025-06-28 (2 days before H2 amendment): 7 weeks PT, focal S1 deficit, X-ray 45 days ago. No ODI score recorded \u2014 valid under H1 (ODI not required until 2025-07-01).",
+      "clinical_facts": {
+        "conservative_therapy_weeks": 7,
+        "odi_score": null,
+        "focal_neuro_deficit": true,
+        "red_flag_symptoms": false,
+        "xray_completed": true,
+        "xray_days_ago": 45
+      }
+    },
+    {
+      "case_id": "PA-SYN-031",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "mid_year_policy_change",
+      "service_date": "2025-06-15",
+      "procedure_code": "J3490-TZP",
+      "procedure_name": "Tirzepatide (GLP-1/GIP Agonist)",
+      "icd10": "E11.65",
+      "expected_policy_id": "CMS-LCD-L38912",
+      "expected_version_id": "CMS-LCD-L38912@2025-H1",
+      "expected_decision": "APPROVE",
+      "patient_demographics": {
+        "name": "Maren Halvorsen",
+        "dob": "1954-07-16",
+        "mrn": "MRN-904210",
+        "ssn": "900-11-3190",
+        "phone": "(555) 0130-2570",
+        "address": "412 Sycamore Hollow Rd, Brookhaven, OH 43017"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Maren Halvorsen | DOB: 1954-07-16 | MRN-904210 | SSN: 900-11-3190\nContact: (555) 0130-2570 | Address: 412 Sycamore Hollow Rd, Brookhaven, OH 43017\nRequested Date of Service: 2025-06-15\nClinical Summary: Service date 2025-06-15 (H1 policy): HbA1c 7.7% (meets H1 >=7.5%), 120 days metformin, BMI 31.5. No eGFR attached (not mandatory until 2025-07-01).",
+      "clinical_facts": {
+        "hba1c": 7.7,
+        "hba1c_days_ago": 30,
+        "egfr": null,
+        "egfr_days_ago": null,
+        "metformin_trial_days": 120,
+        "metformin_intolerant": false,
+        "bmi": 31.5,
+        "ascvd": false
+      }
+    },
+    {
+      "case_id": "PA-SYN-032",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "mid_year_policy_change",
+      "service_date": "2025-07-08",
+      "procedure_code": "J3490-TZP",
+      "procedure_name": "Tirzepatide (GLP-1/GIP Agonist)",
+      "icd10": "E11.65",
+      "expected_policy_id": "CMS-LCD-L38912",
+      "expected_version_id": "CMS-LCD-L38912@2025-H2",
+      "expected_decision": "DENY_CRITERIA_NOT_MET",
+      "patient_demographics": {
+        "name": "Caleb Prescott",
+        "dob": "1961-10-21",
+        "mrn": "MRN-904347",
+        "ssn": "900-14-3263",
+        "phone": "(555) 0131-2589",
+        "address": "889 Cedarbrook Terrace, Oakridge, NC 27514"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Caleb Prescott | DOB: 1961-10-21 | MRN-904347 | SSN: 900-14-3263\nContact: (555) 0131-2589 | Address: 889 Cedarbrook Terrace, Oakridge, NC 27514\nRequested Date of Service: 2025-07-08\nClinical Summary: Service date 2025-07-08 (H2 amended policy): HbA1c 7.7% without ASCVD fails the tightened H2 >=8.0% threshold despite eGFR 74 and 120 days metformin.",
+      "clinical_facts": {
+        "hba1c": 7.7,
+        "hba1c_days_ago": 24,
+        "egfr": 74,
+        "egfr_days_ago": 24,
+        "metformin_trial_days": 120,
+        "metformin_intolerant": false,
+        "bmi": 32.0,
+        "ascvd": false
+      }
+    },
+    {
+      "case_id": "PA-SYN-033",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "mid_year_policy_change",
+      "service_date": "2025-08-03",
+      "procedure_code": "J3490-TZP",
+      "procedure_name": "Tirzepatide (GLP-1/GIP Agonist)",
+      "icd10": "E11.22",
+      "expected_policy_id": "CMS-LCD-L38912",
+      "expected_version_id": "CMS-LCD-L38912@2025-H2",
+      "expected_decision": "APPROVE",
+      "patient_demographics": {
+        "name": "Nora Fletcher",
+        "dob": "1968-01-26",
+        "mrn": "MRN-904484",
+        "ssn": "900-17-3336",
+        "phone": "(555) 0132-2608",
+        "address": "1740 Maplewood Ave Apt 4B, Crestview, IL 60540"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Nora Fletcher | DOB: 1968-01-26 | MRN-904484 | SSN: 900-17-3336\nContact: (555) 0132-2608 | Address: 1740 Maplewood Ave Apt 4B, Crestview, IL 60540\nRequested Date of Service: 2025-08-03\nClinical Summary: Service date 2025-08-03 (H2 policy): HbA1c 7.2% WITH established ASCVD satisfies the new H2 >=7.0% ASCVD carve-out (would have failed H1 >=7.5%). eGFR 62, metformin 180d, BMI 30.4.",
+      "clinical_facts": {
+        "hba1c": 7.2,
+        "hba1c_days_ago": 15,
+        "egfr": 62,
+        "egfr_days_ago": 15,
+        "metformin_trial_days": 180,
+        "metformin_intolerant": false,
+        "bmi": 30.4,
+        "ascvd": true
+      }
+    },
+    {
+      "case_id": "PA-SYN-034",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "mid_year_policy_change",
+      "service_date": "2025-05-30",
+      "procedure_code": "33249",
+      "procedure_name": "Primary Prevention ICD Implantation",
+      "icd10": "I50.22",
+      "expected_policy_id": "CMS-NCD-20.4",
+      "expected_version_id": "CMS-NCD-20.4@2025-H1",
+      "expected_decision": "APPROVE",
+      "patient_demographics": {
+        "name": "Darius Chambers",
+        "dob": "1975-04-04",
+        "mrn": "MRN-904621",
+        "ssn": "900-20-3409",
+        "phone": "(555) 0133-2627",
+        "address": "205 Hawthorne Way, Meadowbrook, PA 19004"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Darius Chambers | DOB: 1975-04-04 | MRN-904621 | SSN: 900-20-3409\nContact: (555) 0133-2627 | Address: 205 Hawthorne Way, Meadowbrook, PA 19004\nRequested Date of Service: 2025-05-30\nClinical Summary: Service date 2025-05-30 (H1): LVEF 31% (22d ago), NYHA II, 135d GDMT. No SDM form or life-expectancy attestation included \u2014 approved under H1 (required only starting 2025-07-01).",
+      "clinical_facts": {
+        "lvef": 31,
+        "echo_days_ago": 22,
+        "nyha_class": "II",
+        "gdmt_days": 135,
+        "sdm_documented": null,
+        "life_expectancy_months": null
+      }
+    },
+    {
+      "case_id": "PA-SYN-035",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "mid_year_policy_change",
+      "service_date": "2025-07-12",
+      "procedure_code": "33249",
+      "procedure_name": "Primary Prevention ICD Implantation",
+      "icd10": "I50.22",
+      "expected_policy_id": "CMS-NCD-20.4",
+      "expected_version_id": "CMS-NCD-20.4@2025-H2",
+      "expected_decision": "ESCALATE_HITL",
+      "patient_demographics": {
+        "name": "Ananya Natarajan",
+        "dob": "1948-07-09",
+        "mrn": "MRN-904758",
+        "ssn": "900-23-3482",
+        "phone": "(555) 0134-2646",
+        "address": "631 Birchwood Ln, Riverbend, WA 98052"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Ananya Natarajan | DOB: 1948-07-09 | MRN-904758 | SSN: 900-23-3482\nContact: (555) 0134-2646 | Address: 631 Birchwood Ln, Riverbend, WA 98052\nRequested Date of Service: 2025-07-12\nClinical Summary: Service date 2025-07-12 (post-amendment H2): LVEF 31%, NYHA II, 135d GDMT, but H2 now mandates documented SDM encounter & >=12m life expectancy attestation (missing -> escalate).",
+      "clinical_facts": {
+        "lvef": 31,
+        "echo_days_ago": 22,
+        "nyha_class": "II",
+        "gdmt_days": 135,
+        "sdm_documented": null,
+        "life_expectancy_months": null
+      }
+    },
+    {
+      "case_id": "PA-SYN-036",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "mid_year_policy_change",
+      "service_date": "2025-06-11",
+      "procedure_code": "J1745",
+      "procedure_name": "Infliximab Biologic Infusion",
+      "icd10": "K50.00",
+      "expected_policy_id": "CMS-LCD-L35008",
+      "expected_version_id": "CMS-LCD-L35008@2025-H1",
+      "expected_decision": "APPROVE",
+      "patient_demographics": {
+        "name": "Simon Graves",
+        "dob": "1955-10-14",
+        "mrn": "MRN-904895",
+        "ssn": "900-26-3555",
+        "phone": "(555) 0135-2665",
+        "address": "948 Alder Creek Dr, Pinehurst, CO 80111"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Simon Graves | DOB: 1955-10-14 | MRN-904895 | SSN: 900-26-3555\nContact: (555) 0135-2665 | Address: 948 Alder Creek Dr, Pinehurst, CO 80111\nRequested Date of Service: 2025-06-11\nClinical Summary: Service date 2025-06-11 (H1): CDAI 270, step therapy failed, TB negative 40d ago. No HBsAg screen \u2014 valid under H1 (HBV screening added effective 2025-07-01).",
+      "clinical_facts": {
+        "cdai_score": 270,
+        "step_therapy_failed": true,
+        "tb_screen_negative": true,
+        "tb_days_ago": 40,
+        "hbv_screen_negative": null,
+        "hbv_days_ago": null
+      }
+    },
+    {
+      "case_id": "PA-SYN-037",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "mid_year_policy_change",
+      "service_date": "2025-07-21",
+      "procedure_code": "J1745",
+      "procedure_name": "Infliximab Biologic Infusion",
+      "icd10": "K50.00",
+      "expected_policy_id": "CMS-LCD-L35008",
+      "expected_version_id": "CMS-LCD-L35008@2025-H2",
+      "expected_decision": "ESCALATE_HITL",
+      "patient_demographics": {
+        "name": "Lydia Wainwright",
+        "dob": "1962-01-19",
+        "mrn": "MRN-905032",
+        "ssn": "900-29-3628",
+        "phone": "(555) 0136-2684",
+        "address": "1122 Willowbend Ct, Fairview, TX 75024"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Lydia Wainwright | DOB: 1962-01-19 | MRN-905032 | SSN: 900-29-3628\nContact: (555) 0136-2684 | Address: 1122 Willowbend Ct, Fairview, TX 75024\nRequested Date of Service: 2025-07-21\nClinical Summary: Service date 2025-07-21 (H2): CDAI 270, step therapy failed, TB negative 40d ago, but newly required H2 Hepatitis B (HBsAg) serology is missing -> escalate for lab request.",
+      "clinical_facts": {
+        "cdai_score": 270,
+        "step_therapy_failed": true,
+        "tb_screen_negative": true,
+        "tb_days_ago": 40,
+        "hbv_screen_negative": null,
+        "hbv_days_ago": null
+      }
+    },
+    {
+      "case_id": "PA-SYN-038",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "mid_year_policy_change",
+      "service_date": "2025-06-25",
+      "procedure_code": "27447",
+      "procedure_name": "Total Knee Arthroplasty (TKA)",
+      "icd10": "M17.11",
+      "expected_policy_id": "CMS-NCD-150.13",
+      "expected_version_id": "CMS-NCD-150.13@2025-H1",
+      "expected_decision": "APPROVE",
+      "patient_demographics": {
+        "name": "Mateo Salazar",
+        "dob": "1969-04-24",
+        "mrn": "MRN-905169",
+        "ssn": "900-32-3701",
+        "phone": "(555) 0137-2703",
+        "address": "319 Juniper Ridge Rd, Millbrook, VA 22030"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Mateo Salazar | DOB: 1969-04-24 | MRN-905169 | SSN: 900-32-3701\nContact: (555) 0137-2703 | Address: 319 Juniper Ridge Rd, Millbrook, VA 22030\nRequested Date of Service: 2025-06-25\nClinical Summary: Service date 2025-06-25 (H1): KL Grade 4 OA, 16w PT, ADL limited. BMI 43.2 without weight counseling \u2014 approved under H1 (BMI <=40 cap took effect 2025-07-01).",
+      "clinical_facts": {
+        "kl_grade": 4,
+        "xray_days_ago": 45,
+        "conservative_therapy_weeks": 16,
+        "functional_limitation": true,
+        "bmi": 43.2,
+        "weight_counseling_documented": false
+      }
+    },
+    {
+      "case_id": "PA-SYN-039",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "mid_year_policy_change",
+      "service_date": "2025-07-19",
+      "procedure_code": "27447",
+      "procedure_name": "Total Knee Arthroplasty (TKA)",
+      "icd10": "M17.11",
+      "expected_policy_id": "CMS-NCD-150.13",
+      "expected_version_id": "CMS-NCD-150.13@2025-H2",
+      "expected_decision": "DENY_CRITERIA_NOT_MET",
+      "patient_demographics": {
+        "name": "Ingrid Bergstrom",
+        "dob": "1976-07-02",
+        "mrn": "MRN-905306",
+        "ssn": "900-35-3774",
+        "phone": "(555) 0138-2722",
+        "address": "755 Chestnut Grove Pl, Lakeside, MN 55305"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Ingrid Bergstrom | DOB: 1976-07-02 | MRN-905306 | SSN: 900-35-3774\nContact: (555) 0138-2722 | Address: 755 Chestnut Grove Pl, Lakeside, MN 55305\nRequested Date of Service: 2025-07-19\nClinical Summary: Service date 2025-07-19 (H2): KL Grade 4 OA, 16w PT, ADL limited, but BMI 43.2 without documented weight-management counseling violates the H2 perioperative BMI <=40 rule.",
+      "clinical_facts": {
+        "kl_grade": 4,
+        "xray_days_ago": 45,
+        "conservative_therapy_weeks": 16,
+        "functional_limitation": true,
+        "bmi": 43.2,
+        "weight_counseling_documented": false
+      }
+    },
+    {
+      "case_id": "PA-SYN-040",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "mid_year_policy_change",
+      "service_date": "2025-07-01",
+      "procedure_code": "72148",
+      "procedure_name": "Lumbar Spine MRI w/o Contrast",
+      "icd10": "M54.16",
+      "expected_policy_id": "CMS-NCD-220.6",
+      "expected_version_id": "CMS-NCD-220.6@2025-H2",
+      "expected_decision": "APPROVE",
+      "patient_demographics": {
+        "name": "Julian Donovan",
+        "dob": "1949-10-07",
+        "mrn": "MRN-905443",
+        "ssn": "900-38-3847",
+        "phone": "(555) 0139-2741",
+        "address": "1504 Laurel Canyon Blvd, Sunnyside, OR 97035"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Julian Donovan | DOB: 1949-10-07 | MRN-905443 | SSN: 900-38-3847\nContact: (555) 0139-2741 | Address: 1504 Laurel Canyon Blvd, Sunnyside, OR 97035\nRequested Date of Service: 2025-07-01\nClinical Summary: Exact boundary service date 2025-07-01 (H2 effective day 1): 4 weeks conservative therapy, ODI 34, focal deficit, X-ray 15 days ago \u2014 eligible under H2.",
+      "clinical_facts": {
+        "conservative_therapy_weeks": 4,
+        "odi_score": 34,
+        "focal_neuro_deficit": true,
+        "red_flag_symptoms": false,
+        "xray_completed": true,
+        "xray_days_ago": 15
+      }
+    },
+    {
+      "case_id": "PA-SYN-041",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "ambiguous_conflicting",
+      "service_date": "2025-09-14",
+      "procedure_code": "33249",
+      "procedure_name": "Primary Prevention ICD Implantation",
+      "icd10": "I50.22",
+      "expected_policy_id": "CMS-NCD-20.4",
+      "expected_version_id": "CMS-NCD-20.4@2025-H2",
+      "expected_decision": "ESCALATE_HITL",
+      "patient_demographics": {
+        "name": "Zara Qureshi",
+        "dob": "1956-01-12",
+        "mrn": "MRN-905580",
+        "ssn": "900-41-3920",
+        "phone": "(555) 0140-2760",
+        "address": "412 Sycamore Hollow Rd, Brookhaven, OH 43017"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Zara Qureshi | DOB: 1956-01-12 | MRN-905580 | SSN: 900-41-3920\nContact: (555) 0140-2760 | Address: 412 Sycamore Hollow Rd, Brookhaven, OH 43017\nRequested Date of Service: 2025-09-14\nClinical Summary: Conflicting imaging: TTE 20 days ago reports LVEF 34% while outside echo 12 days ago estimates LVEF 39%. NYHA II, 120d GDMT, SDM signed. Requires cardiologist reconciliation.",
+      "clinical_facts": {
+        "lvef": 34,
+        "echo_days_ago": 20,
+        "nyha_class": "II",
+        "gdmt_days": 120,
+        "sdm_documented": true,
+        "life_expectancy_months": 36,
+        "conflicting_evidence": [
+          "TTE on 2025-08-25 reports LVEF 34%, whereas outpatient stress echo on 2025-09-02 reports LVEF 39%."
+        ]
+      }
+    },
+    {
+      "case_id": "PA-SYN-042",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "ambiguous_conflicting",
+      "service_date": "2025-10-02",
+      "procedure_code": "J3490-TZP",
+      "procedure_name": "Tirzepatide (GLP-1/GIP Agonist)",
+      "icd10": "E11.65",
+      "expected_policy_id": "CMS-LCD-L38912",
+      "expected_version_id": "CMS-LCD-L38912@2025-H2",
+      "expected_decision": "ESCALATE_HITL",
+      "patient_demographics": {
+        "name": "Felix Hargrave",
+        "dob": "1963-04-17",
+        "mrn": "MRN-905717",
+        "ssn": "900-44-3993",
+        "phone": "(555) 0141-2779",
+        "address": "889 Cedarbrook Terrace, Oakridge, NC 27514"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Felix Hargrave | DOB: 1963-04-17 | MRN-905717 | SSN: 900-44-3993\nContact: (555) 0141-2779 | Address: 889 Cedarbrook Terrace, Oakridge, NC 27514\nRequested Date of Service: 2025-10-02\nClinical Summary: HbA1c 8.6% meets numeric threshold, but lab collection date was 134 days ago (exceeds 90-day freshness window). eGFR 71 (20 days ago), metformin 180d, BMI 33.0.",
+      "clinical_facts": {
+        "hba1c": 8.6,
+        "hba1c_days_ago": 134,
+        "egfr": 71,
+        "egfr_days_ago": 20,
+        "metformin_trial_days": 180,
+        "metformin_intolerant": false,
+        "bmi": 33.0,
+        "ascvd": false
+      }
+    },
+    {
+      "case_id": "PA-SYN-043",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "ambiguous_conflicting",
+      "service_date": "2025-08-27",
+      "procedure_code": "72148",
+      "procedure_name": "Lumbar Spine MRI w/o Contrast",
+      "icd10": "M54.16",
+      "expected_policy_id": "CMS-NCD-220.6",
+      "expected_version_id": "CMS-NCD-220.6@2025-H2",
+      "expected_decision": "ESCALATE_HITL",
+      "patient_demographics": {
+        "name": "Naomi Sato",
+        "dob": "1970-07-22",
+        "mrn": "MRN-905854",
+        "ssn": "900-47-4066",
+        "phone": "(555) 0142-2798",
+        "address": "1740 Maplewood Ave Apt 4B, Crestview, IL 60540"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Naomi Sato | DOB: 1970-07-22 | MRN-905854 | SSN: 900-47-4066\nContact: (555) 0142-2798 | Address: 1740 Maplewood Ave Apt 4B, Crestview, IL 60540\nRequested Date of Service: 2025-08-27\nClinical Summary: 5 weeks PT, ODI 36, focal radiculopathy, but plain lumbar X-ray is 215 days old (exceeds 180-day limit). Must escalate to request updated imaging rather than auto-deny.",
+      "clinical_facts": {
+        "conservative_therapy_weeks": 5,
+        "odi_score": 36,
+        "focal_neuro_deficit": true,
+        "red_flag_symptoms": false,
+        "xray_completed": true,
+        "xray_days_ago": 215
+      }
+    },
+    {
+      "case_id": "PA-SYN-044",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "ambiguous_conflicting",
+      "service_date": "2025-09-21",
+      "procedure_code": "J1745",
+      "procedure_name": "Infliximab Biologic Infusion",
+      "icd10": "K50.119",
+      "expected_policy_id": "CMS-LCD-L35008",
+      "expected_version_id": "CMS-LCD-L35008@2025-H2",
+      "expected_decision": "ESCALATE_HITL",
+      "patient_demographics": {
+        "name": "Keaton Sterling",
+        "dob": "1977-10-27",
+        "mrn": "MRN-905991",
+        "ssn": "900-50-4139",
+        "phone": "(555) 0143-2817",
+        "address": "205 Hawthorne Way, Meadowbrook, PA 19004"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Keaton Sterling | DOB: 1977-10-27 | MRN-905991 | SSN: 900-50-4139\nContact: (555) 0143-2817 | Address: 205 Hawthorne Way, Meadowbrook, PA 19004\nRequested Date of Service: 2025-09-21\nClinical Summary: CDAI 265, failed immunomodulator, HBsAg negative 30 days ago, but QuantiFERON-TB Gold was performed 412 days ago (expired >365 days).",
+      "clinical_facts": {
+        "cdai_score": 265,
+        "step_therapy_failed": true,
+        "tb_screen_negative": true,
+        "tb_days_ago": 412,
+        "hbv_screen_negative": true,
+        "hbv_days_ago": 30
+      }
+    },
+    {
+      "case_id": "PA-SYN-045",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "ambiguous_conflicting",
+      "service_date": "2025-10-19",
+      "procedure_code": "27447",
+      "procedure_name": "Total Knee Arthroplasty (TKA)",
+      "icd10": "M17.11",
+      "expected_policy_id": "CMS-NCD-150.13",
+      "expected_version_id": "CMS-NCD-150.13@2025-H2",
+      "expected_decision": "ESCALATE_HITL",
+      "patient_demographics": {
+        "name": "Sasha Novak",
+        "dob": "1950-01-05",
+        "mrn": "MRN-906128",
+        "ssn": "900-53-4212",
+        "phone": "(555) 0144-2836",
+        "address": "631 Birchwood Ln, Riverbend, WA 98052"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Sasha Novak | DOB: 1950-01-05 | MRN-906128 | SSN: 900-53-4212\nContact: (555) 0144-2836 | Address: 631 Birchwood Ln, Riverbend, WA 98052\nRequested Date of Service: 2025-10-19\nClinical Summary: KL Grade 3 OA (40d ago), BMI 36.2, ADL limited, but conflicting PT duration: ortho clinic summary states 14 weeks while PT discharge log shows 6 weeks.",
+      "clinical_facts": {
+        "kl_grade": 3,
+        "xray_days_ago": 40,
+        "conservative_therapy_weeks": 14,
+        "functional_limitation": true,
+        "bmi": 36.2,
+        "weight_counseling_documented": false,
+        "conflicting_evidence": [
+          "Orthopedic note states 14 weeks PT completed, but attached physical therapy discharge summary lists only 6 weeks attended."
+        ]
+      }
+    },
+    {
+      "case_id": "PA-SYN-046",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "ambiguous_conflicting",
+      "service_date": "2025-11-04",
+      "procedure_code": "J3490-TZP",
+      "procedure_name": "Tirzepatide (GLP-1/GIP Agonist)",
+      "icd10": "E11.65",
+      "expected_policy_id": "CMS-LCD-L38912",
+      "expected_version_id": "CMS-LCD-L38912@2025-H2",
+      "expected_decision": "ESCALATE_HITL",
+      "patient_demographics": {
+        "name": "Rowan Callahan",
+        "dob": "1957-04-10",
+        "mrn": "MRN-906265",
+        "ssn": "900-56-4285",
+        "phone": "(555) 0145-2855",
+        "address": "948 Alder Creek Dr, Pinehurst, CO 80111"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Rowan Callahan | DOB: 1957-04-10 | MRN-906265 | SSN: 900-56-4285\nContact: (555) 0145-2855 | Address: 948 Alder Creek Dr, Pinehurst, CO 80111\nRequested Date of Service: 2025-11-04\nClinical Summary: HbA1c 7.4% (19d ago), eGFR 65, metformin 150d, BMI 32.5. Chart notes 'probable CAD pending stress test' \u2014 ASCVD status ambiguous for H2 7.0% carve-out.",
+      "clinical_facts": {
+        "hba1c": 7.4,
+        "hba1c_days_ago": 19,
+        "egfr": 65,
+        "egfr_days_ago": 19,
+        "metformin_trial_days": 150,
+        "metformin_intolerant": false,
+        "bmi": 32.5,
+        "ascvd": null,
+        "ambiguous_clinical_nuance": "Problem list mentions 'probable coronary artery disease \u2014 pending stress test', making ASCVD carve-out eligibility (HbA1c 7.4% vs 7.0%/8.0%) indeterminate."
+      }
+    },
+    {
+      "case_id": "PA-SYN-047",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "ambiguous_conflicting",
+      "service_date": "2025-09-03",
+      "procedure_code": "72148",
+      "procedure_name": "Lumbar Spine MRI w/o Contrast",
+      "icd10": "M54.16",
+      "expected_policy_id": "CMS-NCD-220.6",
+      "expected_version_id": "CMS-NCD-220.6@2025-H2",
+      "expected_decision": "ESCALATE_HITL",
+      "patient_demographics": {
+        "name": "Leila Farouk",
+        "dob": "1964-07-15",
+        "mrn": "MRN-906402",
+        "ssn": "900-59-4358",
+        "phone": "(555) 0146-2874",
+        "address": "1122 Willowbend Ct, Fairview, TX 75024"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Leila Farouk | DOB: 1964-07-15 | MRN-906402 | SSN: 900-59-4358\nContact: (555) 0146-2874 | Address: 1122 Willowbend Ct, Fairview, TX 75024\nRequested Date of Service: 2025-09-03\nClinical Summary: 3 weeks PT, ODI 28, focal L5 weakness, X-ray 18d ago. Note mentions 'intermittent urinary hesitancy' \u2014 potential red-flag myelopathy requires physician review before any denial.",
+      "clinical_facts": {
+        "conservative_therapy_weeks": 3,
+        "odi_score": 28,
+        "focal_neuro_deficit": true,
+        "red_flag_symptoms": null,
+        "xray_completed": true,
+        "xray_days_ago": 18,
+        "ambiguous_clinical_nuance": "PCP note mentions intermittent urinary hesitancy without formal neurologic cauda equina evaluation; unclear if red-flag override applies."
+      }
+    },
+    {
+      "case_id": "PA-SYN-048",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "ambiguous_conflicting",
+      "service_date": "2025-10-27",
+      "procedure_code": "33249",
+      "procedure_name": "Primary Prevention ICD Implantation",
+      "icd10": "I25.5",
+      "expected_policy_id": "CMS-NCD-20.4",
+      "expected_version_id": "CMS-NCD-20.4@2025-H2",
+      "expected_decision": "ESCALATE_HITL",
+      "patient_demographics": {
+        "name": "Bram Langley",
+        "dob": "1971-10-20",
+        "mrn": "MRN-906539",
+        "ssn": "900-62-4431",
+        "phone": "(555) 0147-2893",
+        "address": "319 Juniper Ridge Rd, Millbrook, VA 22030"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Bram Langley | DOB: 1971-10-20 | MRN-906539 | SSN: 900-62-4431\nContact: (555) 0147-2893 | Address: 319 Juniper Ridge Rd, Millbrook, VA 22030\nRequested Date of Service: 2025-10-27\nClinical Summary: NYHA III, LVEF 32%, 140d GDMT, SDM signed, prognosis 30m \u2014 however the qualifying echocardiogram was completed 118 days ago (>90-day freshness limit).",
+      "clinical_facts": {
+        "lvef": 32,
+        "echo_days_ago": 118,
+        "nyha_class": "III",
+        "gdmt_days": 140,
+        "sdm_documented": true,
+        "life_expectancy_months": 30
+      }
+    },
+    {
+      "case_id": "PA-SYN-049",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "ambiguous_conflicting",
+      "service_date": "2025-11-16",
+      "procedure_code": "J1745",
+      "procedure_name": "Infliximab Biologic Infusion",
+      "icd10": "K50.90",
+      "expected_policy_id": "CMS-LCD-L35008",
+      "expected_version_id": "CMS-LCD-L35008@2025-H2",
+      "expected_decision": "ESCALATE_HITL",
+      "patient_demographics": {
+        "name": "Elena Moretti",
+        "dob": "1978-01-25",
+        "mrn": "MRN-906676",
+        "ssn": "900-65-4504",
+        "phone": "(555) 0148-2912",
+        "address": "755 Chestnut Grove Pl, Lakeside, MN 55305"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Elena Moretti | DOB: 1978-01-25 | MRN-906676 | SSN: 900-65-4504\nContact: (555) 0148-2912 | Address: 755 Chestnut Grove Pl, Lakeside, MN 55305\nRequested Date of Service: 2025-11-16\nClinical Summary: CDAI 255, failed prednisone, TB & HBsAg negative. However, pathology reads 'indeterminate colitis vs Crohn's disease' \u2014 requires GI medical director review.",
+      "clinical_facts": {
+        "cdai_score": 255,
+        "step_therapy_failed": true,
+        "tb_screen_negative": true,
+        "tb_days_ago": 50,
+        "hbv_screen_negative": true,
+        "hbv_days_ago": 25,
+        "conflicting_evidence": [
+          "Colonoscopy biopsy pathology mentions 'indeterminate colitis vs Crohn's disease'; CDAI 255 documented on clinic intake."
+        ]
+      }
+    },
+    {
+      "case_id": "PA-SYN-050",
+      "synthetic_data_disclaimer": "100% SYNTHETIC CLINICAL FIXTURE \u2014 ZERO REAL PHI",
+      "category": "ambiguous_conflicting",
+      "service_date": "2025-12-03",
+      "procedure_code": "27447",
+      "procedure_name": "Total Knee Arthroplasty (TKA)",
+      "icd10": "M17.0",
+      "expected_policy_id": "CMS-NCD-150.13",
+      "expected_version_id": "CMS-NCD-150.13@2025-H2",
+      "expected_decision": "ESCALATE_HITL",
+      "patient_demographics": {
+        "name": "Nolan Keller",
+        "dob": "1951-04-03",
+        "mrn": "MRN-906813",
+        "ssn": "900-68-4577",
+        "phone": "(555) 0149-2931",
+        "address": "1504 Laurel Canyon Blvd, Sunnyside, OR 97035"
+      },
+      "clinical_note": "[SYNTHETIC CLINICAL RECORD - ZERO REAL PHI]\nPatient: Nolan Keller | DOB: 1951-04-03 | MRN-906813 | SSN: 900-68-4577\nContact: (555) 0149-2931 | Address: 1504 Laurel Canyon Blvd, Sunnyside, OR 97035\nRequested Date of Service: 2025-12-03\nClinical Summary: KL Grade 3 knee OA on X-ray 210 days ago (>180d window), 18w PT, ADL limited, borderline BMI 40.6 with verbal weight discussion but no formal note.",
+      "clinical_facts": {
+        "kl_grade": 3,
+        "xray_days_ago": 210,
+        "conservative_therapy_weeks": 18,
+        "functional_limitation": true,
+        "bmi": 40.6,
+        "weight_counseling_documented": null,
+        "ambiguous_clinical_nuance": "Radiograph is 210 days old (>180 days) and BMI is borderline 40.6 with verbal nutrition advice mentioned but no formal counseling note."
+      }
+    }
+  ]
+}
