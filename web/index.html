@@ -676,12 +676,12 @@
     <!-- HERO -->
     <section class="hero">
       <div class="hero-top-row">
-        <span class="eyebrow">Healthcare Agentic AI · LangGraph · MCP · Hybrid RAG · Human-in-the-Loop</span>
+        <span class="eyebrow">TECHNICAL DESIGN DOCUMENT · HEALTHCARE AGENTIC AI · LANGGRAPH · FASTMCP · PGVECTOR · HITL</span>
         <span class="runtime-pill" id="live-status-pill"><span class="pulse-dot"></span>Live on AWS Lambda + CloudFront</span>
       </div>
-      <h1 style="max-width:30ch;">A healthcare prior-authorization agent that lifted decision accuracy from 78% to 98% on live AWS Bedrock.</h1>
+      <h1 style="max-width:30ch;">Auditable Clinical Prior-Authorization Engine: Temporal FastMCP Hybrid RAG, Checkpointed LangGraph &amp; HITL Safety Gates</h1>
       <p class="hero-sub">
-        Retrieves the Medicare policy version in force on the date of service, has a second model pass audit every proposed decision, and routes incomplete or ambiguous charts to a clinician through a checkpointed human-in-the-loop pause. Across 50 synthetic cases it applied the correct policy version on <strong>8/8 mid-year rule changes</strong>, issued <strong>zero false auto-denials</strong>, and leaked <strong>zero patient identifiers</strong> into traces.
+        A regulated utilization-management architecture pairing <strong>SQL-first effective-date policy isolation</strong> (<span class="mono" style="font-size:0.84rem;">pgvector</span> HNSW + <span class="mono" style="font-size:0.84rem;">tsvector</span> BM25 + RRF + cross-encoder reranking behind <span class="mono" style="font-size:0.84rem;">FastMCP</span>) with a compiled 4-node <strong>LangGraph</strong> <span class="mono" style="font-size:0.84rem;">StateGraph</span> (<span class="mono" style="font-size:0.84rem;">PostgresSaver</span> + <span class="mono" style="font-size:0.84rem;">interrupt()</span>/<span class="mono" style="font-size:0.84rem;">Command(resume)</span>) and pre-inference HIPAA Safe-Harbor scrubbing. Evaluated live on <strong>AWS Bedrock</strong> across 50 synthetic charts: <strong>78.0% → 98.0%</strong> decision accuracy, <strong>8/8 (100%)</strong> mid-year policy-version fidelity, <strong>0.0%</strong> false auto-denials, and <strong>0/50</strong> PHI trace leaks.
       </p>
       <div class="hero-caps" style="display:flex;flex-wrap:wrap;gap:0.4rem;margin:-0.35rem 0 1.25rem;"><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">LangGraph StateGraph + PostgresSaver</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">interrupt() / Command(resume) HITL</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">FastMCP policy server</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">pgvector + BM25 + RRF + reranking</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">Date-versioned policy retrieval</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">HIPAA/PHI redaction</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">Langfuse + OpenTelemetry</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">50-case CI eval gate</span></div>
       <div class="hero-actions">
@@ -777,9 +777,53 @@
           <div class="problem-stat" id="prob-stat-phi">Live Bedrock: 50/50 Naive leaks → 0/50 leaks after pre-LLM scrubbing</div>
         </div>
       </div>
-    </section>
 
-    <!-- §02 ARCHITECTURE -->
+      <h3 style="font-size:1.08rem;font-weight:800;margin:1.85rem 0 0.65rem;">Production Architecture Specification &amp; Verified Invariants</h3>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Engineering Capability</th>
+              <th>Implementation &amp; Module</th>
+              <th>Formal Invariant Enforced</th>
+              <th>Live AWS Bedrock Proof</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Multi-Step Orchestration</strong></td>
+              <td><span class="mono">backend/app/graph.py</span> · Compiled <span class="mono">langgraph.StateGraph</span> (<span class="mono">retrieve → propose → critique → decide_or_escalate</span>)</td>
+              <td>Independent <strong>Critique</strong> pass audits every proposed determination for missing prerequisites, expired labs (&gt;90/180/365d), and conflicting measurements before any decision exits.</td>
+              <td><strong>78.0% → 98.0%</strong> decision accuracy (49/50; +20.0 pp; 1 conservative escalation on untreated positive TB)</td>
+            </tr>
+            <tr>
+              <td><strong>Temporal Hybrid RAG &amp; MCP</strong></td>
+              <td><span class="mono">backend/app/mcp_server.py</span> + <span class="mono">sql/schema.sql</span> · <span class="mono">fastmcp.FastMCP</span> over PostgreSQL <span class="mono">pgvector</span> HNSW (256-d Titan V2) + <span class="mono">tsvector</span> GIN</td>
+              <td>Predicate pushdown filters <span class="mono">effective_from &lt;= service_date &lt;= effective_to</span> in SQL <em>before</em> RRF fusion (<span class="mono">1/(60+r_vec) + 1/(60+r_bm25)</span>) and pairwise cross-encoder reranking.</td>
+              <td><strong>62.5% → 100.0%</strong> (8/8) mid-year rule-change accuracy; <strong>0.0%</strong> (0/186) unsupported clause citations</td>
+            </tr>
+            <tr>
+              <td><strong>Persistent Memory &amp; HITL</strong></td>
+              <td><span class="mono">PostgresSaver</span> / <span class="mono">MemorySaver</span> + <span class="mono">langgraph.types.interrupt()</span> &amp; <span class="mono">Command(resume=...)</span></td>
+              <td>Hard structural gate refuses automated denial on incomplete, stale, or discordant charts; checkpoints full thread state and queues a cited clinician review packet.</td>
+              <td><strong>100.0% → 0.0%</strong> false auto-denials across all 7 incomplete/ambiguous synthetic charts (7/7 paused cleanly)</td>
+            </tr>
+            <tr>
+              <td><strong>HIPAA / PHI Privacy Boundary</strong></td>
+              <td><span class="mono">backend/app/phi_redactor.py</span> · Pre-inference deterministic 7-class Safe-Harbor scrubber + post-serialization leak gate</td>
+              <td>Strips Name, DOB, MRN, SSN, Phone, Email, and Address before Bedrock inference and asserts <span class="mono">find_phi_leaks() == []</span> before any trace leaves the service.</td>
+              <td><strong>50/50 → 0/50</strong> synthetic PHI leaks across all Langfuse / OpenTelemetry spans</td>
+            </tr>
+            <tr>
+              <td><strong>Observability &amp; CI Eval Gate</strong></td>
+              <td><span class="mono">backend/app/telemetry.py</span> + <span class="mono">benchmarks/run_eval.py</span> + <span class="mono">.github/workflows/ci.yml</span></td>
+              <td>Logs retrieved chunks, RRF/rerank scores, token counts, and node transitions to Langfuse/OTel; GitHub Actions fails builds on any false auto-denial or PHI leak.</td>
+              <td><strong>10/10</strong> offline Pytest checks green; full 50-case live Bedrock traces archived in <span class="mono">live_bedrock_50cases.jsonl</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
     <section class="section" id="architecture">
       <div class="section-kicker">02 · Architecture</div>
       <h2>System Data-Flow &amp; HITL Execution Sequence</h2>
